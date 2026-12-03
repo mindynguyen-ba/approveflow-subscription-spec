@@ -8,25 +8,25 @@
 
 ![As-Is Subscription Management BPMN](../assets/bpmn/bpmn-as-is-subscription-management.png)
 
-[Open source frame in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=212-887)
+[Open source frame in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=212-887)
 
 ### Self-Service Upgrade
 
 ![Self-Service Upgrade BPMN](../assets/bpmn/bpmn-self-service-upgrade.png)
 
-[Open source frame in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=245-569)
+[Open source frame in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=245-569)
 
 ### Scheduled Downgrade
 
 ![Scheduled Downgrade BPMN](../assets/bpmn/bpmn-scheduled-downgrade.png)
 
-[Open source frame in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=245-689)
+[Open source frame in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=245-689)
 
 ### Payment Failure Recovery
 
 ![Payment Failure Recovery BPMN](../assets/bpmn/bpmn-payment-failure-recovery.png)
 
-[Open source frame in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=210-774)
+[Open source frame in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=210-774)
 
 # Purpose
 
@@ -42,7 +42,7 @@ Upgrade and downgrade requests are handled manually across Customer Support, Fin
 
 As-Is Subscription Management
 
-**Source file:** <https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=212-887&t=NLj8rfer20hl6yoP-1>  
+**Source file:** <https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=212-887&t=NLj8rfer20hl6yoP-1>
 
 ### Flow Summary
 
@@ -70,7 +70,7 @@ An authorized Workspace Owner or Billing Admin can preview pricing, confirm paym
 
 To-Be Self-Service Upgrade
 
-**Source file**: <https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=245-569&t=NLj8rfer20hl6yoP-1> 
+**Source file**: <https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=245-569&t=NLj8rfer20hl6yoP-1>
 
 ### Flow Summary
 
@@ -94,7 +94,7 @@ An authorized user can review downgrade impact, schedule a lower plan for the bi
 
 To-Be Scheduled Downgrade
 
-Source file: <https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=245-689&t=NLj8rfer20hl6yoP-1> 
+Source file: <https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=245-689&t=NLj8rfer20hl6yoP-1>
 
 ### Flow Summary
 
@@ -118,7 +118,7 @@ Recover failed recurring payments within the Grace Period and apply restriction 
 
 To-Be Payment Failure Recovery
 
-Source file: <https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=210-774&t=NLj8rfer20hl6yoP-1> 
+Source file: <https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=210-774&t=NLj8rfer20hl6yoP-1>
 
 #### Flow Summary
 
@@ -144,5 +144,5 @@ Source file: <https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E
 | Exceptions | [Exception Matrix](https://mindyworkflows.atlassian.net/wiki/spaces/~712020023d2d45822847ceae0a13314552bb4b/pages/5373964/Exception+Matrix+Failure+Recovery) |
 | Upgrade stories | [US-02 — Preview & Confirm Upgrade](https://mindyworkflows.atlassian.net/browse/SUB-5) · [US-03 — Complete Upgrade & View Outcome](https://mindyworkflows.atlassian.net/browse/SUB-6) |
 | Downgrade stories | [US-04 — Schedule Downgrade](https://mindyworkflows.atlassian.net/browse/SUB-7) · [US-05 — Cancel Scheduled Downgrade](https://mindyworkflows.atlassian.net/browse/SUB-8) |
-| Recovery story | [US-06 — Recover from Payment Failure](https://mindyworkflows.atlassian.net/browse/SUB-9) · [To-Be Recovery BPMN](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9?node-id=210-774) |
+| Recovery story | [US-06 — Recover from Payment Failure](https://mindyworkflows.atlassian.net/browse/SUB-9) · [To-Be Recovery BPMN](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=210-774) |
 

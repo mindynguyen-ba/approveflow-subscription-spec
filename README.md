@@ -4,10 +4,21 @@
 >
 > Evidence status: **BASELINED — SIMULATION** / **DESIGNED — NOT EXECUTED** unless a source section states otherwise.
 
+## Role-based reading path
+
+| Stakeholder Role | Key Questions Answered | Start Here |
+| --- | --- | --- |
+| **Exec / Sponsor** | Business objectives, scope boundaries, and expected value/ROI? | [Business Brief](docs/01-business-context/business-brief.md) · [ROI and Metrics Plan](docs/08-measurement-and-evidence/roi-and-metrics-plan.md) |
+| **PO / Product Manager** | End-to-end slice status, backlog scope, and approved/open decisions? | [Main Cockpit](docs/02-requirements-map/main-cockpit.md) · [Architecture Decisions](docs/07-governance-and-decisions/architecture-decisions.md) |
+| **CS / Finance / Billing Ops** | System boundaries, manual recovery ownership, and 30-day grace rules? | [BPMN Workflows](docs/03-process-and-states/bpmn-workflows.md) · [Exception Matrix](docs/03-process-and-states/exception-matrix.md) · [Business Rules](docs/03-process-and-states/business-rules.md) |
+| **Dev / Tech Lead / QA** | 60-second sprint blueprint: FR, contextual NFR, API/SQL contracts, and AC? | [1-View Spec Cards (`US-01`–`US-06`)](spec-cards/README.md) · [UAT Specification](docs/06-validation-and-uat/uat-specification.md) |
+| **Change Control / Audit** | Full requirement coverage and downstream impact of a rule or scope change? | [Traceability Map](docs/02-requirements-map/traceability-map.md) · [Change Requests](docs/07-governance-and-decisions/change-requests.md) |
+
 ## Repository navigation
 
 | Area | Repository documents |
 | --- | --- |
+| **Quick Engineering View** | [**1-View Spec Cards (`US-01`–`US-06`)**](spec-cards/README.md) — *60-second Sprint & Tech Lead view* |
 | Business context | [Business Brief](docs/01-business-context/business-brief.md) · [Scope and Metrics](docs/01-business-context/scope-and-metrics.md) · [Plan Catalogue](docs/01-business-context/plan-catalogue.md) |
 | Requirements map | [Main Cockpit](docs/02-requirements-map/main-cockpit.md) · [Traceability Map](docs/02-requirements-map/traceability-map.md) · [Coverage Matrix](docs/02-requirements-map/coverage-matrix.md) |
 | Process and states | [BPMN Workflows](docs/03-process-and-states/bpmn-workflows.md) · [State Transition Models](docs/03-process-and-states/state-transition-models.md) · [Business Rules](docs/03-process-and-states/business-rules.md) · [Exception Matrix](docs/03-process-and-states/exception-matrix.md) · [End-to-End System Behavior](docs/03-process-and-states/end-to-end-system-behavior.md) |
@@ -44,7 +55,7 @@ BASELINED — SIMULATION **Ready for Engineering walkthrough; not production-rea
 | Primary platform | Desktop Web; modern browser experience |
 | Delivery phase | Requirement baseline and engineering hand-off |
 | Baseline status | BASELINED — SIMULATION |
-| External workspace links — access may be required | [Jira Backlog](https://mindyworkflows.atlassian.net/jira/software/projects/SUB/boards/2?filter=&groupBy=none&atlOrigin=eyJpIjoiNWJkMmQyNThlODE4NGY3N2I3ZmFiNDUwNjZmZmFmOGQiLCJwIjoiaiJ9) · [Figma Canvas](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?m=auto&t=KIGQ4IVQoEtASNq1-6) · [Postman Mock Collection](https://mindy-workflows-4402981.postman.co/workspace/af7a4bfd-a892-4d38-8534-cee67ef4f9e4/collection/59058682-f1c3c4a6-ed79-43f7-99f2-5cd9b1b03669) |
+| External workspace links — access may be required | [Jira Backlog](https://mindyworkflows.atlassian.net/jira/software/projects/SUB/boards/2?filter=&groupBy=none&atlOrigin=eyJpIjoiNWJkMmQyNThlODE4NGY3N2I3ZmFiNDUwNjZmZmFmOGQiLCJwIjoiaiJ9) · [Figma Canvas](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?m=auto&t=QUePBz10uS19CFF2-6) · [Postman Mock Collection](https://mindy-workflows-4402981.postman.co/workspace/af7a4bfd-a892-4d38-8534-cee67ef4f9e4/collection/59058682-f1c3c4a6-ed79-43f7-99f2-5cd9b1b03669) |
 
 ## 2. Executive Summary & Business Outcomes
 

@@ -8,13 +8,13 @@
 
 ![Logical DFD — Subscription Management](../assets/dfd/logical-dfd-subscription-management.png)
 
-[Open source frame in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=104-990)
+[Open source frame in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=104-990)
 
 ### Core Logical ERD
 
 ![ApproveFlow Core Logical ERD](../assets/erd/core-logical-erd.png)
 
-[Open source frame in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=97-563)
+[Open source frame in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=97-563)
 
 # Purpose
 
@@ -24,7 +24,7 @@ Define how subscription data moves, which business entities ApproveFlow manages,
 
 ## 1. Data Flow Diagram
 
-**Source file: **[**Logical DFD — Subscription Management**](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=104-990&t=NLj8rfer20hl6yoP-1)
+**Source file: **[**Logical DFD — Subscription Management**](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=104-990&t=NLj8rfer20hl6yoP-1)
 
 **Read the diagram:** `E` = external actor/system · `1.0–5.0` = process · `D` = logical data store · `F` = data flow. Repeated symbols represent the same object and only improve readability.
 
@@ -70,7 +70,7 @@ Define how subscription data moves, which business entities ApproveFlow manages,
 
 ## 3. Logical ERD
 
-**Source file: **[**Open Logical ERD in Figma**](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=97-563&t=NLj8rfer20hl6yoP-1)
+**Source file: **[**Open Logical ERD in Figma**](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=97-563&t=NLj8rfer20hl6yoP-1)
 
 **Read the model:** start from a `PK`, follow the relationship to the matching `FK`, then read the cardinality at both endpoints.
 

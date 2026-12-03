@@ -52,7 +52,7 @@ Upgrade from the current plan to a higher plan, process payment immediately, and
 
 ## 1. Interaction Flow
 
-**Source file:** [Open Journey 1 Interaction Flow in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=39-2&t=NLj8rfer20hl6yoP-1)
+**Source file:** [Open Journey 1 Interaction Flow in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=39-2&t=NLj8rfer20hl6yoP-1)
 
 `PLN-01 Subscription & Billing` → select a higher plan → `UPG-02 Upgrade Preview` → confirm and pay → `UPG-03 Payment & Activation Outcome`.
 
@@ -62,7 +62,7 @@ Upgrade from the current plan to a higher plan, process payment immediately, and
 
 ## 2. Wireframes
 
-**Source file:** [Open Journey 1 Wireframes in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=468-2&t=NLj8rfer20hl6yoP-1)
+**Source file:** [Open Journey 1 Wireframes in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=468-2&t=NLj8rfer20hl6yoP-1)
 
 | **Screen** | **What the User Sees and Does** |
 | --- | --- |
@@ -72,7 +72,7 @@ Upgrade from the current plan to a higher plan, process payment immediately, and
 
 ## 3. UI States
 
-**Source file:** [Open Journey 1 UI States in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=478-6&t=NLj8rfer20hl6yoP-1)
+**Source file:** [Open Journey 1 UI States in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=68-1505&t=NLj8rfer20hl6yoP-1)
 
 | **Screen** | **Possible States** |
 | --- | --- |
@@ -88,7 +88,7 @@ Review resource impact, schedule a lower plan for the end of the billing cycle, 
 
 ## 1. Interaction Flow
 
-**Source file: **[Open Journey 2 Interaction Flow in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=54-2475)
+**Source file: **[Open Journey 2 Interaction Flow in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=54-2475)
 
 `PLN-01 Subscription & Billing` → select a lower plan → `DNG-02 Downgrade Impact Review` → confirm the schedule → `DNG-03 Subscription & Billing (Scheduled State)`.
 
@@ -99,7 +99,7 @@ Review resource impact, schedule a lower plan for the end of the billing cycle, 
 
 ## 2. Wireframes
 
-**Source file:** [Open Journey 2 Wireframes in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=468-3&t=NLj8rfer20hl6yoP-1)
+**Source file:** [Open Journey 2 Wireframes in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=468-3&t=NLj8rfer20hl6yoP-1)
 
 | **Screen** | **What the User Sees and Does** |
 | --- | --- |
@@ -109,7 +109,7 @@ Review resource impact, schedule a lower plan for the end of the billing cycle, 
 
 ## 3. UI States
 
-**Source file:** [Open Journey 2 UI States in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=478-7&t=NLj8rfer20hl6yoP-1)
+**Source file:** [Open Journey 2 UI States in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=72-703&t=NLj8rfer20hl6yoP-1)
 
 | **Screen** | **Possible States** |
 | --- | --- |
@@ -125,7 +125,7 @@ Resolve an overdue recurring invoice, securely update the payment method, and re
 
 ## 1. Interaction Flow
 
-**Source file:** [Open Journey 3 Interaction Flow in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=54-2544&t=NLj8rfer20hl6yoP-1)
+**Source file:** [Open Journey 3 Interaction Flow in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=54-2544&t=NLj8rfer20hl6yoP-1)
 
 `REC-01 Grace Period Overview` → securely update the payment method in `REC-02` when needed → retry payment in `REC-03` → view the restriction or restoration outcome in `REC-04`.
 
@@ -136,7 +136,7 @@ Resolve an overdue recurring invoice, securely update the payment method, and re
 
 ## 2. Wireframes
 
-**Source file:** [Open Journey 3 Wireframes in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=469-4&t=NLj8rfer20hl6yoP-1)
+**Source file:** [Open Journey 3 Wireframes in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=469-4&t=NLj8rfer20hl6yoP-1)
 
 | **Screen** | **What the User Sees and Does** |
 | --- | --- |
@@ -147,7 +147,7 @@ Resolve an overdue recurring invoice, securely update the payment method, and re
 
 ## 3. UI States
 
-**Source file: **[Open Journey 3 UI States in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=72-709&t=NLj8rfer20hl6yoP-1)
+**Source file: **[Open Journey 3 UI States in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=72-709&t=NLj8rfer20hl6yoP-1)
 
 | **Screen** | **Possible States** |
 | --- | --- |

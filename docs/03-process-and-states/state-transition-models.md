@@ -6,11 +6,11 @@
 
 ![Subscription lifecycle](../assets/state-machines/state-subscription-lifecycle.png)
 
-[Open source frame in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=5-2)
+[Open source frame in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=5-2)
 
 ![Subscription Change Request lifecycle](../assets/state-machines/state-change-request-lifecycle.png)
 
-[Open source frame in Figma](https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=12-219)
+[Open source frame in Figma](https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=12-219)
 
 # Purpose
 
@@ -70,7 +70,7 @@ type EntitlementActivationStatus =
 
 ## 4. Subscription State Model
 
-Source file: <https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=5-2&t=NLj8rfer20hl6yoP-1> 
+Source file: <https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=5-2&t=NLj8rfer20hl6yoP-1>
 
 This FSM controls the workspace’s long-term billing and access status.
 
@@ -85,7 +85,7 @@ This FSM controls the workspace’s long-term billing and access status.
 ## 5. Subcription Change Request State Model
 
 
-Source file: <https://www.figma.com/design/ZBPovUXDJwxaT3sJhn2Zu9/ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=12-219&t=NLj8rfer20hl6yoP-1> 
+Source file: <https://www.figma.com/design/csDKF8FScwZQu1Q169kB7l/-figma-1--ApproveFlow-%E2%80%94-SaaS-Subscription-Management?node-id=12-219&t=NLj8rfer20hl6yoP-1>
 
 This FSM controls one self-service upgrade or scheduled downgrade transaction. It does not replace the Subscription FSM.
 
