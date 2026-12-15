@@ -1,8 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import ClientDashboard, {
+  Portrait,
+  clientTabs,
+  type ClientTab,
+} from "./ClientDashboard";
+import { getCampaigns } from "../../lib/demo/client-dashboard";
 import {
-  Layers3,
+  Bell,
+  ChevronDown,
+  Crown,
+  Sparkle,
   House,
   Files,
   CalendarDays,
@@ -13,8 +22,6 @@ import {
   Building2,
   Folder,
   Target,
-  Users,
-  MessageSquare,
   FileText,
   List,
   Columns3,
@@ -25,7 +32,6 @@ import {
   Workflow,
   Check,
   ShieldCheck,
-  ChartNoAxesColumnIncreasing,
 } from "lucide-react";
 import {
   plans,
@@ -40,7 +46,6 @@ import {
   items,
   statuses,
   usage,
-  type Client,
   type ContentItem,
   type ClientId,
   type ContentStatus,
@@ -54,12 +59,6 @@ type Page =
   | "Client"
   | "Plans & usage"
   | "System Explorer";
-type ClientTab =
-  | "Overview"
-  | "Strategy & plan"
-  | "Campaigns"
-  | "Projects"
-  | "Content";
 type View = "Table" | "Board" | "Calendar";
 const current = plans[1];
 const clientName = (id: ClientId) => clients.find((c) => c.id === id)!.name;
@@ -225,64 +224,6 @@ function ContentRows({
         </tbody>
       </table>
     </div>
-  );
-}
-function Strategy({ client }: { client: Client }) {
-  return (
-    <section>
-      <div className="section-header">
-        <h2>Marketing strategy & plan</h2>
-        <span className="badge accent">Q4 · sample</span>
-      </div>
-      <p className="muted">{client.tagline}</p>
-      <div className="strategy-grid">
-        <article className="card">
-          <Target size={20} />
-          <h3>Business goal</h3>
-          <p>{client.goal}</p>
-        </article>
-        <article className="card">
-          <Users size={20} />
-          <h3>Target audience</h3>
-          <p>{client.audience}</p>
-        </article>
-        <article className="card">
-          <MessageSquare size={20} />
-          <h3>Key message</h3>
-          <p>{client.message}</p>
-        </article>
-      </div>
-      <article className="card">
-        <h3>Content pillars</h3>
-        <div className="pillar-row">
-          {client.pillars.map((p) => (
-            <span key={p} className="badge accent">
-              {p}
-            </span>
-          ))}
-        </div>
-      </article>
-      <div className="section-header">
-        <h2>Campaign plan</h2>
-        <span className="muted small">Oct – Dec 2026 · illustrative</span>
-      </div>
-      <div className="card campaigns">
-        {client.campaigns.map((c, i) => (
-          <div className="campaign" key={c}>
-            <span>{c}</span>
-            <div className="timeline" aria-label={c + " sample duration"}>
-              <div
-                style={{
-                  width: i === 0 ? "62%" : "43%",
-                  marginLeft: i === 0 ? "3%" : "38%",
-                  background: i === 0 ? "#c6b5d6" : "#adc7b5",
-                }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
   );
 }
 function PlanPage() {
@@ -558,15 +499,32 @@ function Explorer() {
   );
 }
 export default function Workspace() {
+  const searchInput = useRef<HTMLInputElement>(null);
   const [page, setPage] = useState<Page>("Home");
   const [clientId, setClientId] = useState<ClientId>("lumi");
   const [tab, setTab] = useState<ClientTab>("Overview");
+  const [campaignName, setCampaignName] = useState<string | null>(null);
   const [view, setView] = useState<View>("Table");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All clients");
   const [status, setStatus] = useState("All statuses");
   const [detail, setDetail] = useState<ContentItem | null>(null);
+  useEffect(() => {
+    function focusSearch(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInput.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
   const selectedClient = clients.find((c) => c.id === clientId)!;
+  const onClientPage = page === "Client";
+  const onStrategy = onClientPage && tab === "Strategy & plan";
+  const reviewCount = items.filter(
+    (item) => item.status === "In review",
+  ).length;
   const navigate = (next: Page) => {
     setPage(next);
     setDetail(null);
@@ -578,7 +536,22 @@ export default function Workspace() {
   const selectClient = (id: ClientId, next: ClientTab = "Overview") => {
     navigate("Client");
     setClientId(id);
+    setCampaignName(
+      getCampaigns(clients.find((client) => client.id === id)!)[0].name,
+    );
     setTab(next);
+  };
+  const selectTab = (next: ClientTab) => {
+    setTab(next);
+    setDetail(null);
+    setStatus("All statuses");
+    setView("Table");
+  };
+  const searchContent = (value: string) => {
+    if (!["All content", "Approvals", "Calendar"].includes(page)) {
+      navigate("All content");
+    }
+    setQuery(value);
   };
   const filtered = items.filter(
     (r) =>
@@ -606,22 +579,34 @@ export default function Workspace() {
     { label: "Calendar", Icon: CalendarDays },
   ] as const;
   return (
-    <div className="shell">
+    <div
+      className={`shell${onClientPage ? " client-shell" : ""}${onStrategy ? " strategy-shell" : ""}`}
+    >
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark">
-            <Layers3 size={19} />
+            <Sparkle size={24} strokeWidth={1.7} />
           </span>
           ApproveFlow
         </div>
         <div className="workspace-name">
-          <div className="avatar">SA</div>
+          <div className="avatar agency-avatar">A</div>
           <div>
-            Studio Agency<div className="sub">Agency workspace</div>
+            Studio Agency<div className="sub">Agency Workspace</div>
           </div>
         </div>
+        {onClientPage && !onStrategy && (
+          <button
+            className="search sidebar-search"
+            onClick={() => searchInput.current?.focus()}
+          >
+            <Search size={14} />
+            <span>Search</span>
+            <kbd aria-hidden="true">⌘ K</kbd>
+          </button>
+        )}
         <nav className="nav-group" aria-label="Workspace navigation">
-          <span className="nav-label">Workspace</span>
+          {!onClientPage && <span className="nav-label">Workspace</span>}
           {navs.map(({ label, Icon }) => (
             <button
               className={"nav " + (page === label ? "active" : "")}
@@ -631,9 +616,7 @@ export default function Workspace() {
               <Icon size={17} />
               {label}
               {label === "Approvals" && (
-                <span className="count">
-                  {items.filter((i) => i.status === "In review").length}
-                </span>
+                <span className="count">{reviewCount}</span>
               )}
             </button>
           ))}
@@ -661,37 +644,71 @@ export default function Workspace() {
                   {c.initials}
                 </span>
                 {c.name}
-                <ChevronRight size={13} style={{ marginLeft: "auto" }} />
+                {onClientPage && clientId === c.id ? (
+                  <ChevronDown className="client-nav-chevron" size={13} />
+                ) : (
+                  <ChevronRight className="client-nav-chevron" size={13} />
+                )}
               </button>
-              {page === "Client" &&
+              {onClientPage &&
                 clientId === c.id &&
-                (
-                  [
-                    "Overview",
-                    "Strategy & plan",
-                    "Campaigns",
-                    "Projects",
-                    "Content",
-                  ] as const
-                ).map((t) => (
-                  <button
-                    key={t}
-                    className={"nav child " + (tab === t ? "active" : "")}
-                    onClick={() => {
-                      setTab(t);
-                      setDetail(null);
-                      setStatus("All statuses");
-                      setView("Table");
-                    }}
-                  >
-                    {t}
-                  </button>
+                (onStrategy ? (
+                  clientTabs.map((name) => {
+                    const Icon =
+                      name === "Overview"
+                        ? House
+                        : name === "Strategy & plan"
+                          ? Target
+                          : name === "Campaigns"
+                            ? Workflow
+                            : name === "Projects"
+                              ? Folder
+                              : FileText;
+                    return (
+                      <button
+                        key={name}
+                        className={`nav child${tab === name ? " active" : ""}`}
+                        onClick={() => selectTab(name)}
+                      >
+                        <Icon size={15} />
+                        {name === "Strategy & plan" ? "Strategy & Plan" : name}
+                      </button>
+                    );
+                  })
+                ) : (
+                  <div className="client-subnav">
+                    {getCampaigns(c)
+                      .slice(0, 2)
+                      .map((campaign) => (
+                        <button
+                          key={campaign.name}
+                          className={`nav child${campaignName === campaign.name && tab === "Overview" ? " active" : ""}`}
+                          onClick={() => {
+                            setCampaignName(campaign.name);
+                            selectTab("Overview");
+                          }}
+                        >
+                          <Folder size={15} />
+                          {campaign.name}
+                        </button>
+                      ))}
+                  </div>
                 ))}
             </div>
           ))}
         </nav>
         <nav className="nav-group" aria-label="Settings">
-          <span className="nav-label">Management</span>
+          <span className="nav-label">
+            {onClientPage ? "Workspace" : "Management"}
+          </span>
+          {onClientPage && !onStrategy && (
+            <button
+              className="nav"
+              onClick={() => selectTab("Strategy & plan")}
+            >
+              <Target size={17} /> Plan & Strategy
+            </button>
+          )}
           <button
             className={"nav " + (page === "Plans & usage" ? "active" : "")}
             onClick={() => navigate("Plans & usage")}
@@ -709,17 +726,39 @@ export default function Workspace() {
         </nav>
         <div className="sidebar-bottom">
           <button
-            className="plan-link"
+            className={`plan-link${onClientPage && !onStrategy ? " upgrade-card" : ""}`}
             onClick={() => navigate("Plans & usage")}
           >
-            <div className="spread">
-              <strong>Basic plan</strong>
-              <ArrowUpRight size={15} />
-            </div>
-            <p className="small muted">Sample workspace · active projects</p>
-            <Quota used={usage.projects} limit={current.projects} />
+            {onClientPage && !onStrategy ? (
+              <>
+                <strong>Upgrade to Pro</strong>
+                <span>
+                  Unlock advanced features
+                  <br />
+                  for your agency.
+                </span>
+                <span className="upgrade-card-action">
+                  View plans <ArrowUpRight size={13} />
+                </span>
+              </>
+            ) : (
+              <>
+                <div className="spread">
+                  <strong>
+                    <Crown size={15} /> {current.name} Plan
+                  </strong>
+                  <ArrowUpRight size={15} />
+                </div>
+                <p className="small muted">
+                  Sample workspace · active projects
+                </p>
+                <Quota used={usage.projects} limit={current.projects} />
+              </>
+            )}
           </button>
-          <div className="sub">Portfolio preview · fictional sample data</div>
+          <div className="sub preview-caption">
+            Portfolio preview · fictional sample data
+          </div>
         </div>
       </aside>
       <main className="main">
@@ -727,332 +766,220 @@ export default function Workspace() {
           <label className="search">
             <Search size={17} />
             <input
+              ref={searchInput}
               aria-label="Search sample content"
-              placeholder="Search content, projects, or clients…"
+              placeholder={
+                onStrategy
+                  ? "Search content, projects, or clients…"
+                  : "Search across workspace…"
+              }
               value={query}
-              onChange={(e) => {
-                if (!["All content", "Approvals", "Calendar"].includes(page)) {
-                  navigate("All content");
-                }
-                setQuery(e.target.value);
-              }}
+              onChange={(e) => searchContent(e.target.value)}
             />
           </label>
           <div className="profile">
-            <span className="preview-label">Preview</span>
-            <span className="avatar">BA</span>
+            <button
+              className="icon-btn notification-button"
+              aria-label="Open approvals"
+              onClick={() => navigate("Approvals")}
+            >
+              <Bell size={19} />
+              <i />
+            </button>
+            <Portrait />
             <span className="profile-name">
-              <strong>Demo owner</strong>
-              <span className="sub" style={{ display: "block" }}>
-                Sample persona
-              </span>
+              <strong>Mai Nguyen</strong>
+              <span className="sub">Demo owner</span>
             </span>
           </div>
         </header>
-        <div className="body">
-          <p className="crumb">
-            Workspace{" "}
-            {page === "Client"
-              ? "/ Clients / " + selectedClient.name
-              : "/ " + page}
-          </p>
-          {page === "Home" && (
-            <>
-              <div className="heading">
-                <div>
-                  <h1>Agency overview</h1>
-                  <p className="muted">
-                    See what needs attention across your clients.
-                  </p>
-                </div>
-                <span className="badge accent">December 2026</span>
-              </div>
-              <div className="metric-grid">
-                {[
-                  {
-                    label: "Clients shown",
-                    value: clients.length,
-                    Icon: Building2,
-                  },
-                  {
-                    label: "Active projects",
-                    value: usage.projects,
-                    Icon: Folder,
-                  },
-                  {
-                    label: "In review",
-                    value: items.filter((r) => r.status === "In review").length,
-                    Icon: Clock,
-                  },
-                  { label: "Content shown", value: items.length, Icon: Files },
-                ].map((m) => (
-                  <article className="card metric" key={m.label}>
-                    <div className="spread muted">
-                      <span>{m.label}</span>
-                      <m.Icon size={17} />
-                    </div>
-                    <strong>{m.value}</strong>
-                    <span className="small muted">Demo data</span>
-                  </article>
-                ))}
-              </div>
-              <div className="section-header">
-                <h2>Client workspaces</h2>
-              </div>
-              <div className="client-grid">
-                {clients.map((c) => (
-                  <button
-                    className="card client-card"
-                    key={c.id}
-                    onClick={() => selectClient(c.id)}
-                  >
-                    <span
-                      className="client-logo"
-                      style={{ background: c.color + "66" }}
-                    >
-                      {c.initials}
-                    </span>
-                    <span>
-                      <h3>{c.name}</h3>
-                      <p className="muted small">
-                        {c.sector} · {c.campaigns.length} sample campaigns
-                      </p>
-                    </span>
-                    <ChevronRight size={16} style={{ marginLeft: "auto" }} />
-                  </button>
-                ))}
-              </div>
-              <div className="section-header">
-                <h2>Content awaiting review</h2>
-                <button
-                  className="outline"
-                  onClick={() => navigate("Approvals")}
-                >
-                  View approvals <ChevronRight size={14} />
-                </button>
-              </div>
-              <ContentRows
-                rows={items.filter((r) => r.status === "In review")}
-                onSelect={setDetail}
-                view="Table"
-              />
-              <div className="section-header">
-                <h2>Content library</h2>
-                <button
-                  className="outline"
-                  onClick={() => navigate("All content")}
-                >
-                  View all content <ChevronRight size={14} />
-                </button>
-              </div>
-              <ContentRows
-                rows={items.slice(0, 3)}
-                onSelect={setDetail}
-                view="Table"
-              />
-            </>
-          )}
-          {page === "Client" && (
-            <>
-              <div className="client-hero">
-                <span className="client-logo">{selectedClient.initials}</span>
-                <div>
-                  <h1>{selectedClient.name}</h1>
-                  <p>{selectedClient.tagline}</p>
-                  <span className="sub">
-                    {selectedClient.sector} · Fictional client
-                  </span>
-                </div>
-              </div>
-              <div className="tabs">
-                {(
-                  [
-                    "Overview",
-                    "Strategy & plan",
-                    "Campaigns",
-                    "Projects",
-                    "Content",
-                  ] as const
-                ).map((t) => (
-                  <button
-                    className={tab === t ? "selected" : ""}
-                    key={t}
-                    onClick={() => {
-                      setTab(t);
-                      setDetail(null);
-                    }}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-              {tab === "Overview" && (
-                <>
-                  <div className="strategy-grid">
-                    <article className="card">
-                      <Target size={20} />
-                      <h3>Strategy at a glance</h3>
-                      <p>{selectedClient.goal}</p>
-                      <button
-                        className="outline small"
-                        style={{ marginTop: 12 }}
-                        onClick={() => setTab("Strategy & plan")}
-                      >
-                        View strategy <ArrowUpRight size={14} />
-                      </button>
-                    </article>
-                    <article className="card">
-                      <Folder size={20} />
-                      <h3>Campaigns</h3>
-                      <p>{selectedClient.campaigns.length} sample campaigns</p>
-                    </article>
-                    <article className="card">
-                      <ChartNoAxesColumnIncreasing size={20} />
-                      <h3>Content</h3>
-                      <p>
-                        {items.filter((r) => r.client === clientId).length}{" "}
-                        sample items
-                      </p>
-                    </article>
+        {onClientPage ? (
+          <ClientDashboard
+            key={selectedClient.id}
+            client={selectedClient}
+            tab={tab}
+            campaignName={campaignName}
+            content={items.filter((item) => item.client === clientId)}
+            plan={current}
+            onTab={selectTab}
+            onCampaign={setCampaignName}
+            onContent={setDetail}
+            onPlans={() => navigate("Plans & usage")}
+            onCalendar={() => navigate("Calendar")}
+            onBack={() => navigate("Home")}
+          >
+            <ContentRows rows={filtered} onSelect={setDetail} view="Table" />
+          </ClientDashboard>
+        ) : (
+          <div className="body">
+            <p className="crumb">Workspace / {page}</p>
+            {page === "Home" && (
+              <>
+                <div className="heading">
+                  <div>
+                    <h1>Agency overview</h1>
+                    <p className="muted">
+                      See what needs attention across your clients.
+                    </p>
                   </div>
-                  <Strategy client={selectedClient} />
-                </>
-              )}
-              {tab === "Strategy & plan" && (
-                <Strategy client={selectedClient} />
-              )}
-              {tab === "Campaigns" && (
-                <>
-                  <h2>Campaigns</h2>
-                  <div className="client-grid">
-                    {selectedClient.campaigns.map((c) => (
-                      <article className="card" key={c}>
-                        <Folder size={20} />
-                        <h3 style={{ marginTop: 10 }}>{c}</h3>
-                        <p className="muted small">Q4 · Sample campaign</p>
-                        <button
-                          className="outline small"
-                          style={{ marginTop: 12 }}
-                          onClick={() => setTab("Projects")}
-                        >
-                          View projects
-                        </button>
-                      </article>
-                    ))}
-                  </div>
-                </>
-              )}
-              {tab === "Projects" && (
-                <>
-                  <h2>Projects</h2>
-                  <div className="table-wrap">
-                    <table className="data">
-                      <thead>
-                        <tr>
-                          <th>Project</th>
-                          <th>Campaign</th>
-                          <th>Format</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {items
-                          .filter((r) => r.client === clientId)
-                          .map((r) => (
-                            <tr key={r.id}>
-                              <td>
-                                <button
-                                  className="table-btn"
-                                  onClick={() => setDetail(r)}
-                                >
-                                  {r.project}
-                                </button>
-                              </td>
-                              <td>{r.campaign}</td>
-                              <td>{r.format}</td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </>
-              )}
-              {tab === "Content" && (
-                <>
-                  <h2>Client content plan</h2>
-                  <ContentRows
-                    rows={filtered}
-                    onSelect={setDetail}
-                    view="Table"
-                  />
-                </>
-              )}
-            </>
-          )}
-          {["All content", "Approvals", "Calendar"].includes(page) && (
-            <>
-              <div className="heading">
-                <div>
-                  <h1>{page}</h1>
-                  <p className="muted">
-                    {page === "Approvals"
-                      ? "Review queue across all clients · read-only sample"
-                      : page === "Calendar"
-                        ? "Content due dates across clients"
-                        : "Manage content across all clients and projects."}
-                  </p>
+                  <span className="badge accent">December 2026</span>
                 </div>
-              </div>
-              <div className="tabs">
-                {(
-                  [
-                    { label: "Table", Icon: List },
-                    { label: "Board", Icon: Columns3 },
-                    { label: "Calendar", Icon: CalendarDays },
-                  ] as const
-                ).map(({ label, Icon }) => (
-                  <button
-                    key={label}
-                    className={view === label ? "selected" : ""}
-                    onClick={() => setView(label)}
-                  >
-                    <span className="label-row">
-                      <Icon size={16} />
-                      {label}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <div className="toolbar">
-                <select
-                  aria-label="Filter client"
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                >
-                  <option>All clients</option>
+                <div className="metric-grid">
+                  {[
+                    {
+                      label: "Clients shown",
+                      value: clients.length,
+                      Icon: Building2,
+                    },
+                    {
+                      label: "Active projects",
+                      value: usage.projects,
+                      Icon: Folder,
+                    },
+                    {
+                      label: "In review",
+                      value: items.filter((r) => r.status === "In review")
+                        .length,
+                      Icon: Clock,
+                    },
+                    {
+                      label: "Content shown",
+                      value: items.length,
+                      Icon: Files,
+                    },
+                  ].map((m) => (
+                    <article className="card metric" key={m.label}>
+                      <div className="spread muted">
+                        <span>{m.label}</span>
+                        <m.Icon size={17} />
+                      </div>
+                      <strong>{m.value}</strong>
+                      <span className="small muted">Demo data</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="section-header">
+                  <h2>Client workspaces</h2>
+                </div>
+                <div className="client-grid">
                   {clients.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
+                    <button
+                      className="card client-card"
+                      key={c.id}
+                      onClick={() => selectClient(c.id)}
+                    >
+                      <span
+                        className="client-logo"
+                        style={{ background: c.color + "66" }}
+                      >
+                        {c.initials}
+                      </span>
+                      <span>
+                        <h3>{c.name}</h3>
+                        <p className="muted small">
+                          {c.sector} · {c.campaigns.length} sample campaigns
+                        </p>
+                      </span>
+                      <ChevronRight size={16} style={{ marginLeft: "auto" }} />
+                    </button>
                   ))}
-                </select>
-                <select
-                  aria-label="Filter status"
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value)}
-                >
-                  <option>All statuses</option>
-                  {statuses.map((s) => (
-                    <option key={s}>{s}</option>
+                </div>
+                <div className="section-header">
+                  <h2>Content awaiting review</h2>
+                  <button
+                    className="outline"
+                    onClick={() => navigate("Approvals")}
+                  >
+                    View approvals <ChevronRight size={14} />
+                  </button>
+                </div>
+                <ContentRows
+                  rows={items.filter((r) => r.status === "In review")}
+                  onSelect={setDetail}
+                  view="Table"
+                />
+                <div className="section-header">
+                  <h2>Content library</h2>
+                  <button
+                    className="outline"
+                    onClick={() => navigate("All content")}
+                  >
+                    View all content <ChevronRight size={14} />
+                  </button>
+                </div>
+                <ContentRows
+                  rows={items.slice(0, 3)}
+                  onSelect={setDetail}
+                  view="Table"
+                />
+              </>
+            )}
+            {["All content", "Approvals", "Calendar"].includes(page) && (
+              <>
+                <div className="heading">
+                  <div>
+                    <h1>{page}</h1>
+                    <p className="muted">
+                      {page === "Approvals"
+                        ? "Review queue across all clients · read-only sample"
+                        : page === "Calendar"
+                          ? "Content due dates across clients"
+                          : "Manage content across all clients and projects."}
+                    </p>
+                  </div>
+                </div>
+                <div className="tabs">
+                  {(
+                    [
+                      { label: "Table", Icon: List },
+                      { label: "Board", Icon: Columns3 },
+                      { label: "Calendar", Icon: CalendarDays },
+                    ] as const
+                  ).map(({ label, Icon }) => (
+                    <button
+                      key={label}
+                      className={view === label ? "selected" : ""}
+                      onClick={() => setView(label)}
+                    >
+                      <span className="label-row">
+                        <Icon size={16} />
+                        {label}
+                      </span>
+                    </button>
                   ))}
-                </select>
-                <span className="muted small">{filtered.length} items</span>
-              </div>
-              <ContentRows rows={filtered} onSelect={setDetail} view={view} />
-            </>
-          )}
-          {page === "Plans & usage" && <PlanPage />}
-          {page === "System Explorer" && <Explorer />}
-        </div>
+                </div>
+                <div className="toolbar">
+                  <select
+                    aria-label="Filter client"
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                  >
+                    <option>All clients</option>
+                    {clients.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Filter status"
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value)}
+                  >
+                    <option>All statuses</option>
+                    {statuses.map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                  <span className="muted small">{filtered.length} items</span>
+                </div>
+                <ContentRows rows={filtered} onSelect={setDetail} view={view} />
+              </>
+            )}
+            {page === "Plans & usage" && <PlanPage />}
+            {page === "System Explorer" && <Explorer />}
+          </div>
+        )}
       </main>
       {detail && (
         <aside

@@ -468,67 +468,6 @@ p {
   font-weight: 650;
   width: 72px;
 }
-.client-hero {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 24px;
-  margin-bottom: 15px;
-  background: linear-gradient(110deg, #faf7f3 30%, #eee8df);
-  min-height: 133px;
-}
-.client-hero .client-logo {
-  width: 68px;
-  height: 68px;
-  font-size: 22px;
-  background: #fff !important;
-  box-shadow: 0 3px 12px #836f5b15;
-}
-.client-hero h1 {
-  font-size: 29px;
-}
-.strategy-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 17px 0;
-}
-.strategy-grid .card {
-  padding: 17px;
-  min-height: 120px;
-}
-.strategy-grid svg {
-  color: var(--accent);
-  margin-bottom: 9px;
-}
-.pillar-row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.campaigns {
-  display: grid;
-  gap: 10px;
-}
-.campaign {
-  display: grid;
-  grid-template-columns: 35% 1fr;
-  align-items: center;
-  gap: 15px;
-}
-.timeline {
-  height: 12px;
-  background: #f1efed;
-  border-radius: 20px;
-  overflow: hidden;
-}
-.timeline div {
-  height: 100%;
-  border-radius: 20px;
-  background: #c2b2d4;
-}
 .details {
   position: fixed;
   right: 0;
@@ -654,14 +593,6 @@ p {
   border-radius: 50%;
   background: currentColor;
 }
-.preview-label {
-  font-size: 11px;
-  background: #f0ece5;
-  border-radius: 4px;
-  padding: 4px 7px;
-  color: #726655;
-  white-space: nowrap;
-}
 .rule-link {
   color: var(--accent);
   text-decoration: none;
@@ -684,9 +615,6 @@ p {
     grid-template-columns: 1fr;
   }
   .plan-grid {
-    grid-template-columns: 1fr;
-  }
-  .strategy-grid {
     grid-template-columns: 1fr;
   }
   .split {
@@ -730,9 +658,6 @@ p {
   }
   .metric-grid {
     grid-template-columns: 1fr 1fr;
-  }
-  .client-hero {
-    padding: 15px;
   }
   .heading {
     flex-wrap: wrap;

@@ -34,6 +34,40 @@ test("Agency homepage opens Client Hub and strategy", () => {
   assert.ok(screen.getByRole("heading", { name: "Marketing strategy & plan" }));
   assert.ok(screen.getByText("Increase brand awareness and product trial"));
 });
+test("Client dashboard opens campaign details from timeline and keeps client navigation", () => {
+  render(<Workspace />);
+  const clients = screen.getByRole("navigation", { name: "Client navigation" });
+  fireEvent.click(
+    within(clients).getByRole("button", { name: /Lumi Cosmetics/ }),
+  );
+  const overviewRail = screen.getByRole("complementary", {
+    name: "Campaign details",
+  });
+  assert.ok(
+    within(overviewRail).getByRole("heading", { name: "Holiday Campaign" }),
+  );
+  fireEvent.click(
+    within(overviewRail).getByRole("button", {
+      name: "Close campaign details",
+    }),
+  );
+  assert.equal(
+    screen.queryByRole("complementary", { name: "Campaign details" }),
+    null,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "View strategy" }));
+  assert.ok(screen.getByRole("complementary", { name: "Strategy resources" }));
+  fireEvent.click(screen.getByRole("button", { name: "List" }));
+  assert.ok(screen.getByRole("heading", { name: "Campaign List" }));
+  fireEvent.click(screen.getByRole("button", { name: "Timeline" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: /Skincare Routine Tips, Oct/ }),
+  );
+  const rail = screen.getByRole("complementary", { name: "Campaign details" });
+  assert.ok(within(rail).getByRole("heading", { name: "Always-on Content" }));
+  fireEvent.click(within(rail).getByRole("button", { name: "Timeline" }));
+  assert.ok(within(rail).getByText("Nov 30, 2026"));
+});
 test("Content filter, board view, detail and close", () => {
   render(<Workspace />);
   fireEvent.click(

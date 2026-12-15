@@ -28,4 +28,10 @@ The first npm install attempt failed under sandbox DNS restrictions. The authori
 - Plans & Usage shows the current Basic plan, presents Basic → Pro as a read-only upgrade preview, and warns that 18 sample projects exceed the Starter cap of 10. Billing stays at workspace level. The preview runs as a fictional Owner, so the role decision is source-verified and runtime RBAC remains untested.
 - The wireframe follows the workspace/sidebar and client/tab structure. Visual fidelity is partial. It uses a placeholder client banner, simplified campaign bars and no persistent campaign or strategy right rail. The content detail drawer is implemented.
 
+## Client dashboard review
+
+- Compared the updated Lumi Cosmetics Overview and Strategy & Plan at 1536 × 1024. Overview includes a photographic banner, workspace plan card, project table and campaign details panel. Strategy & Plan includes a dated timeline, campaign table and resources column.
+- Checked a narrow viewport with the timeline scrolling within its container. Verified campaign selection, details and Timeline/List switching in the 5/5 UI test run.
+- Artwork and avatars were generated for the demo. Campaign, project and workspace actions open existing read-only views. The demo uses Q4 2026 dates across both screens.
+
 Task 1 account-level preflight is pending for all three providers. [Provider preflight](deployment-guide.md#task-1-provider-preflight)
