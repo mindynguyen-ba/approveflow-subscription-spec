@@ -34,4 +34,10 @@ The first npm install attempt failed under sandbox DNS restrictions. The authori
 - Checked a narrow viewport with the timeline scrolling within its container. Verified campaign selection, details and Timeline/List switching in the 5/5 UI test run.
 - Artwork and avatars were generated for the demo. Campaign, project and workspace actions open existing read-only views. The demo uses Q4 2026 dates across both screens.
 
+## Workspace design review
+
+- Visited Agency Overview, All Content, Approvals, Calendar, all five Client Hub tabs, Plans & Usage and System Explorer in the browser. Verified distinct artwork for Lumi Cosmetics, Maison Living and The Daily, plus the branded missing-page view and return link.
+- Reviewed at 1536 × 1024 and checked narrow layouts at a 390 px viewport. Wide tables, boards and the client timeline scroll within their own regions.
+- Confirmed the review queue, filters, view switches, content panel keyboard dismissal and downgrade quota message. The production build, typecheck, 12 catalogue tests, 6 UI tests and 23 baseline tests passed.
+
 Task 1 account-level preflight is pending for all three providers. [Provider preflight](deployment-guide.md#task-1-provider-preflight)

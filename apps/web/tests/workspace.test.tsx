@@ -93,6 +93,43 @@ test("Content filter, board view, detail and close", () => {
     null,
   );
 });
+test("Calendar and client content use the same schedule and filters", () => {
+  render(<Workspace />);
+  const workspace = screen.getByRole("navigation", {
+    name: "Workspace navigation",
+  });
+  fireEvent.click(within(workspace).getByRole("button", { name: "Calendar" }));
+  assert.ok(screen.getByRole("region", { name: "December content schedule" }));
+  fireEvent.click(within(workspace).getByRole("button", { name: /Approvals/ }));
+  assert.ok(screen.getByRole("heading", { name: "Review queue" }));
+  assert.equal(screen.queryByText("Skincare routine tips"), null);
+  const clients = screen.getByRole("navigation", { name: "Client navigation" });
+  fireEvent.click(
+    within(clients).getByRole("button", { name: /Lumi Cosmetics/ }),
+  );
+  fireEvent.click(
+    within(
+      screen.getByRole("navigation", { name: "Client sections" }),
+    ).getByRole("button", { name: "Content" }),
+  );
+  assert.equal(screen.queryByLabelText("Filter client"), null);
+  fireEvent.change(screen.getByLabelText("Filter status"), {
+    target: { value: "Draft" },
+  });
+  fireEvent.click(
+    within(screen.getByRole("group", { name: "Content views" })).getByRole(
+      "button",
+      { name: "Calendar" },
+    ),
+  );
+  const schedule = screen.getByRole("region", {
+    name: "December content schedule",
+  });
+  assert.ok(
+    within(schedule).getByRole("button", { name: /Skincare routine tips/ }),
+  );
+  assert.equal(within(schedule).queryByText("Holiday collection teaser"), null);
+});
 test("Workspace plan comparison has non-mutating downgrade warning", () => {
   render(<Workspace />);
   fireEvent.click(screen.getByRole("button", { name: "Plans & usage" }));

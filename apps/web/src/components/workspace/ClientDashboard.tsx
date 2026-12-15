@@ -19,9 +19,16 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { type Client, type ContentItem } from "../../lib/demo/fixtures";
+import { Action, PanelHeading, Portrait, StatusPill } from "./WorkspaceUI";
 import {
+  type Client,
+  type ClientId,
+  type ContentItem,
+} from "../../lib/demo/fixtures";
+import {
+  campaignArtwork,
   campaignPeriod,
+  clientArtwork,
   getCampaigns,
   getProjects,
   quarter,
@@ -56,78 +63,28 @@ type Props = {
   children: ReactNode;
 };
 
-const media = "/client-dashboard/";
-const campaignArt = media + "holiday.webp";
-const skincareArt = media + "skincare.webp";
 const quarterLabel = "Oct – Dec 2026";
 const humanDate = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeZone: "UTC",
 });
 
-export function Portrait({ index = 0 }: { index?: number }) {
-  return (
-    <span
-      className="person-photo"
-      aria-hidden="true"
-      style={{ backgroundPosition: `${index * 50}% center` }}
-    />
-  );
-}
-
-function StatusPill({ status }: { status: Campaign["status"] }) {
-  const color =
+function CampaignStatus({ status }: { status: Campaign["status"] }) {
+  const tone =
     status === "On Track"
       ? "green"
       : status === "In Progress"
         ? "amber"
         : "gray";
-  return (
-    <span className={`client-status ${color}`}>
-      <i />
-      {status}
-    </span>
-  );
-}
-
-function Action({
-  children,
-  onClick,
-  primary = false,
-}: {
-  children: ReactNode;
-  onClick: () => void;
-  primary?: boolean;
-}) {
-  return (
-    <button
-      className={`dashboard-action${primary ? " filled" : ""}`}
-      onClick={onClick}
-    >
-      {children}
-    </button>
-  );
-}
-
-function PanelHeading({
-  icon: Icon,
-  children,
-}: {
-  icon: typeof Folder;
-  children: ReactNode;
-}) {
-  return (
-    <h2 className="dashboard-heading">
-      <Icon size={17} />
-      {children}
-    </h2>
-  );
+  return <StatusPill tone={tone}>{status}</StatusPill>;
 }
 
 function Projects({
+  clientId,
   projects,
   onSelect,
 }: {
+  clientId: ClientId;
   projects: DashboardProject[];
   onSelect: (project: DashboardProject) => void;
 }) {
@@ -194,7 +151,7 @@ function Projects({
               <Folder size={18} />
               <strong>{project.name}</strong>
               <span>{project.format}</span>
-              <StatusPill status={project.status} />
+              <CampaignStatus status={project.status} />
             </button>
           ))}
         </div>
@@ -213,16 +170,17 @@ function Projects({
               </tr>
             </thead>
             <tbody>
-              {visible.map((project, index) => (
+              {visible.map((project) => (
                 <tr key={project.name}>
                   <td>
                     <button
                       className="dashboard-row-link"
                       onClick={() => onSelect(project)}
                     >
-                      <span
-                        className={`project-thumb ${index % 2 === 0 ? "gift" : ""}`}
-                        aria-hidden="true"
+                      <img
+                        className="project-thumb"
+                        src={campaignArtwork(clientId, project.campaign)}
+                        alt=""
                       />
                       {project.name}
                     </button>
@@ -231,7 +189,7 @@ function Projects({
                   <td>{project.format}</td>
                   <td>{project.period}</td>
                   <td>
-                    <StatusPill status={project.status} />
+                    <CampaignStatus status={project.status} />
                   </td>
                   <td>
                     <Portrait index={project.portrait} />
@@ -307,7 +265,7 @@ function Overview({
         <section className="dashboard-panel overview-card">
           <header className="overview-card-title">
             <h2>Client Overview</h2>
-            <StatusPill status="On Track" />
+            <CampaignStatus status="On Track" />
           </header>
           <div className="overview-metrics">
             {metrics.map(({ label, value, Icon, color }) => (
@@ -352,7 +310,7 @@ function Overview({
               View strategy <ArrowRight size={13} />
             </Action>
           </div>
-          {isLumi && <div className="glance-image" aria-hidden="true" />}
+          <div className="glance-image" aria-hidden="true" />
         </section>
       </div>
       <section className="dashboard-panel brief-panel">
@@ -375,7 +333,13 @@ function Overview({
         </div>
         <div className="brief-content">
           <div className="brief-cover">
-            {isLumi && <div className="brief-photo" aria-hidden="true" />}
+            <div
+              className="brief-photo"
+              aria-hidden="true"
+              style={{
+                backgroundImage: `url("${campaignArtwork(client.id, campaign.name)}")`,
+              }}
+            />
             <div>
               <span className="client-badge sand">Q4 2026</span>
               <h3>{campaign.name}</h3>
@@ -441,7 +405,7 @@ function Overview({
           </div>
         </div>
       </section>
-      <Projects projects={projects} onSelect={onProject} />
+      <Projects clientId={client.id} projects={projects} onSelect={onProject} />
     </div>
   );
 }
@@ -483,7 +447,7 @@ function CampaignTable({
               </td>
               <td>{campaignPeriod(campaign)}, 2026</td>
               <td>
-                <StatusPill status={campaign.status} />
+                <CampaignStatus status={campaign.status} />
               </td>
               <td>
                 <span className="table-owner">
@@ -842,6 +806,7 @@ function CampaignRail({
   const campaignItems = content.filter(
     (item) => item.campaign === campaign.name,
   );
+  const cover = campaignArtwork(client.id, campaign.name);
   const overview =
     isLumi && campaign.name === "Holiday Campaign"
       ? [12, 8, 10]
@@ -882,13 +847,7 @@ function CampaignRail({
       </div>
       {section === "Details" && (
         <>
-          {isLumi && (
-            <img
-              className="campaign-cover"
-              src={campaignArt}
-              alt="Wrapped holiday gifts with evergreen branches"
-            />
-          )}
+          <img className="campaign-cover" src={cover} alt="" />
           <section className="rail-section">
             <h3>Campaign Info</h3>
             <dl className="campaign-properties">
@@ -921,7 +880,7 @@ function CampaignRail({
               </dd>
               <dt>Status</dt>
               <dd>
-                <StatusPill status={campaign.status} />
+                <CampaignStatus status={campaign.status} />
               </dd>
             </dl>
           </section>
@@ -955,26 +914,26 @@ function CampaignRail({
                 </li>
               ))}
             </ul>
-            {isLumi && (
-              <div className="campaign-media">
-                {campaignItems[0] && (
-                  <button
-                    onClick={() => onContent(campaignItems[0])}
-                    aria-label={`Open ${campaignItems[0].title}`}
-                  >
-                    <img src={campaignArt} alt="" />
-                  </button>
-                )}
-                <img src={skincareArt} alt="Lumi skincare collection" />
+            <div className="campaign-media">
+              {campaignItems[0] && (
                 <button
-                  className="campaign-media-more"
-                  onClick={() => onTab("Content")}
-                  aria-label="View client content"
+                  onClick={() => onContent(campaignItems[0])}
+                  aria-label={`Open ${campaignItems[0].title}`}
                 >
-                  <ArrowRight size={18} />
+                  <img src={cover} alt="" />
                 </button>
-              </div>
-            )}
+              )}
+              {(!campaignItems[0] || cover !== clientArtwork[client.id]) && (
+                <img src={clientArtwork[client.id]} alt="" />
+              )}
+              <button
+                className="campaign-media-more"
+                onClick={() => onTab("Content")}
+                aria-label="View client content"
+              >
+                <ArrowRight size={18} />
+              </button>
+            </div>
             {total === 0 && <p>No items in this campaign yet.</p>}
           </section>
           <section className="rail-section">
@@ -1068,6 +1027,11 @@ export default function ClientDashboard({
   return (
     <div
       className={`client-dashboard ${strategy ? "strategy-dashboard" : "overview-dashboard"}${useRail ? " has-rail" : ""}`}
+      style={
+        {
+          "--client-cover": `url("${clientArtwork[client.id]}")`,
+        } as CSSProperties
+      }
     >
       <div className="client-dashboard-center">
         {strategy && (
@@ -1078,9 +1042,7 @@ export default function ClientDashboard({
             <ArrowLeft size={13} /> Back to clients
           </button>
         )}
-        <header
-          className={`dashboard-hero${client.id === "lumi" ? " has-photo" : ""}`}
-        >
+        <header className="dashboard-hero">
           <div className="dashboard-client-logo" aria-hidden="true">
             {client.id === "lumi" ? (
               <>
@@ -1168,14 +1130,15 @@ export default function ClientDashboard({
         )}
         {tab === "Projects" && (
           <div className="overview-content">
-            <Projects projects={projects} onSelect={onProject} />
+            <Projects
+              clientId={client.id}
+              projects={projects}
+              onSelect={onProject}
+            />
           </div>
         )}
         {tab === "Content" && (
-          <div className="overview-content">
-            <h2>Client content plan</h2>
-            {children}
-          </div>
+          <div className="overview-content">{children}</div>
         )}
       </div>
       {strategy && (

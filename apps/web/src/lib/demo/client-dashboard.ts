@@ -1,4 +1,21 @@
-import { items, type Client, type ContentItem } from "./fixtures";
+import {
+  items,
+  type Client,
+  type ClientId,
+  type ContentItem,
+} from "./fixtures";
+
+export const clientArtwork = {
+  lumi: "/client-dashboard/skincare.webp",
+  maison: "/client-dashboard/maison.webp",
+  daily: "/client-dashboard/daily.webp",
+} satisfies Record<ClientId, string>;
+
+export function campaignArtwork(client: ClientId, campaign: string) {
+  return client === "lumi" && campaign === "Holiday Campaign"
+    ? "/client-dashboard/holiday.webp"
+    : clientArtwork[client];
+}
 
 // All dashboard metrics and dates are fictional portfolio fixtures.
 export const quarter = {
