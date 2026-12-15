@@ -169,7 +169,17 @@ def _validate_json(path: Path, relative: str) -> list[str]:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         return [f"invalid JSON: {relative}: {exc}"]
-    return [f"possible secret: {relative}:{item}" for item in _secret_paths(payload)]
+    findings = _secret_paths(payload)
+    if relative == "apps/web/package-lock.json":
+        # npm dependency metadata names are not credentials. Keep scanning all
+        # nested values and every other JSON file; exclude only these known
+        # package-name false positives (js-tokens is a test dependency).
+        known_package_names = {
+            "packages.node_modules/@babel/code-frame.dependencies.js-tokens",
+            "packages.node_modules/js-tokens",
+        }
+        findings = [item for item in findings if item not in known_package_names]
+    return [f"possible secret: {relative}:{item}" for item in findings]
 
 
 def _validate_links(root: Path, path: Path) -> list[str]:
@@ -207,6 +217,14 @@ def _manifest_targets(path: Path) -> list[str]:
         for line in path.read_text(encoding="utf-8").splitlines()
         if (match := MANIFEST_ANY_TARGET.match(line))
     ]
+
+
+def _generated_app_path(root: Path, path: Path) -> bool:
+    parts = path.relative_to(root).parts
+    return parts[:2] == ("apps", "web") and any(
+        part in {"node_modules", ".next", "out", "coverage", "playwright-report", "test-results"}
+        for part in parts[2:-1]
+    )
 
 
 def validate_repository(root: Path) -> list[str]:
@@ -273,11 +291,11 @@ def validate_repository(root: Path) -> list[str]:
             errors.append("manifest content 229453 targets mismatch")
 
     for path in root.rglob("*.json"):
-        if ".git" not in path.parts:
+        if ".git" not in path.parts and not _generated_app_path(root, path):
             errors.extend(_validate_json(path, path.relative_to(root).as_posix()))
 
     for path in root.rglob("*.md"):
-        if ".git" not in path.parts:
+        if ".git" not in path.parts and not _generated_app_path(root, path):
             markdown = path.read_text(encoding="utf-8")
             if any(
                 line.startswith("> Source:")

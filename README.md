@@ -4,6 +4,20 @@
 >
 > Evidence status: **BASELINED — SIMULATION** / **DESIGNED — NOT EXECUTED** unless a source section states otherwise.
 
+## Live demo extension — implementation foundation
+
+The original BA specification below remains the baselined Confluence/Jira-derived simulation. The live demo extension is independently authored and does not change the baseline source manifest or its evidence labels.
+
+| New area | Purpose / evidence status |
+| --- | --- |
+| [Product design](docs/09-product-design/product-architecture.md) | Design direction and new agency workspace references |
+| [Implementation](docs/10-implementation/implementation-scope.md) | Three journeys / six stories targeted; foundation only |
+| [Web application](apps/web/README.md) | Read-only interactive agency preview and catalogue helpers |
+| [Database foundation](supabase/README.md) | Catalogue migration and seed; remote SQL/UAT execution pending |
+| [Live demo](docs/11-live-demo/deployment-guide.md) | Run/deploy guide, scenarios and evidence |
+
+No live URL, production outcomes or completed billing workflows are claimed at this stage.
+
 ## Role-based reading path
 
 | Stakeholder Role | Key Questions Answered | Start Here |

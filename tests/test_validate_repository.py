@@ -284,6 +284,32 @@ class ValidateRepositoryTests(unittest.TestCase):
             validator.validate_repository(self.root),
         )
 
+    def test_npm_package_names_are_not_secrets_but_nested_values_still_checked(self):
+        self.fixture.write("apps/web/package-lock.json", json.dumps({
+            "packages": {
+                "node_modules/@babel/code-frame": {"dependencies": {"js-tokens": "^4.0.0"}},
+                "node_modules/js-tokens": {"version": "4.0.0", "api_key": "unexpected-secret"},
+            }
+        }))
+        errors = validator.validate_repository(self.root)
+        self.assertIn(
+            "possible secret: apps/web/package-lock.json:packages.node_modules/js-tokens.api_key",
+            errors,
+        )
+        self.assertNotIn(
+            "possible secret: apps/web/package-lock.json:packages.node_modules/js-tokens",
+            errors,
+        )
+        self.assertNotIn(
+            "possible secret: apps/web/package-lock.json:packages.node_modules/@babel/code-frame.dependencies.js-tokens",
+            errors,
+        )
+
+    def test_generated_web_dependencies_do_not_pollute_baseline_validation(self):
+        self.fixture.write("apps/web/node_modules/example/README.md", "[Missing](missing.md)")
+        self.fixture.write("apps/web/.next/manifest.json", "{invalid")
+        self.assertEqual([], validator.validate_repository(self.root))
+
     def test_valid_repository_has_no_errors(self):
         self.assertEqual([], validator.validate_repository(self.root))
 

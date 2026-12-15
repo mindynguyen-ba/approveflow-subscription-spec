@@ -1,0 +1,6 @@
+# Local-only project identifier; remote project link remains unconfigured.
+project_id = "approveflow-live-demo"
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
