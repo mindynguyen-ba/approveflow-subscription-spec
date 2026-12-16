@@ -70,7 +70,7 @@ export const items: ContentItem[] = [
     format: "Reel",
     channel: "Instagram",
     status: "In review",
-    due: "Dec 20",
+    due: "2026-12-20",
     owner: "MN",
     brief:
       "Introduce the limited-edition holiday collection with warm lighting, tactile details and a concise product reveal.",
@@ -84,7 +84,7 @@ export const items: ContentItem[] = [
     format: "Carousel",
     channel: "Instagram",
     status: "Draft",
-    due: "Dec 22",
+    due: "2026-12-22",
     owner: "AN",
     brief:
       "Share a simple morning routine built around the client's education content pillar.",
@@ -98,7 +98,7 @@ export const items: ContentItem[] = [
     format: "Key visual",
     channel: "Facebook",
     status: "Approved",
-    due: "Dec 18",
+    due: "2026-12-18",
     owner: "TN",
     brief:
       "Highlight the materials and design of the new collection in a clean editorial layout.",
@@ -112,7 +112,7 @@ export const items: ContentItem[] = [
     format: "Video",
     channel: "YouTube",
     status: "In review",
-    due: "Dec 21",
+    due: "2026-12-21",
     owner: "MN",
     brief: "Introduce the people behind a small everyday ritual.",
   },
@@ -125,7 +125,7 @@ export const items: ContentItem[] = [
     format: "Article",
     channel: "Website",
     status: "Draft",
-    due: "Dec 27",
+    due: "2026-12-27",
     owner: "AN",
     brief: "Develop an editorial about considered ways to close out the year.",
   },
@@ -138,7 +138,7 @@ export const items: ContentItem[] = [
     format: "Short video",
     channel: "TikTok",
     status: "Changes requested",
-    due: "Dec 23",
+    due: "2026-12-23",
     owner: "TN",
     brief:
       "Demonstrate one practical styling idea and incorporate the client's feedback.",
@@ -158,3 +158,12 @@ export const usage = {
   workflows: 6,
   integrations: 2,
 };
+
+const shortContentDate = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
+export const formatContentDate = (date: string) =>
+  shortContentDate.format(new Date(date));

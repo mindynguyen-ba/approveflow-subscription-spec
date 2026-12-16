@@ -894,7 +894,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1320px) {
+@container workspace (max-width: 1320px) {
   .overview-dashboard.has-rail {
     grid-template-columns: minmax(0, 1fr) 275px;
   }
@@ -912,7 +912,7 @@
   }
 }
 
-@media (max-width: 1110px) {
+@container workspace (max-width: 1110px) {
   .overview-dashboard.has-rail {
     grid-template-columns: minmax(0, 1fr) 230px;
   }
@@ -951,7 +951,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@container workspace (max-width: 900px) {
   .overview-dashboard.has-rail,
   .strategy-dashboard.has-rail {
     grid-template-columns: minmax(0, 1fr);
@@ -970,7 +970,7 @@
   }
 }
 
-@media (max-width: 680px) {
+@container workspace (max-width: 680px) {
   .dashboard-hero {
     padding: 16px;
     height: 116px;
@@ -1025,9 +1025,37 @@
   }
   .chart-actions {
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
   .project-tiles {
     grid-template-columns: 1fr;
   }
+}
+
+@container workspace (max-width: 480px) {
+  .client-tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .chart-panel > .dashboard-panel-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.strategy-pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.strategy-pillars li {
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: var(--dashboard-tint);
+}
+.overview-content > .workspace-metrics {
+  margin-bottom: 12px;
 }

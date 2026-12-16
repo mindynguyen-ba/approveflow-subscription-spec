@@ -1,9 +1,7 @@
 "use client";
-
-import { useState } from "react";
 import {
   ArrowDownRight,
-  ArrowRight,
+  ArrowLeft,
   ArrowUpRight,
   CircleAlert,
   CreditCard,
@@ -13,7 +11,6 @@ import {
   Layers3,
   ShieldCheck,
   Users,
-  Workflow,
   Zap,
   Check,
 } from "lucide-react";
@@ -23,20 +20,25 @@ import {
   limitLabel,
   vnd,
   type Plan,
-  type PlanCode,
 } from "../../lib/entitlements/catalogue";
 import { usage } from "../../lib/demo/fixtures";
 import {
   Action,
-  DetailPanel,
   PageHeader,
   PanelHeading,
   Quota,
   StatusPill,
 } from "./WorkspaceUI";
 
-const repo =
-  "https://github.com/mindynguyen-ba/approveflow-subscription-spec/blob/main/";
+import { type BillingView } from "../../lib/workspace-routes";
+import { type BillingConnection } from "../../lib/billing-client";
+import {
+  BillingSignIn,
+  BillingSignOut,
+  UpgradeProgress,
+  UpgradeQuote,
+} from "./UpgradeFlow";
+import type { SubscriptionContext } from "../../lib/billing-types";
 
 const features: { label: string; value: (p: Plan) => string }[] = [
   { label: "Active projects", value: (p) => limitLabel(p.projects) },
@@ -75,31 +77,169 @@ const features: { label: string; value: (p: Plan) => string }[] = [
   },
 ];
 
-export function PlanPage({ current }: { current: Plan }) {
-  const [target, setTarget] = useState<PlanCode | null>(null);
-  const candidate = plans.find((plan) => plan.code === target);
-  const transition = candidate ? classifyPlanChange(current, candidate) : null;
-  const quotas = [
-    {
-      label: "Active projects",
-      used: usage.projects,
-      limit: current.projects,
-      icon: Folder,
-    },
-    {
-      label: "Guest approvers",
-      used: usage.guests,
-      limit: current.guests,
-      icon: Users,
-    },
-    {
-      label: "Storage",
-      used: usage.storageGB,
-      limit: current.storageGB,
-      unit: " GB",
-      icon: HardDrive,
-    },
-  ];
+export function PlanPage({
+  current,
+  billing,
+  view,
+  onView,
+  onRefresh,
+  onHome,
+  onGuests,
+}: {
+  current: Plan;
+  billing: BillingConnection;
+  view?: BillingView;
+  onView: (value?: BillingView) => void;
+  onRefresh: () => void;
+  onHome: () => void;
+  onGuests: () => void;
+}) {
+  const back = () => onView();
+  const context = billing.state === "ready" ? billing.context : null;
+  if (billing.state === "sign-in") return <BillingSignIn />;
+  if (
+    billing.state === "loading" ||
+    billing.state === "forbidden" ||
+    billing.state === "error"
+  ) {
+    return (
+      <div className="workspace-stack">
+        <PageHeader
+          icon={CreditCard}
+          title="Plans & usage"
+          description="Manage your workspace subscription."
+        />
+        <section className="dashboard-panel workspace-section billing-unavailable content-empty">
+          {billing.state === "loading" ? (
+            <p role="status">Loading subscription and usage…</p>
+          ) : (
+            <>
+              <h2>
+                {billing.state === "forbidden"
+                  ? "Workspace billing is restricted"
+                  : "Unable to load plans"}
+              </h2>
+              <p>
+                {billing.state === "forbidden"
+                  ? "Workspace owners and billing admins can view billing details."
+                  : "Try loading your workspace subscription again."}
+              </p>
+              {billing.state === "error" && (
+                <Action onClick={onRefresh}>Retry</Action>
+              )}
+              {billing.state === "forbidden" && <BillingSignOut />}
+            </>
+          )}
+        </section>
+      </div>
+    );
+  }
+  if (context && !context.can_manage_billing && view) {
+    return (
+      <BillingUnavailable
+        title="Workspace billing is restricted"
+        detail="Workspace owners and billing admins can manage the subscription."
+        onBack={back}
+      />
+    );
+  }
+  if (context && view?.kind === "status") {
+    return (
+      <UpgradeProgress
+        id={view.request}
+        onBack={back}
+        onHome={onHome}
+        onApplied={onRefresh}
+      />
+    );
+  }
+  if (view?.kind === "recovery") {
+    return (
+      <div className="workspace-stack">
+        <PageHeader
+          icon={CreditCard}
+          title="Payment recovery"
+          description="Manage overdue workspace payments."
+        />
+        <BillingUnavailable
+          title="Payment status unavailable"
+          detail="Recurring invoice status and payment recovery are unavailable in this preview."
+          onBack={back}
+        />
+      </div>
+    );
+  }
+  if (view?.kind === "review") {
+    if (context && view.target === "TIER_PRO")
+      return <UpgradeQuote context={context} onBack={back} />;
+    const target = plans.find((plan) => plan.code === view.target)!;
+    const transition = classifyPlanChange(current, target);
+    if (transition === "UPGRADE") {
+      return (
+        <div className="workspace-stack">
+          <PageHeader
+            icon={ArrowUpRight}
+            title={`Upgrade to ${target.name}`}
+            description="Review pricing before you confirm."
+          />
+          <BillingUnavailable
+            title="Upgrade quote unavailable"
+            detail="The billing service is disconnected. A workspace quote is required to confirm this upgrade."
+            onBack={back}
+          />
+        </div>
+      );
+    }
+    if (transition === "DOWNGRADE")
+      return (
+        <DowngradePreview
+          current={current}
+          target={target}
+          onBack={back}
+          workspaceUsage={context ? context.usage : usage}
+          sample={!context}
+        />
+      );
+    return (
+      <div className="workspace-stack">
+        <PageHeader
+          icon={CreditCard}
+          title="Review plan"
+          description="Compare available workspace plans."
+        />
+        <BillingUnavailable
+          title={`${target.name} is the sample workspace plan`}
+          detail="Choose another plan to review."
+          onBack={back}
+        />
+      </div>
+    );
+  }
+
+  const measuredUsage = context ? context.usage : usage;
+  const quotas = measuredUsage
+    ? [
+        {
+          label: "Active projects",
+          used: measuredUsage.projects,
+          limit: current.projects,
+          icon: Folder,
+        },
+        {
+          label: "Guest approvers",
+          used: measuredUsage.guests,
+          limit: current.guests,
+          icon: Users,
+        },
+        {
+          label: "Storage",
+          used: measuredUsage.storageGB,
+          limit: current.storageGB,
+          unit: " GB",
+          icon: HardDrive,
+        },
+      ]
+    : [];
   const planIcons = [Layers3, Crown, Zap];
   const descriptions = [
     "Small teams getting started.",
@@ -114,20 +254,63 @@ export function PlanPage({ current }: { current: Plan }) {
         title="Plans & usage"
         description="View workspace limits and compare subscription plans."
       >
-        <StatusPill tone="green">
-          {current.name} · sample current plan
+        <StatusPill
+          tone={
+            context?.status === "ACTIVE" ? "green" : context ? "amber" : "gray"
+          }
+        >
+          {context?.status === "ACTIVE"
+            ? "Active"
+            : context?.status === "PAST_DUE"
+              ? "Payment overdue"
+              : context
+                ? "Restricted"
+                : "Billing disconnected"}
         </StatusPill>
       </PageHeader>
-      <div className="workspace-notice">
-        <CircleAlert size={16} />
-        <p>
-          Read-only catalogue preview. Usage is sample data. Billing and
-          entitlement activation require backend integration.
+      {context?.open_change && (
+        <div className="workspace-notice">
+          <CircleAlert size={17} />
+          <p>An upgrade is in progress.</p>
+          <Action
+            onClick={() =>
+              onView({
+                kind: "status",
+                request: context.open_change!.change_request_id,
+              })
+            }
+          >
+            View upgrade status
+          </Action>
+        </div>
+      )}
+      <section className="dashboard-panel workspace-section billing-summary">
+        <div>
+          <PanelHeading icon={CreditCard}>
+            {context ? "Current subscription" : "Sample workspace plan"}
+          </PanelHeading>
+          <span className="client-badge sand">{current.name}</span>
+        </div>
+        <div className="workspace-plan-price">
+          <strong>{vnd(current.price)}</strong>
+          <span>per active paid member / month · excl. VAT</span>
+        </div>
+        <p className="muted">
+          {context
+            ? `Current cycle ends ${new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(context.cycle_ends_at))}`
+            : "Catalogue pricing and sample usage are available for review."}
         </p>
-      </div>
+        {context && <p>{context.billable_members} active paid members</p>}
+        {(!context || context.can_manage_billing) && (
+          <Action onClick={() => onView({ kind: "recovery" })}>
+            View payment recovery
+          </Action>
+        )}
+      </section>
       <section className="dashboard-panel workspace-section">
         <div className="dashboard-panel-head">
           <PanelHeading icon={Layers3}>Workspace usage</PanelHeading>
+          <Action onClick={onGuests}>View guest approvers</Action>
         </div>
         <div className="usage-cards">
           {quotas.map(({ label, icon: Icon, ...quota }) => (
@@ -140,6 +323,9 @@ export function PlanPage({ current }: { current: Plan }) {
             </article>
           ))}
         </div>
+        {!measuredUsage && (
+          <p className="muted">Usage is unavailable for this workspace.</p>
+        )}
       </section>
       <section className="dashboard-panel workspace-section">
         <div className="dashboard-panel-head">
@@ -150,6 +336,11 @@ export function PlanPage({ current }: { current: Plan }) {
           {plans.map((plan, index) => {
             const selected = plan.code === current.code;
             const upgrade = plan.rank > current.rank;
+            const blocked =
+              context !== null &&
+              (upgrade
+                ? !context.can_upgrade
+                : context.status !== "ACTIVE" || !!context.open_change);
             const Icon = planIcons[index];
             return (
               <article
@@ -169,7 +360,7 @@ export function PlanPage({ current }: { current: Plan }) {
                 </div>
                 <div className="workspace-plan-price">
                   <strong>{vnd(plan.price)}</strong>
-                  <span>per active member / month</span>
+                  <span>per active paid member / month</span>
                 </div>
                 <p className="workspace-plan-description">
                   {descriptions[index]}
@@ -194,23 +385,27 @@ export function PlanPage({ current }: { current: Plan }) {
                       : "List, board and calendar views"}
                   </li>
                 </ul>
-                <Action
-                  primary={upgrade}
-                  disabled={selected}
-                  onClick={() => setTarget(plan.code)}
-                >
-                  {selected
-                    ? "Current plan"
-                    : upgrade
-                      ? "Review upgrade"
-                      : "Review downgrade"}
-                  {!selected &&
-                    (upgrade ? (
-                      <ArrowUpRight size={14} />
-                    ) : (
-                      <ArrowDownRight size={14} />
-                    ))}
-                </Action>
+                {(!context || context.can_manage_billing || selected) && (
+                  <Action
+                    primary={upgrade}
+                    disabled={selected || blocked}
+                    onClick={() => onView({ kind: "review", target: plan.code })}
+                  >
+                    {selected
+                      ? "Current plan"
+                      : blocked
+                        ? (upgrade ? "Upgrade unavailable" : "Downgrade unavailable")
+                        : upgrade
+                          ? "Review upgrade"
+                          : "Review downgrade"}
+                    {!selected &&
+                      (upgrade ? (
+                        <ArrowUpRight size={14} />
+                      ) : (
+                        <ArrowDownRight size={14} />
+                      ))}
+                  </Action>
+                )}
               </article>
             );
           })}
@@ -247,128 +442,179 @@ export function PlanPage({ current }: { current: Plan }) {
           </table>
         </div>
         <p className="workspace-table-footnote">
-          Guest approvers are non-billable.{" "}
-          <a
-            className="rule-link"
-            href={repo + "docs/01-business-context/plan-catalogue.md"}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Plan Catalogue
-          </a>
+          Guest approvers are non-billable.
         </p>
       </section>
-      {candidate && (
-        <DetailPanel label="Plan review" onClose={() => setTarget(null)}>
-          <div className="workspace-detail-title">
-            <span className="workspace-metric-icon">
-              <Crown size={18} />
-            </span>
-            <h2>
-              {current.name} → {candidate.name}
-            </h2>
-          </div>
-          <p className="workspace-detail-copy">
-            {transition === "UPGRADE"
-              ? "Immediate only after verified payment and successful entitlement activation. An authoritative Billing System quote is required."
-              : "Scheduled at the billing-cycle boundary. Existing data is preserved and new over-quota activity is restricted."}
-          </p>
-          <section className="dashboard-panel detail-preview">
-            <h3>Project quota impact</h3>
-            <p>
-              {candidate.projects !== null &&
-              usage.projects > candidate.projects
-                ? `Sample usage: ${usage.projects} projects exceeds the target cap of ${candidate.projects}. No existing projects are deleted.`
-                : `Target project quota: ${limitLabel(candidate.projects)}. This preview does not change the subscription.`}
-            </p>
-          </section>
-          <p className="workspace-detail-footnote">
-            Read-only preview · no SCR created · no payment made
-          </p>
-        </DetailPanel>
-      )}
+      {context && <BillingSignOut />}
     </div>
   );
 }
 
-const journeys = [
-  {
-    title: "Self-service upgrade",
-    stories: "US-01 – US-03",
-    icon: ArrowUpRight,
-    steps: [
-      "Subscription context",
-      "Quote",
-      "Payment callback",
-      "Entitlement activation",
-    ],
-    path: "US-03-confirm-pay-activate.md",
-  },
-  {
-    title: "Scheduled downgrade",
-    stories: "US-04 – US-05",
-    icon: ArrowDownRight,
-    steps: ["Quota impact", "Schedule or cancel", "Cycle-end revalidation"],
-    path: "US-04-schedule-execute-downgrade.md",
-  },
-  {
-    title: "Payment failure recovery",
-    stories: "US-06",
-    icon: ShieldCheck,
-    steps: ["Recurring failure", "Grace period", "Restriction", "Restore"],
-    path: "US-06-payment-failure-recovery.md",
-  },
-] as const;
+function BillingUnavailable({
+  title,
+  detail,
+  onBack,
+}: {
+  title: string;
+  detail: string;
+  onBack: () => void;
+}) {
+  return (
+    <section className="dashboard-panel content-empty billing-unavailable">
+      <CircleAlert size={26} aria-hidden="true" />
+      <h2>{title}</h2>
+      <p>{detail}</p>
+      <Action onClick={onBack}>
+        <ArrowLeft size={14} /> Back to plans
+      </Action>
+    </section>
+  );
+}
 
-export function Explorer() {
+function DowngradePreview({
+  current,
+  target,
+  onBack,
+  workspaceUsage,
+  sample,
+}: {
+  current: Plan;
+  target: Plan;
+  onBack: () => void;
+  workspaceUsage: SubscriptionContext["usage"];
+  sample: boolean;
+}) {
+  const impacts = [
+    {
+      label: "Active projects",
+      amount: workspaceUsage?.projects,
+      limit: target.projects,
+      unit: "",
+    },
+    {
+      label: "Guest approvers",
+      amount: workspaceUsage?.guests,
+      limit: target.guests,
+      unit: "",
+    },
+    {
+      label: "Storage",
+      amount: workspaceUsage?.storageGB,
+      limit: target.storageGB,
+      unit: " GB",
+    },
+    {
+      label: "Automation runs / month",
+      amount: sample ? usage.automationRuns : undefined,
+      limit: target.automationRuns,
+      unit: "",
+    },
+    {
+      label: "Active automations",
+      amount: sample ? usage.workflows : undefined,
+      limit: target.workflows,
+      unit: "",
+    },
+    {
+      label: "Integrations",
+      amount: sample ? usage.integrations : undefined,
+      limit: target.integrations,
+      unit: "",
+    },
+  ].map((impact) => ({
+    ...impact,
+    over:
+      impact.amount !== undefined &&
+      impact.limit !== null &&
+      impact.amount > impact.limit,
+  }));
+  const overLimit = impacts.filter(({ over }) => over);
   return (
     <div className="workspace-stack">
       <PageHeader
-        icon={Workflow}
-        title="System Explorer"
-        description="Follow the subscription journeys and open their baseline specifications."
-      >
-        <span className="client-badge gray">Specification view</span>
-      </PageHeader>
-      <div className="workspace-notice">
-        <CircleAlert size={16} />
-        <p>
-          No runtime trace or AI response is fabricated. This view shows the
-          baseline journey definitions.
-        </p>
-      </div>
+        icon={ArrowDownRight}
+        title="Review downgrade"
+        description={`${current.name} → ${target.name} · ${sample ? "sample usage" : "workspace usage"}`}
+      />
+      {overLimit.length > 0 && (
+        <div className="workspace-notice billing-warning">
+          <CircleAlert size={17} aria-hidden="true" />
+          <div>
+            <strong>
+              {sample ? "Sample usage" : "Workspace usage"} exceeds{" "}
+              {target.name} limits
+            </strong>
+            <p>
+              Existing data is retained. New activity above the plan limits
+              would be restricted.
+            </p>
+          </div>
+        </div>
+      )}
       <section className="dashboard-panel workspace-section">
-        <div className="dashboard-panel-head">
-          <PanelHeading icon={Workflow}>Subscription journeys</PanelHeading>
+        <PanelHeading icon={Layers3}>Usage impact</PanelHeading>
+        <div className="dashboard-table-wrap">
+          <table className="dashboard-table plan-matrix">
+            <thead>
+              <tr>
+                <th scope="col">Resource</th>
+                <th scope="col">
+                  {sample ? "Sample usage" : "Workspace usage"}
+                </th>
+                <th scope="col">{target.name} limit</th>
+                <th scope="col">Impact</th>
+              </tr>
+            </thead>
+            <tbody>
+              {impacts.map(({ label, amount, limit, unit, over }) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  <td>
+                    {amount === undefined ? "Unavailable" : amount + unit}
+                  </td>
+                  <td>{limit === null ? "Unlimited" : limit + unit}</td>
+                  <td>
+                    <StatusPill
+                      tone={
+                        amount === undefined ? "gray" : over ? "amber" : "green"
+                      }
+                    >
+                      {amount === undefined
+                        ? "Unavailable"
+                        : over
+                          ? "Over limit"
+                          : "Within limit"}
+                    </StatusPill>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-        <div className="journey-list">
-          {journeys.map(({ title, stories, steps, icon: Icon, path }) => (
-            <article className="journey-card" key={title}>
-              <div className="journey-heading">
-                <span className="workspace-metric-icon">
-                  <Icon size={20} />
-                </span>
-                <div>
-                  <h3>{title}</h3>
-                  <span className="client-badge sand">{stories}</span>
-                </div>
+      </section>
+      <section className="dashboard-panel workspace-section">
+        <PanelHeading icon={ShieldCheck}>Feature changes</PanelHeading>
+        <dl className="workspace-detail-properties">
+          {features
+            .slice(8)
+            .filter(({ value }) => value(current) !== value(target))
+            .map(({ label, value }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>
+                  {value(current)} →{" "}
+                  {value(target) === "—" ? "Unavailable" : value(target)}
+                </dd>
               </div>
-              <ol className="journey-steps" aria-label={`${title} steps`}>
-                {steps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-              <a
-                className="dashboard-action"
-                href={repo + "spec-cards/" + path}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Read baseline specification <ArrowUpRight size={13} />
-              </a>
-            </article>
-          ))}
-        </div>
+            ))}
+        </dl>
+        <p className="muted">
+          Scheduling requires a connected billing service and a verified cycle
+          end.
+        </p>
+        <Action onClick={onBack}>
+          <ArrowLeft size={14} /> Back to plans
+        </Action>
       </section>
     </div>
   );

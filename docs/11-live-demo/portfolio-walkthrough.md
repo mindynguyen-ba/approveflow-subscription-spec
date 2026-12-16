@@ -1,12 +1,9 @@
 # Portfolio walkthrough
 
-Present one vertical slice after all three subscription journeys are implemented and verified.
+1. Open the Customer App and explain the workspace hierarchy from client to campaign, project and content.
+2. Open Plans & Usage as the local fictional owner. Review the Basic → Pro quote, including paid members, proration, VAT, total and expiry.
+3. Confirm and open the demo processor. Choose a failed payment first and verify Basic stays active. Retry on the same change request and confirm a successful demo payment.
+4. Verify the workspace activates Pro after payment verification. The customer status screen shows progress and the launcher returns when the workspace page loads.
+5. Open the recorded HTTP and SQL evidence. Follow the correlation ID through quote, confirmation, verified payment and entitlement activation. The activation-failure scenario includes one successful payment and a separate successful activation retry. [Basic → Pro verification](basic-to-pro-verification.md)
 
-1. Establish the agency situation: multiple clients, content plans and delivery projects.
-2. Open workspace-level Plans & Usage. Review Basic → Pro (not a client-level charge).
-3. Show authoritative quote from the simulated Billing adapter, then confirm and pay via simulated processor.
-4. Observe distinct payment and activation states; verify Pro is active only after activation succeeds.
-5. Switch to System Explorer. Trace the action through requirement, API, before/after state and persisted records. Ask AI Copilot why a paid activation failure cannot be charged again; cite BR-UPG-01 and actual redacted context.
-6. Show integration tests / online URL and repository. Explain separate downgrade and recovery scenarios; distinguish simulated payment from real implementation, and target metrics from measured outcomes.
-
-Do not claim the flow has run or deployment exists until the evidence is recorded.
+Payment uses the local sandbox. Supabase persists the subscription and audit results. The other two subscription journeys remain separate runtime milestones.

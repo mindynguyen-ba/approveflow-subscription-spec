@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X, type LucideIcon } from "lucide-react";
+import type { ContentItem, ContentStatus } from "../../lib/demo/fixtures";
+import { campaignArtwork } from "../../lib/demo/client-dashboard";
 
 export function Portrait({ index = 0 }: { index?: number }) {
   return (
@@ -48,6 +50,25 @@ export function Action({
     >
       {children}
     </button>
+  );
+}
+
+export function RemoveAction({ label, stem, note, disabled, onRemove }: {
+  label: string;
+  stem: string;
+  note?: string;
+  disabled?: boolean;
+  onRemove: () => void;
+}) {
+  const [confirm, setConfirm] = useState(false);
+  if (!confirm)
+    return <Action disabled={disabled} onClick={() => setConfirm(true)}>{label}</Action>;
+  return (
+    <div className="workspace-remove-confirm" role="group" aria-label={`Confirm removal of ${stem}`}>
+      <p>{label} <strong>{stem}</strong>? {note}</p>
+      <Action onClick={() => setConfirm(false)}>Cancel</Action>
+      <Action primary disabled={disabled} onClick={() => { setConfirm(false); onRemove(); }}>Confirm removal</Action>
+    </div>
   );
 }
 
@@ -148,7 +169,10 @@ export function DetailPanel({
       className="workspace-detail"
       aria-label={label}
       onKeyDown={(event) => {
-        if (event.key === "Escape") onClose();
+        if (event.key === "Escape") {
+          event.preventDefault();
+          onClose();
+        }
       }}
     >
       <div className="workspace-detail-heading">
@@ -164,5 +188,24 @@ export function DetailPanel({
       </div>
       {children}
     </aside>
+  );
+}
+
+const statusTones = {
+  Draft: "gray",
+  "In review": "amber",
+  "Changes requested": "rose",
+  Approved: "green",
+} as const satisfies Record<ContentStatus, string>;
+
+export function ContentStatusPill({ status }: { status: ContentStatus }) {
+  return <StatusPill tone={statusTones[status]}>{status}</StatusPill>;
+}
+
+export function Thumbnail({ item }: { item: ContentItem }) {
+  return (
+    <span className="content-thumb" aria-hidden="true">
+      <img src={campaignArtwork(item.client, item.campaign)} alt="" />
+    </span>
   );
 }

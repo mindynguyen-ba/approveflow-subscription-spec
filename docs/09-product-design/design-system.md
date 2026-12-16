@@ -1,6 +1,6 @@
 # Design system and reference
 
-The two approved mockups define the desktop UI design baseline. The demo uses their shared shell, warm palette and compact controls across Agency Overview, All Content, Approvals, Calendar, Client Hub, Plans & Usage and System Explorer.
+The two approved mockups define the desktop UI design baseline. The demo uses their shared shell, warm palette and compact controls across Agency Overview, All Content, Approvals, Calendar, Client Hub, Plans & Usage and AP Support.
 
 | Token | Direction |
 | --- | --- |

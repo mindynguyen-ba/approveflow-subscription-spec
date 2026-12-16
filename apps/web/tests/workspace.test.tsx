@@ -11,15 +11,32 @@ Object.defineProperties(globalThis, {
   navigator: { value: dom.window.navigator, configurable: true },
   HTMLElement: { value: dom.window.HTMLElement, configurable: true },
   Node: { value: dom.window.Node, configurable: true },
+  FormData: { value: dom.window.FormData, configurable: true },
   IS_REACT_ACT_ENVIRONMENT: { value: true, writable: true, configurable: true },
 });
-const { render, screen, fireEvent, cleanup, within } = await import(
+const { render, screen, fireEvent, cleanup, within, waitFor } = await import(
   "@testing-library/react"
 );
 const { default: Workspace } = await import(
   "../src/components/workspace/Workspace.tsx"
 );
-afterEach(() => cleanup());
+const { SupportLayout } = await import(
+  "../src/components/workspace/Support.tsx"
+);
+const { UpgradeProgress } = await import(
+  "../src/components/workspace/UpgradeFlow.tsx"
+);
+const { default: SandboxPayment } = await import(
+  "../src/components/workspace/SandboxPayment.tsx"
+);
+const { POST: supportUnavailable } = await import(
+  "../src/app/api/support/route.ts"
+);
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, "", "/");
+  window.localStorage.clear();
+});
 
 test("Agency homepage opens Client Hub and strategy", () => {
   render(<Workspace />);
@@ -130,7 +147,7 @@ test("Calendar and client content use the same schedule and filters", () => {
   );
   assert.equal(within(schedule).queryByText("Holiday collection teaser"), null);
 });
-test("Workspace plan comparison has non-mutating downgrade warning", () => {
+test("Workspace plan comparison opens read-only billing views", () => {
   render(<Workspace />);
   fireEvent.click(screen.getByRole("button", { name: "Plans & usage" }));
   assert.ok(screen.getByRole("heading", { name: "Plans & usage" }));
@@ -140,21 +157,281 @@ test("Workspace plan comparison has non-mutating downgrade warning", () => {
     true,
   );
   fireEvent.click(screen.getByRole("button", { name: "Review downgrade" }));
-  assert.ok(screen.getByText(/18 projects exceeds the target cap of 10/));
-  assert.ok(screen.getByText(/no SCR created/));
-  fireEvent.click(screen.getByRole("button", { name: "Close plan review" }));
+  assert.equal(window.location.pathname, "/plans/review/starter");
+  assert.ok(screen.getByText(/Sample usage exceeds Starter limits/));
+  assert.ok(
+    screen.getByText(/Scheduling requires a connected billing service/),
+  );
   assert.equal(
-    screen.queryByText(/18 projects exceeds the target cap of 10/),
+    screen.queryByRole("button", { name: "Schedule downgrade" }),
+    null,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Back to plans" }));
+  fireEvent.click(screen.getByRole("button", { name: "Review upgrade" }));
+  assert.ok(screen.getByRole("heading", { name: "Upgrade quote unavailable" }));
+  assert.equal(
+    screen.queryByRole("button", { name: /Confirm.*payment/i }),
+    null,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Back to plans" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "View payment recovery" }),
+  );
+  assert.ok(
+    screen.getByRole("heading", { name: "Payment status unavailable" }),
+  );
+});
+
+test("Customer navigation excludes Explorer", () => {
+  render(<Workspace />);
+  assert.equal(screen.queryByText("System Explorer"), null);
+  assert.equal(screen.queryByText(/US-0[1-6]|\bSCR\b/), null);
+});
+
+test("Workspace menu opens settings and saves demo guest permission changes", () => {
+  render(<Workspace />);
+  fireEvent.click(screen.getByRole("button", { name: "ApproveFlow workspace menu" }));
+  assert.ok(screen.getByRole("button", { name: "Studio Agency" }));
+  fireEvent.click(screen.getByRole("button", { name: "Workspace settings" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add guest" }));
+  fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Review Guest" } });
+  fireEvent.change(screen.getByLabelText("Sample email"), { target: { value: "review@example.com" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save guest" }));
+  const permission = screen.getByLabelText("Permission for Review Guest") as HTMLSelectElement;
+  fireEvent.change(permission, { target: { value: "View only" } });
+  cleanup();
+  render(<Workspace initialRoute={{ page: "Settings" }} />);
+  assert.equal((screen.getByLabelText("Permission for Review Guest") as HTMLSelectElement).value, "View only");
+  const row = screen.getByText("Review Guest").closest("li")!;
+  fireEvent.click(within(row).getByRole("button", { name: "Remove guest" }));
+  fireEvent.click(within(row).getByRole("button", { name: "Confirm removal" }));
+  assert.equal(screen.queryByText("Review Guest"), null);
+});
+
+test("Project and content edits update the list and their right-side pages", () => {
+  render(<Workspace initialRoute={{ page: "Client", client: "lumi", tab: "Projects" }} />);
+  fireEvent.click(screen.getByRole("button", { name: "New project" }));
+  fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Studio Review" } });
+  fireEvent.change(screen.getByLabelText("Format"), { target: { value: "Reel" } });
+  fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+  let panel = screen.getByRole("complementary", { name: "Project details" });
+  fireEvent.click(within(panel).getByRole("button", { name: "Edit project" }));
+  fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Studio Review edit" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  panel = screen.getByRole("complementary", { name: "Project details" });
+  assert.ok(within(panel).getByRole("heading", { name: "Studio Review edit" }));
+  fireEvent.click(within(panel).getByRole("button", { name: "New content" }));
+  fireEvent.change(screen.getByLabelText("Content title"), { target: { value: "Review deliverable" } });
+  fireEvent.change(screen.getByLabelText("Format"), { target: { value: "Reel" } });
+  fireEvent.change(screen.getByLabelText("Channel"), { target: { value: "Instagram" } });
+  fireEvent.click(screen.getByRole("button", { name: "Create content" }));
+  panel = screen.getByRole("complementary", { name: "Content details" });
+  assert.ok(within(panel).getByText("Studio Review edit"));
+  fireEvent.click(within(panel).getByRole("button", { name: "Edit content" }));
+  fireEvent.change(screen.getByLabelText("Content title"), { target: { value: "Final deliverable" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  panel = screen.getByRole("complementary", { name: "Content details" });
+  assert.ok(within(panel).getByRole("heading", { name: "Final deliverable" }));
+  fireEvent.click(within(panel).getByRole("button", { name: "Delete content" }));
+  fireEvent.click(within(panel).getByRole("button", { name: "Confirm removal" }));
+  assert.equal(screen.queryByRole("complementary", { name: "Content details" }), null);
+  fireEvent.click(screen.getByRole("button", { name: "Studio Review edit" }));
+  panel = screen.getByRole("complementary", { name: "Project details" });
+  fireEvent.click(within(panel).getByRole("button", { name: "Delete project" }));
+  fireEvent.click(within(panel).getByRole("button", { name: "Confirm removal" }));
+  assert.equal(screen.queryByRole("button", { name: "Studio Review edit" }), null);
+});
+
+test("Sandbox checkout sends the chosen payment method through its API", async (context) => {
+  const request = context.mock.method(globalThis, "fetch", async (_path: string, init?: RequestInit) =>
+    init?.method === "POST"
+      ? Response.json({ message: "Test processor unavailable" }, { status: 503 })
+      : Response.json({ amount: 50450, currency: "VND", change_request_id: "demo", pending: true }),
+  );
+  render(<SandboxPayment attemptId="demo" />);
+  await screen.findByRole("radio", { name: /Bank transfer/ });
+  assert.equal((screen.getByRole("button", { name: "Confirm demo payment" }) as HTMLButtonElement).disabled, true);
+  assert.equal(screen.getAllByRole("radio").length, 3);
+  fireEvent.click(screen.getByRole("radio", { name: /MoMo/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Confirm demo payment" }));
+  await screen.findByRole("alert");
+  assert.deepEqual(request.mock.calls[1].arguments[0], "/api/sandbox/payment-attempts/demo/complete");
+  assert.deepEqual(
+    JSON.parse(String(request.mock.calls[1].arguments[1]?.body)),
+    { result: "SUCCESSFUL", payment_method: "MOMO" },
+  );
+});
+
+test("Strategy document saves edited goals and content pillars", () => {
+  render(<Workspace initialRoute={{ page: "Client", client: "lumi", tab: "Strategy & plan" }} />);
+  fireEvent.click(screen.getByRole("button", { name: "Strategy Document" }));
+  fireEvent.click(screen.getByRole("button", { name: "Edit strategy" }));
+  fireEvent.change(screen.getByLabelText("Business goal"), { target: { value: "Review goal" } });
+  fireEvent.change(screen.getByLabelText(/Content pillars/), { target: { value: "Education\nSeasonal reviews" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save strategy" }));
+  assert.ok(screen.getByText("Review goal"));
+  assert.ok(screen.getByText("Seasonal reviews"));
+  assert.equal(screen.queryByText("Product discovery"), null);
+});
+
+test("An agency member can view live plan context with billing actions hidden", async (context) => {
+  const request = context.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      subscription_id: "00000000-0000-0000-0000-000000000010",
+      workspace_name: "Studio Agency",
+      current_plan_id: "TIER_BASIC",
+      status: "ACTIVE",
+      cycle_ends_at: "2026-12-31T00:00:00Z",
+      billable_members: 2,
+      can_manage_billing: false,
+      can_upgrade: false,
+      usage: { projects: 18, guests: 8, storageGB: 21 },
+      entitlements: {},
+      open_change: null,
+    }),
+  );
+  render(<Workspace billingEnabled initialRoute={{ page: "Plans & usage" }} />);
+  await screen.findByText("2 active paid members");
+  assert.equal(screen.queryByRole("button", { name: /review upgrade|review downgrade|payment recovery/i }), null);
+  assert.equal(request.mock.callCount(), 1);
+});
+
+test("Paid activation failure offers only activation retry and applies the returned plan", async (context) => {
+  const failed = {
+    change_request_id: "00000000-0000-0000-0000-000000000011",
+    source_plan_id: "TIER_BASIC",
+    target_plan_id: "TIER_PRO",
+    current_plan_id: "TIER_BASIC",
+    status: "ACTIVATION_FAILED",
+    payment_session_url: null,
+  };
+  const applied = { ...failed, current_plan_id: "TIER_PRO", status: "APPLIED" };
+  let appliedOnServer = false;
+  const request = context.mock.method(globalThis, "fetch", async (path: string, options?: RequestInit) => {
+    if (options?.method === "POST") {
+      assert.equal(path, `/api/change-requests/${failed.change_request_id}/activation-attempts`);
+      assert.match(JSON.parse(String(options.body)).idempotency_key, /^[0-9a-f-]{36}$/);
+      appliedOnServer = true;
+    }
+    return Response.json(appliedOnServer ? applied : failed);
+  });
+  const noop = () => {};
+  render(<UpgradeProgress id={failed.change_request_id} onBack={noop} onHome={noop} onApplied={noop} />);
+  await screen.findByText("Basic is active");
+  const progress = within(screen.getByRole("list", { name: "Upgrade progress" }));
+  const checks = () => progress.getAllByRole<HTMLInputElement>("checkbox").map(({ checked, disabled }) => ({ checked, disabled }));
+  assert.deepEqual(checks(), [
+    { checked: true, disabled: true },
+    { checked: false, disabled: true },
+    { checked: false, disabled: true },
+  ]);
+  assert.ok(progress.getByRole("checkbox", { name: "Activation failed" }));
+  assert.equal(screen.queryByRole("button", { name: "Retry payment" }), null);
+  assert.equal(screen.queryByRole("link", { name: "Continue to demo payment" }), null);
+  fireEvent.click(screen.getByRole("button", { name: "Retry activation" }));
+  await screen.findByRole("heading", { name: "Pro is active" });
+  assert.equal(checks().filter(({ checked }) => checked).length, 3);
+  assert.equal(request.mock.calls.filter(({ arguments: [, init] }) => init?.method === "POST").length, 1);
+});
+
+test("Global search opens project context and the associated content filter", () => {
+  render(<Workspace />);
+  const search = screen.getByRole("searchbox", { name: "Search workspace" });
+  fireEvent.focus(search);
+  fireEvent.change(search, {
+    target: { value: "Holiday Collection" },
+  });
+  const results = screen.getByRole("region", { name: "Projects" });
+  fireEvent.click(
+    within(results).getByRole("button", { name: /Holiday Collection/ }),
+  );
+  assert.equal(window.location.pathname, "/clients/lumi/projects");
+  assert.ok(screen.getByRole("complementary", { name: "Project details" }));
+  fireEvent.click(screen.getByRole("button", { name: "View project content" }));
+  assert.equal(window.location.pathname, "/clients/lumi/content");
+  assert.ok(screen.getByText("1 item"));
+  assert.ok(screen.getByRole("button", { name: "Holiday collection teaser" }));
+  assert.equal(
+    screen.queryByRole("button", { name: "Skincare routine tips" }),
     null,
   );
 });
-test("Explorer exposes references but no fabricated activity", () => {
+
+test("Calendar month and agenda open the same content without resetting filters", () => {
   render(<Workspace />);
-  fireEvent.click(screen.getByRole("button", { name: "System Explorer" }));
-  assert.ok(screen.getByRole("heading", { name: "System Explorer" }));
-  assert.ok(screen.getByText(/No runtime trace or AI response is fabricated/));
-  assert.equal(
-    screen.getAllByRole("link", { name: /Read baseline specification/ }).length,
-    3,
+  fireEvent.click(screen.getByRole("button", { name: "Calendar" }));
+  fireEvent.change(screen.getByLabelText("Filter client"), {
+    target: { value: "maison" },
+  });
+  const calendar = screen.getByRole("region", {
+    name: "December content schedule",
+  });
+  fireEvent.click(
+    within(calendar).getByRole("button", { name: /New collection launch KV/ }),
   );
+  fireEvent.keyDown(
+    screen.getByRole("button", { name: "Close content details" }),
+    { key: "Escape" },
+  );
+  fireEvent.click(within(calendar).getByRole("button", { name: "Agenda" }));
+  assert.ok(
+    within(calendar).getByRole("button", { name: /New collection launch KV/ }),
+  );
+  assert.equal(
+    within(calendar).queryByRole("button", {
+      name: /Holiday collection teaser/,
+    }),
+    null,
+  );
+});
+
+test("AP Support keeps a draft across routes, retries the real unavailable response and restores focus", async (context) => {
+  const pending: Array<() => void> = [];
+  const requests = context.mock.method(
+    globalThis,
+    "fetch",
+    (_input: unknown, _init: RequestInit) =>
+      new Promise<Response>((resolve) =>
+        pending.push(() => resolve(supportUnavailable())),
+      ),
+  );
+  render(
+    <SupportLayout>
+      <Workspace />
+    </SupportLayout>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Open AP Support" }));
+  assert.equal(screen.queryByRole("button", { name: "Open AP Support" }), null);
+  fireEvent.click(
+    screen.getByRole("button", { name: "How do I upgrade my plan?" }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Plans & usage" }));
+  const composer = screen.getByRole("textbox", {
+    name: "Message AP Support",
+  }) as HTMLTextAreaElement;
+  assert.equal(composer.value, "How do I upgrade my plan?");
+  fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+  assert.ok(screen.getByText("Sending…"));
+  assert.equal(requests.mock.callCount(), 1);
+  assert.equal(requests.mock.calls[0].arguments[0], "/api/support");
+  pending.shift()?.();
+  await waitFor(() => assert.ok(screen.getByRole("alert")));
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  assert.equal(requests.mock.callCount(), 2);
+  assert.deepEqual(
+    requests.mock.calls[0].arguments[1]?.body,
+    requests.mock.calls[1].arguments[1]?.body,
+  );
+  pending.shift()?.();
+  await waitFor(() => assert.ok(screen.getByRole("alert")));
+  assert.equal(screen.getAllByText("How do I upgrade my plan?").length, 1);
+  fireEvent.keyDown(composer, { key: "Escape" });
+  assert.equal(
+    document.activeElement,
+    screen.getByRole("button", { name: "Open AP Support" }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Open AP Support" }));
+  assert.ok(screen.getByRole("list", { name: "Conversation" }));
+  fireEvent.click(screen.getByRole("button", { name: "New chat" }));
+  assert.ok(screen.getByRole("heading", { name: "How can we help?" }));
 });

@@ -1,21 +1,15 @@
 # Screen inventory
 
-| Area | Screen | Initial foundation | Target behavior |
-| --- | --- | --- | --- |
-| Agency | Overview, client selector | Sample navigation | Real entitled usage |
-| Agency | All content, approvals, calendar | Read-only sample table, board, chronological schedule, filters and detail | Content CRUD and moderation require separate requirements |
-| Client | Overview, Strategy & Plan | Fictional goals, audience, message, pillars, campaign plan | Strategy editing requires separate requirements |
-| Client | Campaigns, projects, content | Sample lists | Persistent relationships and contextual gating |
-| Workspace | PLN-01 Subscription & Billing | Catalogue and illustrative usage; read-only transition review | US-01, contextual valid actions by permission/state |
-| Upgrade | UPG-02 Upgrade Preview | Not implemented | Authoritative pricing quote and expiry |
-| Upgrade | UPG-03 Payment & Activation Outcome | Not implemented | Pending, payment failure, activation pending, applied, activation failed, retries |
-| Downgrade | DNG-02 Impact Review | Illustrative cap warning only | Authoritative usage check, effective date, confirmation |
-| Downgrade | DNG-03 Scheduled State | Not implemented | Persistent banner, cancel, applied, execution failure |
-| Recovery | REC-01 Grace Period Overview | Not implemented | 720h recovery window and overdue invoices |
-| Recovery | REC-02 Processor-hosted Payment Update | Not implemented | Hosted test-adapter interface; never card data |
-| Recovery | REC-03 Payment Retry & Processing | Not implemented | Verified outcome, retry failure |
-| Recovery | REC-04 Restriction & Restoration | Not implemented | Read-only, restoration pending/failure/completion |
-| Portfolio | System Explorer | Spec reference only; no invented execution events | Real event timeline and state changes |
-| Portfolio | AI Copilot | Not implemented | Read-only grounded answers with source references |
+The approved [split-app handoff](ApproveFlow%20-%20Final%20UI%20Design%20and%20Codex%20Handoff/ApproveFlow%20-%20Split%20App%20Design%20Handoff.md) maps the Customer App boards and the 39 canonical subscription states. See the [local review and remaining gaps](../11-live-demo/customer-ui-review.md) for exact routes and verification.
 
-Use the canonical full state IDs in code mappings and evidence, not as end-user-facing labels. All default, loading, blocked, expired, failed and success states from [UI State Specifications](../04-specifications/ui-state-specs.md) must be covered in completed implementation.
+| Area | Available in the local preview | Runtime dependency |
+| --- | --- | --- |
+| Agency | Home, grouped search, All Content table/board/calendar, approvals queue, month/agenda and read-only content details | Workspace data and permissions. Content CRUD and moderation require separate requirements. |
+| Client | Overview, Strategy & Plan timeline/list/document, Campaigns, Projects, Content and contextual details | Authenticated workspace records and authoritative entitlements. The timeline gate currently uses the sample workspace's catalogue tier. |
+| Plans & Usage | Canonical catalogue and 19 entitlement rows. Signed-in billing roles see the current subscription, measured fixture usage and eligible actions. | US-01 broader lifecycle scenarios. |
+| Upgrade | Basic → Pro quote, sandbox checkout, payment and activation outcomes and retries. | See the [runtime verification](../11-live-demo/basic-to-pro-verification.md). |
+| Downgrade | Sample impact and quota warnings | US-04/05 authoritative review, scheduling, cancellation and cycle-end execution. |
+| Payment recovery | Disconnected payment status view | US-06 invoices, grace/restriction, processor-hosted payment update, retries and access restoration. |
+| AP Support | Global launcher, panel, suggestions, drafts, send, pending and retryable unavailable state | Authenticated grounded replies and authorized workspace facts. |
+
+Condition and story identifiers are specification metadata. The [UI State Specifications](../04-specifications/ui-state-specs.md) define the business conditions for runtime integration.

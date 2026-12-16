@@ -1,28 +1,24 @@
 # Technical architecture
 
-**Proposed target; only frontend preview and pure catalogue helpers are executable in Task 1.**
+## Local runtime
 
-```text
-Desktop browser / Next.js App Router
-  ├─ Agency workspace, role-aware product UI
-  ├─ Plans & Usage + 3 subscription journeys
-  └─ Portfolio System Explorer / read-only Copilot
-         ↓ authenticated API handlers
-  Domain orchestration / transactional commands
-         ├─ Billing adapter (simulated authoritative quote & invoice)
-         ├─ Payment adapter (simulated provider with verified callbacks)
-         ├─ Usage, entitlement and access services
-         └─ Persistent PostgreSQL / Supabase + immutable audit events
-```
+The Customer App at `apps/web` serves the workspace UI and subscription API at [127.0.0.1:3000](http://127.0.0.1:3000). Supabase Auth validates the current session. PostgreSQL holds the canonical catalogue, workspace membership, subscription, change request, payment attempts, activation outcomes and append-only business evidence. The server uses a database role with explicit grants. Workspace membership and Owner or Billing Admin permissions are checked on the server.
 
-Use Next.js + TypeScript, reusable CSS tokens and lucide icons for the first runnable foundation; Tailwind/shadcn may be added if helpful after preflight, rather than introducing unused dependencies. Supabase PostgreSQL is intended for durable state; Gemini API is intended for the read-only Copilot. Vercel deploys from `apps/web`. This is a proposed technical delivery, not a new production architecture assertion.
+The Basic → Pro quote is a signed, expiring draft from the demo Billing System. Confirmation rechecks eligibility, membership count, plan price and billing-cycle inputs. A subscription row lock serializes commands, with database uniqueness for an open request, payment, provider transaction and applied activation. Provider receipts and payment state commit before entitlement activation starts. Activation writes the new current plan and successful activation together.
 
-## Design requirements
+The demo processor owns a standalone checkout page within the same app process and posts the HMAC-signed callback to `/api/webhooks/payment-results`. It uses a fictional payment reference. Recurring invoice recovery and scheduled downgrade are later runtime work. AP Support stays in the Customer App workspace layout and its model dependency currently returns an unavailable response.
 
-- Match [API Contracts](../05-data-and-integration/api-contracts.md) and [ERD](../05-data-and-integration/erd-and-data-dictionary.md). Implement API-01–05 canonical routes (under application API prefix); specify delivery schemas for API-06–08 as implementation decisions, not invented canonical contracts.
-- Server authorization from authenticated workspace membership; role not trusted from browser. Validate tenant ownership on every query or mutation. RLS, server-side secrets and isolated demo workspaces.
-- Transactional uniqueness: one current subscription per workspace; one non-terminal SCR per subscription; provider transaction / idempotency keys; payment attempt exactly one of invoice or change request. Serialize concurrent transitions and revalidate expiry/eligibility.
-- Separate payment outcome from activation; retries resume from recorded successful payment without another charge. Callback authentication and replay/idempotency must be tested.
-- Downgrade and recovery jobs revalidate eligibility at effective time; use controllable demo clock for deterministic scenarios instead of waiting 30 days. Do not expose unsafe administrative endpoints publicly.
-- Audit actual commands and outcomes with workspace, correlation, actor, rule, before/after state, time and redacted context. AI retrieval receives curated docs + authorized event summaries, not secrets or card data. No direct mutation tool.
-- Initial migration only creates catalogue tables; full schema, RLS policies and transactional orchestration remain to be implemented and verified. No real Supabase project is provisioned yet.
+HTTP responses and redacted logs carry request IDs and the correlation ID where available. The quote, payment and activation transitions write the same correlation ID to Supabase. See the [API contract](../05-data-and-integration/api-contracts.md), [SQL invariants](../05-data-and-integration/sql-invariants.md) and [verified run](../11-live-demo/basic-to-pro-verification.md).
+
+## Current API routes
+
+| Contract | HTTP route | Result |
+| --- | --- | --- |
+| API-01 | `GET /api/workspaces/{workspace_id}/subscription-context` | Authorized plan and usage, including paid-member count. Open-change details and commands require Owner or Billing Admin. A workspace slug is also accepted for the demo UI. |
+| API-02 | `POST /api/subscriptions/{subscription_id}/change-previews` | Signed Basic → Pro quote with a 15-minute TTL. |
+| API-03 | `POST /api/subscriptions/{subscription_id}/change-requests` | One pending upgrade and demo checkout URL. Identical confirmation retries reuse the request. |
+| API-05 | `POST /api/webhooks/payment-results` | Timestamped HMAC verification, attempt and amount matching, replay protection and dispatch to activation. |
+| API-06 delivery route | `GET /api/change-requests/{change_request_id}` | Tenant-scoped upgrade and current plan status. |
+| Upgrade retry routes | `POST /api/change-requests/{change_request_id}/payment-attempts` and `/activation-attempts` | Both accept an idempotency UUID. Payment retry replays the original checkout for that key. Activation retry reuses the verified payment and stores the key on its activation attempt. |
+
+The local Billing adapter calculates time-based proration and rounds the new charge and remaining credit to whole VND. The demo VAT rate is a fixture setting and guest approvers are excluded from the paid member count. Supabase’s local configuration and the application’s server secrets belong in the local environment. Prices, quote expiry and idempotency rules trace to [US-02](../../spec-cards/US-02-preview-upgrade-quote.md) and [US-03](../../spec-cards/US-03-confirm-pay-activate.md).

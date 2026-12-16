@@ -1,14 +1,12 @@
 # Implementation traceability
 
-This is a delivery-status overlay, not a replacement of the baseline [Traceability Map](../02-requirements-map/traceability-map.md). Update only with verified paths, commits and test results.
+| Story | Runtime status | Verification |
+| --- | --- | --- |
+| US-01 | API-01 and BR-AUTH-01 expose plan and usage to active agency members. Owners and Billing Admins can manage billing. Guests and other workspaces are denied. | Prior HTTP evidence covers Owner/Billing Admin, guest and tenant isolation. The new member UI test passed. The member API change awaits a fresh sandbox run. |
+| US-02 | Basic → Pro quote with a 15-minute expiry, paid-member count and demo Billing totals. | HTTP quote, no request or payment before confirmation, same-tier and overdue blocks, expiry and membership drift. |
+| US-03 | API-03/05/06 and EX-UPG-03/04 cover checkout, signed payment, status and retry on the same request. The activation retry key is scoped to that request. | Earlier 47-check HTTP run, browser retry through Pro, persisted events and SQL-01–05. Current signature guard and activation UI tests pass. Fresh persistence and concurrency checks are pending. |
+| US-04 | Read-only downgrade impact preview. | No scheduling or cycle-end execution evidence. |
+| US-05 | Runtime pending. | UAT-06 NOT RUN. |
+| US-06 | Read-only recovery availability view and overdue eligibility guard for upgrade. | Recurring collection, restriction and restoration NOT RUN. |
 
-| Story | Contract / expected behavior | Implementation status | Validation |
-| --- | --- | --- | --- |
-| US-01 | API-01/07/08, PLN-01, tier rank and quota display | Partial: preview UI + local derived catalogue, no live API | Catalogue unit tests only; UAT-01 NOT RUN |
-| US-02 | API-02, UPG-02, 15 min quote, pricing source/eligibility | NOT IMPLEMENTED | UAT-02 NOT RUN |
-| US-03 | API-03/05, UPG-03, verified payment and activation, retriable/idempotent | NOT IMPLEMENTED | UAT-02–04; SQL-02–05 NOT RUN |
-| US-04 | API-02/03, DNG-02/03, rank/impact/schedule and execute | Partial: read-only cap/transition review only | UAT-05/07; SQL-08 NOT RUN |
-| US-05 | API-03 cancel, DNG-03 | NOT IMPLEMENTED | UAT-06 NOT RUN |
-| US-06 | API-01/04/05, REC-01–04, 720h/restore | NOT IMPLEMENTED | UAT-08/09; SQL-06/07 NOT RUN |
-
-Current code: [catalogue helpers](../../apps/web/src/lib/entitlements/catalogue.ts), [workspace preview](../../apps/web/src/components/workspace/Workspace.tsx), [unit tests](../../apps/web/tests/catalogue.test.ts). Map every additional FR/AC/BR/state/exception to concrete handler, DB constraint, UI component and executed test during the backend phase. Detailed Jira Gherkin remains authoritative; do not infer missing acceptance wording.
+See [overnight results](../11-live-demo/overnight-progress.md), [prior sandbox evidence](../11-live-demo/basic-to-pro-verification.md) and the [canonical spec cards](../../spec-cards/README.md).

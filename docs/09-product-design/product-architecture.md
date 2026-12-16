@@ -20,7 +20,7 @@ Client/campaign/project/content relationships are an **extension proposal**, not
 - Agency overview; All content; Approvals; Calendar
 - Clients → Overview, Strategy & Plan, Campaigns, Projects, Content
 - Settings → Plans & Usage (subscription-level, not client-level)
-- Separate System Explorer → runtime flow, trace events, decisions and AI Copilot (planned).
+- AP Support opens from the shared workspace shell. Technical evidence comes from API results, runtime logs and Supabase.
 
 Strategy and Plan views must preserve objective → audience → key message → content pillar → campaign → project → content context. Reports, Brand Hub, advanced editors and approval execution are later content-operations requirements; the foundation previews sample data without claiming full functionality.
 

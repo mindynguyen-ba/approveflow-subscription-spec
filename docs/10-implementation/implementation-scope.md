@@ -1,6 +1,6 @@
 # Implementation scope lock — Live demo
 
-Use the existing repository and preserve the Confluence/Jira-derived BA baseline. The implementation covers all three subscription journeys. The Task 1 branch contains the local foundation and preflight evidence.
+Use the existing repository and preserve the Confluence/Jira-derived BA baseline. The product baseline covers all three subscription journeys. The current implementation priority is the Basic → Pro upgrade. The Customer App is the sole frontend.
 
 ## In-scope target
 
@@ -17,7 +17,7 @@ Baseline target: 3 epics, 6 stories, 40 AC, 34 FR, 12 BR, API-01–08, SQL-01–
 - Product application: desktop-first agency shell with sample fictional Client Hub, Campaign, Project, Content, Strategy & Plan. These are design extensions, not baselined full CRUD requirements. For entitlement evidence, implement representative real resource writes/feature gates; additional content operations must be separately scoped.
 - Subscription engine: actual server-side validation and transactional persistence are required for all three stories groups. Do not substitute frontend-only state.
 - Billing/Payment/Notifications: simulated adapters in demo mode; keep the financial calculation boundary in a Billing System adapter and never accept real funds or raw payment credentials. Use explicit simulated verified callbacks.
-- System Explorer reads real, correlation-ID-linked demo events; Copilot should cite baseline docs and execution context, be read-only and distinguish simulation from production. No ability to execute money or access changes.
+- Verify subscription behavior with HTTP results, signed webhook responses, Supabase SQL and persisted events linked by correlation ID. AP Support is the read-only customer panel and follows its separate AI milestone.
 - Out: real payment processing, annual billing, other currencies, native/mobile acceptance, enterprise SLAs, production-readiness claims, a full content management platform absent additional requirements.
 
 ## Definition of done for full live demo
@@ -34,4 +34,4 @@ All six story flows and exceptions implemented; 40 AC mapped to executed tests w
 | Downgrade retention | `SQL-06` checks invoice and subscription consistency. Capture before/after resource and configuration evidence for downgrade retention under `AC-DOWN-04.7`. | [Catalogue](https://mindyworkflows.atlassian.net/wiki/pages/8192008) · [API/SQL](https://mindyworkflows.atlassian.net/wiki/pages/229453) · [SUB-7](https://mindyworkflows.atlassian.net/browse/SUB-7) |
 | Requirements detail | Queried six Jira stories and found 40 acceptance criteria. The API spec defines business contracts and lists `API-06–08` without delivery-level routes or payloads. Map those details and schema decisions during backend design. | [Jira SUB-4–SUB-9](https://mindyworkflows.atlassian.net/issues/?jql=key%20in%20%28SUB-4%2CSUB-5%2CSUB-6%2CSUB-7%2CSUB-8%2CSUB-9%29) · [API contracts](../05-data-and-integration/api-contracts.md) |
 
-The browser preview exposes only a fictional Owner persona. Runtime RBAC and tenant isolation still require server-side implementation and tests. Presentation scope is US-03 Basic → Pro.
+The Customer App displays a fictional workspace persona. The upgrade runtime resolves the actual test session and role through Supabase Auth and workspace membership. See the [Basic → Pro verification](../11-live-demo/basic-to-pro-verification.md).

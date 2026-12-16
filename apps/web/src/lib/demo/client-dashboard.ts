@@ -1,5 +1,6 @@
 import {
   items,
+  formatContentDate,
   type Client,
   type ClientId,
   type ContentItem,
@@ -23,7 +24,6 @@ export const quarter = {
   end: "2026-12-31",
   marker: "2026-11-01",
 };
-export const renewalDate = quarter.end;
 
 type CampaignStatus = "In Progress" | "On Track" | "Not Started";
 type Tone = "rose" | "mint" | "lilac" | "sand";
@@ -151,7 +151,7 @@ export function getProjects(client: Client): DashboardProject[] {
     name: item.project,
     campaign: item.campaign,
     format: item.format,
-    period: item.due,
+    period: formatContentDate(item.due),
     status: item.status === "Draft" ? "Not Started" : "In Progress",
     portrait: index % stakeholders.length,
     item,

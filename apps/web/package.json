@@ -10,13 +10,14 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/*.test.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
     "seed:catalogue": "node --experimental-strip-types scripts/generate-catalogue-seed.ts",
     "test:ui": "node --import tsx --test tests/workspace.test.tsx"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
     "next": "16.5.1",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -25,6 +26,7 @@
     "@testing-library/react": "^16.3.3",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "jsdom": "^31.3.0",
