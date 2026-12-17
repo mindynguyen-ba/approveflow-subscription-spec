@@ -10,6 +10,8 @@ The demo processor owns a standalone checkout page within the same app process a
 
 HTTP responses and redacted logs carry request IDs and the correlation ID where available. The quote, payment and activation transitions write the same correlation ID to Supabase. See the [API contract](../05-data-and-integration/api-contracts.md), [SQL invariants](../05-data-and-integration/sql-invariants.md) and [verified run](../11-live-demo/basic-to-pro-verification.md).
 
+The Product Owner selected Grafana OSS local for Journey 1 observability, superseding the standalone System Explorer. The [local dashboard and PostgreSQL read boundary passed verification](../11-live-demo/j1-grafana-local-verification.md). The [hosted access plan](j1-observability-impact-assessment.md) awaits separate authorization.
+
 ## Current API routes
 
 | Contract | HTTP route | Result |
