@@ -42,7 +42,7 @@ Grafana selects a run from the bounded workspace/time query and uses its correla
 
 ## 6) Dependencies
 
-Docker Desktop, Docker Compose, Node.js, the existing Supabase local stack and the `pg` dependency in `apps/web`. The digest pins the locally verified Grafana 13.4.0 image. The local PostgreSQL connection stays on the Docker network. The separate hosted draft comprises [read access](../../supabase/observability/j1-read-access.sql) and [the exact hosted workspace scope](../../supabase/observability/j1-hosted-scope.sql). Hosted access awaits approval and a dedicated reader credential over verified TLS on the Session pooler.
+Docker Desktop, Docker Compose, Node.js, the existing Supabase local stack and the `pg` dependency in `apps/web`. The digest pins the locally verified Grafana 13.4.0 image. The local PostgreSQL connection stays on the Docker network. See the [hosted demo procedure and results](../../docs/11-live-demo/j1-grafana-hosted-verification.md) for the separate hosted datasource.
 
 ## 7) Failure modes
 

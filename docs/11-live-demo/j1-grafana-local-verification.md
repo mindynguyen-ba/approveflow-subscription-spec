@@ -4,6 +4,8 @@
 
 [Open local Grafana](http://127.0.0.1:3003/d/approveflow-j1) · [Launch procedure](../../observability/grafana/README.md) · [Sanitized evidence](evidence/j1-grafana-local/local-verification.json) · [UAT-04 dashboard screenshot](evidence/j1-grafana-local/grafana-uat-04.png)
 
+The PO subsequently accepted local verification and authorized the hosted demo check. See [hosted status and procedure](j1-grafana-hosted-verification.md).
+
 ## Results
 
 | Check | Result and evidence |
