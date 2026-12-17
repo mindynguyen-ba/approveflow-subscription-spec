@@ -1,6 +1,6 @@
 # Journey 1 · Grafana OSS and hosted Supabase
 
-17 December 2026 ICT · **Hosted read-only preflight PASS. Provisioning and end-to-end hosted verification NOT RUN.** The restricted app login reached the demo project and confirmed the Grafana reader did not exist. Provisioning needs the authorized database operator's one-time input. [Sanitized evidence](evidence/j1-grafana-hosted/preflight.json)
+17 December 2026 ICT · **Hosted Grafana verification PASS.** Local Grafana read the five approved UAT workspaces through the dedicated hosted reader. The three original traces matched PostgreSQL, and one new fixture event appeared in the open dashboard in **1,658 ms**. [Open hosted dashboard](http://127.0.0.1:3003/d/approveflow-j1-hosted) · [Preflight](evidence/j1-grafana-hosted/preflight.json) · [Hosted authorization and trace results](evidence/j1-grafana-hosted/hosted-verification.json) · [Refresh evidence](evidence/j1-grafana-hosted/hosted-refresh.json) · [Screenshot](evidence/j1-grafana-hosted/grafana-hosted-refresh.png)
 
 ## 1) Goal
 
@@ -25,11 +25,14 @@ The billing backend writes events and attempts. Dedicated database views expose 
 | Defaults review | **PASS.** The catalog exposed zero `PUBLIC` grants on relations in `public`, `auth`, and `storage`, and zero `PUBLIC` execute grants on `SECURITY DEFINER` functions in `public`. PostgreSQL's database-level `PUBLIC TEMPORARY` privilege is present. It permits session-local temporary objects and confers no permission to write protected tables or persistent objects. |
 | SQL and revocation rehearsal | **PASS** locally. SCRAM login, SQL to disable login and revoke selected grants, rollback, and local Grafana API provisioning with a disposable datasource passed. |
 | Local verification regression | **PASS.** 20 access and configuration checks, three complete traces, repository validator and 23 Python tests. |
-| Hosted reader setup, Grafana datasource and effective access checks | **NOT RUN** pending operator authentication. |
-| Hosted UAT-02, UAT-03, UAT-04 and live refresh | **NOT RUN** pending hosted reader setup. |
-| AP Support and Alloy/Loki live billing logs | **NOT RUN.** AP Support follows hosted verification. Alloy/Loki remains an optional extension. |
+| Hosted reader setup, Grafana datasource and effective access checks | **PASS**. All 20 checks passed. The dedicated reader and dashboard dropdown returned exactly five workspaces. The reader could not see a known separate workspace in the SCR, timeline, payment or activation views. Raw table access, persistent writes, role assumption and anonymous dashboard access were denied. |
+| UAT-02 · Basic → Pro | **PASS**. Four events, one successful payment and one applied activation. Correlation `388b142e-c0cb-45a3-90b8-54b88fe8dae2`. |
+| UAT-03 · Payment retry | **PASS**. Six events with the same SCR, one failed and one successful payment, and one applied activation. Correlation `7043ab17-0bc9-4e05-a0ff-9bbb20c3f8e4`. |
+| UAT-04 · Activation retry | **PASS**. Five events with the same SCR, one successful payment, and failed then applied activation attempts. Correlation `300c0792-529f-4355-a367-521b382e859f`. |
+| Auto-refresh | **PASS**. The Member fixture produced one `UPGRADE_QUOTE_CREATED` event (`120`) and Grafana received it after **1,658 ms** on its 5-second polling interval. The UI showed `QUOTE_ONLY` on the existing page. No SCR, payment attempt or activation was created. |
+| Hosted emergency revoke and Alloy/Loki live billing logs | **NOT RUN** for hosted revocation, which was rehearsed with rollback on local PostgreSQL. Technical logging is a separate extension. |
 
-After verification passes, [open the hosted dashboard](http://127.0.0.1:3003/d/approveflow-j1-hosted) on the machine running Grafana.
+The first browser attempt timed out before producing a quote. A read-only check found zero new events in the fixture before retry. The browser checker now accepts Grafana query URLs with query-string parameters and checks PostgreSQL for an existing quote before sending one.
 
 ## 5) Core logic
 
@@ -37,7 +40,7 @@ The SQL creates a `NOLOGIN` view owner subject to RLS on all six source tables, 
 
 ## 6) Dependencies
 
-Local Grafana OSS must be running and authenticated for provisioning. The hosted installer requires Node.js, `apps/web`'s `pg` dependency and the private operator input. Run `node observability/grafana/setup-hosted.mjs <one-use-operator-file>` to apply the approved SQL and collect the hosted authorization and comparison result. Run `node observability/grafana/verify-hosted-refresh.mjs <isolated-browser-runner> <private-uat-accounts-file> <screenshot-path>` after hosted trace checks pass. The browser runner starts a local build connected to the same verified demo project and launches Chrome.
+Local Grafana OSS must be running and authenticated for provisioning. The hosted installer requires Node.js, `apps/web`'s `pg` dependency and the private operator input. Run `node observability/grafana/setup-hosted.mjs <one-use-operator-file>` to apply the approved SQL and collect the hosted authorization and comparison result. Run `node observability/grafana/verify-hosted-refresh.mjs <isolated-browser-runner> <private-uat-accounts-file> <verification-start-utc> <screenshot-path>` after hosted trace checks pass. Keep the same UTC timestamp across retries to detect a prior quote. The browser runner starts a local build connected to the same verified demo project and launches Chrome.
 
 Grafana uses `verify-full` and the project CA for its client connection to the hosted session pooler. The existing hosted runtime probe observed `pg_stat_ssl.ssl = false` on the separate pooler-to-database connection. [Supabase connection modes and TLS](https://supabase.com/docs/guides/database/connecting-to-postgres) · [PostgreSQL 17 default privileges](https://www.postgresql.org/docs/17/ddl-priv.html)
 

@@ -4,13 +4,16 @@ import { parseEnv } from "node:util";
 import { accessToken } from "../../apps/web/scripts/local-billing-fixtures.mjs";
 import { connectHosted, dashboardUid, datasourceUid, fixtures, hostedTarget, privateRead, readerRole } from "./hosted-supabase.mjs";
 
-const [runnerPath, accountsPath, screenshotPath] = process.argv.slice(2);
+const [runnerPath, accountsPath, sinceInput, screenshotPath] = process.argv.slice(2);
 assert.ok(runnerPath?.startsWith("/private/tmp/") && accountsPath?.startsWith("/private/tmp/"),
   "Provide the verified isolated browser runner and private UAT accounts file.");
+const since = new Date(sinceInput);
+assert.ok(Number.isFinite(since.valueOf()) && since <= new Date(), "Provide the original verification start time in UTC.");
 const origin = "http://127.0.0.1:3003";
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const report = { result: "FAIL", workspace: fixtures.member.slug, refreshSeconds: 5 };
 let app, browser, reader;
+let stage = "hosted reader and fixture";
 
 try {
   const target = await hostedTarget();
@@ -18,6 +21,12 @@ try {
   assert.equal(target.profile.SUPABASE_URL, `https://${projectRef}.supabase.co`);
   const readerPassword = await privateRead(new URL("./.local/hosted-reader", import.meta.url));
   reader = await connectHosted(target, readerRole, readerPassword);
+  const assertFreshFixture = async () => {
+    const { rows } = await reader.query(`select correlation_id from approveflow_observability.j1_timeline
+      where workspace = $1 and occurred_at >= $2 and event_type = 'UPGRADE_QUOTE_CREATED'`, [fixtures.member.slug, since]);
+    assert.equal(rows.length, 0, "A verification quote already exists in this fixture. Reuse its trace without creating a duplicate.");
+  };
+  await assertFreshFixture();
   const { accounts } = JSON.parse(await privateRead(accountsPath));
   const { token } = await accessToken({ api: target.profile.SUPABASE_URL, anon: target.profile.SUPABASE_PUBLISHABLE_KEY }, accounts.owner);
   app = await startApp({ port: 3338 });
@@ -32,6 +41,7 @@ try {
   assert.equal(subscription.open_change, null, "Fixture must have no open change.");
 
   const credentials = parseEnv(await privateRead(new URL("./.local/runtime.env", import.meta.url)));
+  stage = "Grafana sign-in";
   browser = await launchChrome();
   const page = await browser.newPage({ viewport: { width: 1536, height: 1120 }, timezoneId: "UTC" });
   page.setDefaultTimeout(15_000);
@@ -40,14 +50,18 @@ try {
   await page.locator('input[name="password"]').fill(credentials.APPROVEFLOW_J1_GRAFANA_ADMIN_PASSWORD);
   await page.getByRole("button", { name: "Log in", exact: true }).click();
   await page.waitForURL((url) => url.pathname !== "/login");
+  stage = "initial dashboard read";
   const dashboard = new URL(`/d/${dashboardUid}`, origin);
   dashboard.searchParams.set("var-workspace", fixtures.member.slug);
   dashboard.searchParams.set("var-correlation", "latest");
   dashboard.searchParams.set("refresh", "5s");
-  const hostedQueries = (response) => response.url() === `${origin}/api/ds/query` && response.ok() &&
-    (response.request().postDataJSON()?.queries ?? []).some((query) => query.datasource?.uid === datasourceUid &&
-      query.rawSql?.includes("Previous state"));
-  const initial = page.waitForResponse(hostedQueries);
+  const hostedQueries = (response) => {
+    const url = new URL(response.url());
+    return url.origin === origin && url.pathname === "/api/ds/query" && response.ok() &&
+      (response.request().postDataJSON()?.queries ?? []).some((query) => query.datasource?.uid === datasourceUid &&
+        query.rawSql?.includes("Previous state"));
+  };
+  const initial = page.waitForResponse(hostedQueries, { timeout: 15_000 });
   await Promise.all([initial, page.goto(dashboard.href)]);
   await page.getByRole("heading", { name: "Transaction timeline", exact: true }).waitFor();
   let navigations = 0;
@@ -68,6 +82,8 @@ try {
   }, { timeout: 18_000 });
   detected.catch(() => {});
 
+  stage = "fixture quote";
+  await assertFreshFixture();
   const quote = await fetch(`${app.origin}/api/subscriptions/${fixtures.member.subscription}/change-previews`, {
     method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: JSON.stringify({ target_plan_id: "TIER_PRO" }), signal: AbortSignal.timeout(8000),
@@ -77,6 +93,7 @@ try {
   expected.correlation = quote.headers.get("x-correlation-id");
   assert.match(expected.correlation ?? "", uuid, "Generated quote correlation ID");
   report.correlationId = expected.correlation;
+  stage = "dashboard auto-refresh";
   await detected;
   report.dataRefreshMs = Date.now() - expected.acceptedAt;
   await page.getByText(expected.correlation, { exact: true }).first().waitFor();
@@ -96,6 +113,7 @@ try {
   report.result = "PASS";
 } catch (error) {
   report.failure = error.name === "AssertionError" ? error.message.split("\n")[0] : error.name;
+  report.stage = stage;
   process.exitCode = 1;
 } finally {
   await Promise.allSettled([reader?.end(), browser?.close(), app?.stop()]);

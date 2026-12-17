@@ -84,18 +84,16 @@ async function readSource(admin, workspace, expectedRequest) {
   assert.equal(requests.length, 1, "Expected one SCR for the selected UAT trace.");
   const [r] = requests;
   if (expectedRequest) assert.equal(r.correlation_id, expectedRequest.correlation, "Original UAT correlation ID");
-  const [events, payments, activations] = await Promise.all([
-    admin.query(`select event_id::text, ${ict("occurred_at")} as occurred, event_type, previous_state, new_state,
+  const events = await admin.query(`select event_id::text, ${ict("occurred_at")} as occurred, event_type, previous_state, new_state,
                        correlation_id, change_request_id
-      from public.subscription_event e where correlation_id = $1 order by e.event_id`, [r.correlation_id]),
-    admin.query(`select payment_attempt_id, status, amount::float8, currency,
+      from public.subscription_event e where correlation_id = $1 order by e.event_id`, [r.correlation_id]);
+  const payments = await admin.query(`select payment_attempt_id, status, amount::float8, currency,
                        ${ict("created_at")} as created, ${ict("confirmed_at")} as confirmed
-      from public.payment_attempt where change_request_id = $1 order by created_at, payment_attempt_id`, [r.change_request_id]),
-    admin.query(`select activation_id, status, failure_reason_code,
+      from public.payment_attempt where change_request_id = $1 order by created_at, payment_attempt_id`, [r.change_request_id]);
+  const activations = await admin.query(`select activation_id, status, failure_reason_code,
                        ${ict("started_at")} as started, ${ict("completed_at")} as completed
       from public.entitlement_activation where change_request_id = $1
-      order by coalesce(started_at, completed_at), activation_id`, [r.change_request_id]),
-  ]);
+      order by coalesce(started_at, completed_at), activation_id`, [r.change_request_id]);
   return [r, events.rows, payments.rows, activations.rows];
 }
 
