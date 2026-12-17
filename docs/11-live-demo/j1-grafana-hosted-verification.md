@@ -21,6 +21,7 @@ The billing backend writes events and attempts. Dedicated database views expose 
 | Check | Status |
 | --- | --- |
 | Hosted endpoint and authenticated TLS to the session pooler | **PASS**, using the existing restricted runtime login and a read-only catalog query. |
+| Hosted operator permission preflight | **PASS.** The catalog confirms `postgres` has `CREATEROLE`, `pg_signal_backend`, and permission to execute `pg_terminate_backend`. The operator login and actual hosted session termination have yet to be tested. |
 | Defaults review | **PASS.** The catalog exposed zero `PUBLIC` grants on relations in `public`, `auth`, and `storage`, and zero `PUBLIC` execute grants on `SECURITY DEFINER` functions in `public`. PostgreSQL's database-level `PUBLIC TEMPORARY` privilege is present. It permits session-local temporary objects and confers no permission to write protected tables or persistent objects. |
 | SQL and revocation rehearsal | **PASS** locally. SCRAM login, SQL to disable login and revoke selected grants, rollback, and local Grafana API provisioning with a disposable datasource passed. |
 | Local verification regression | **PASS.** 20 access and configuration checks, three complete traces, repository validator and 23 Python tests. |
