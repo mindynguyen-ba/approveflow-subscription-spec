@@ -392,7 +392,9 @@ test("AP Support keeps a draft across routes, retries the real unavailable respo
     "fetch",
     (_input: unknown, _init: RequestInit) =>
       new Promise<Response>((resolve) =>
-        pending.push(() => resolve(supportUnavailable())),
+        pending.push(async () => {
+          resolve(await supportUnavailable(new Request("http://localhost/api/support", { method: "POST" })));
+        }),
       ),
   );
   render(

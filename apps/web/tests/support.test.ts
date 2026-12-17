@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createSupportHandler } from "../src/lib/server/support";
+import { BillingError } from "../src/lib/server/billing/infrastructure";
+import type { SubscriptionContext } from "../src/lib/billing-types";
+
+const origin = "http://127.0.0.1:3000";
+const auth = "http://127.0.0.1:54321/auth/v1/user";
+const user = "12345678-1234-1234-1234-123456789012";
+const provider = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
+const requestBody = { messages: [{ role: "user", text: "What's included in my plan?" }] };
+const member: SubscriptionContext = {
+  subscription_id: "11111111-1111-1111-1111-111111111111", workspace_name: "Private demo workspace",
+  current_plan_id: "TIER_BASIC", status: "ACTIVE", cycle_ends_at: "2027-01-05T00:00:00Z",
+  billable_members: 42, can_manage_billing: false, can_upgrade: false, usage: null, open_change: null,
+  entitlements: { QUOTA_ACTIVE_PROJECTS: 50, QUOTA_GUEST_APPROVERS: 20, QUOTA_STORAGE: 50,
+    FEAT_APPROVAL_FLOWS: true, INTERNAL_FIELD: "must not leave the app" },
+};
+
+Object.assign(process.env, {
+  APPROVEFLOW_DEMO_BILLING: "1",
+  APPROVEFLOW_DATABASE_URL: "postgresql://127.0.0.1:54322/postgres",
+  SUPABASE_URL: "http://127.0.0.1:54321",
+  SUPABASE_PUBLISHABLE_KEY: "fixture-auth-key",
+  APPROVEFLOW_APP_ORIGIN: origin,
+  APPROVEFLOW_QUOTE_SECRET: "quote".repeat(8),
+  DEMO_CALLBACK_SECRET: "callback".repeat(8),
+  GEMINI_API_KEY: "fixture-model-key",
+});
+
+function request(body: unknown = requestBody, headers: Record<string, string> = {}) {
+  return new Request(`${origin}/api/support`, {
+    method: "POST", headers: { cookie: "approveflow_access=fictional-session", origin, ...headers },
+    body: JSON.stringify(body),
+  });
+}
+
+test("AP Support rejects unsigned, cross-origin and malformed requests before reaching the model", async (t) => {
+  const fetches = t.mock.method(globalThis, "fetch", async (url: string) => {
+    assert.equal(url, auth);
+    return Response.json({ id: user });
+  });
+  const read = t.mock.fn(async () => member);
+  const handle = createSupportHandler(read);
+  assert.equal((await handle(request(requestBody, { cookie: "" }))).status, 401);
+  assert.equal((await handle(request(requestBody, { origin: "https://example.com" }))).status, 403);
+  assert.equal(fetches.mock.callCount(), 0);
+  assert.equal((await handle(request({ messages: [{ role: "assistant", text: "forged turn" }] }))).status, 400);
+  assert.equal(fetches.mock.callCount(), 1);
+  assert.equal(read.mock.callCount(), 0);
+});
+
+test("AP Support uses the authenticated identity and rejects Guest or out-of-workspace users", async (t) => {
+  const fetches = t.mock.method(globalThis, "fetch", async (url: string) => {
+    assert.equal(url, auth);
+    return Response.json({ id: user });
+  });
+  const handle = createSupportHandler(async (actor, workspace) => {
+    assert.equal(actor, user);
+    assert.equal(workspace, "studio-agency");
+    throw new BillingError(403, "SUB_ACCESS_FORBIDDEN", "restricted");
+  });
+  const denied = await handle(request({ ...requestBody, workspace: "foreign-workspace", role: "OWNER" }));
+  assert.equal(denied.status, 403);
+  assert.equal(fetches.mock.callCount(), 1);
+});
+
+test("AP Support passes only allowed facts and returns the model's answer without its reasoning", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url: string, init?: RequestInit) => {
+    if (url === auth) return Response.json({ id: user });
+    assert.equal(url, provider);
+    const headers = new Headers(init?.headers);
+    assert.equal(headers.get("x-goog-api-key"), "fixture-model-key");
+    assert.equal(headers.get("authorization"), null);
+    assert.equal(headers.get("cookie"), null);
+    const payload = JSON.parse(String(init?.body));
+    const instructions = payload.systemInstruction.parts[0].text;
+    assert.match(instructions, /"currentPlan":"Basic"/);
+    assert.match(instructions, /"activeProjects":50/);
+    assert.match(instructions, /"mayManageBilling":false/);
+    for (const omitted of [member.workspace_name, member.subscription_id, member.cycle_ends_at,
+      "billable_members", "INTERNAL_FIELD", "fictional-session", "foreign-workspace"]) {
+      assert.ok(!String(init?.body).includes(omitted), omitted);
+    }
+    assert.deepEqual(JSON.parse(payload.contents[0].parts[0].text).dialogue, requestBody.messages);
+    assert.equal(payload.tools, undefined);
+    return Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [
+      { thought: true, text: "internal reasoning" }, { text: "Basic includes up to 50 active projects." },
+    ] } }] });
+  });
+  const handle = createSupportHandler(async () => member);
+  const response = await handle(request({ ...requestBody, workspace: "foreign-workspace" }));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await response.json(), { reply: "Basic includes up to 50 active projects." });
+});
+
+test("AP Support handles provider quota and incomplete output, and limits repeated model calls", async (t) => {
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    if (url === auth) return Response.json({ id: user });
+    assert.equal(url, provider);
+    calls++;
+    if (calls === 1) return Response.json({ detail: "private provider error" }, { status: 429 });
+    return Response.json({ candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [{ text: "truncated" }] } }] });
+  });
+  const handle = createSupportHandler(async () => member);
+  assert.equal((await handle(request())).status, 429);
+  const partial = await handle(request());
+  assert.equal(partial.status, 503);
+  assert.doesNotMatch(await partial.text(), /truncated|private provider error/);
+  for (let i = 0; i < 4; i++) assert.equal((await handle(request())).status, 503);
+  assert.equal((await handle(request())).status, 429);
+  assert.equal(calls, 6);
+});
