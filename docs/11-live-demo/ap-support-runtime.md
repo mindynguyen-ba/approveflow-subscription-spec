@@ -25,7 +25,7 @@ An authenticated session, customer turns from the seven most recent messages, an
 | Timeout and quota | **PASS**. The local app stopped a stalled provider request after its 12-second deadline and returned 504. A controlled provider 429 was surfaced as quota with `Retry-After`. The seventh request in the live run hit the app limit, returned 429 with `Retry-After`, and made no model call. Actual provider quota exhaustion was **NOT RUN**. |
 | Type check, production build and regression | **PASS**. Web 23/23, UI 16/16 and repository Python tests 23/23. |
 
-The first live activation-retry request returned 503. The cause was undetermined. The targeted rerun and the subsequent full six-question run both passed. In the full run, Gemini calls took approximately 4.6–7.7 seconds.
+The first live AP Support question about activation retry returned 503 and remains an open known issue. The live targeted rerun and the subsequent full six-question run both passed. In the full run, Gemini calls took approximately 4.6–7.7 seconds. [Incident investigation and billing reconciliation](activation-503-investigation.md)
 
 ## 5) Core logic
 

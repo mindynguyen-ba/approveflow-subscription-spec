@@ -1,0 +1,113 @@
+{
+  "status": "KNOWN ISSUE — OPEN",
+  "rootCause": "Undetermined",
+  "original": {
+    "runStartedAt": "2026-12-17T15:47:49.814Z",
+    "endpoint": "POST /api/support",
+    "scenario": "Hypothetical activation retry advice after a verified payment",
+    "http": 503,
+    "requestId": "not captured",
+    "businessCorrelationId": "none supplied by the AP Support endpoint",
+    "providerStatus": "not captured",
+    "providerRequestId": "not captured",
+    "backendOutput": "Original isolated runner discarded process stdout and stderr",
+    "scopedBusinessSnapshotUnchanged": true
+  },
+  "previousLiveReruns": {
+    "targeted": {
+      "capturedAt": "2026-12-17T15:48:23.170Z",
+      "http": 200,
+      "result": "PASS"
+    },
+    "full": {
+      "capturedAt": "2026-12-17T15:48:47.538Z",
+      "passedCases": 6,
+      "result": "PASS"
+    }
+  },
+  "investigationAPSupportRerun": {
+    "controlledResult": "PASS",
+    "controlledScenarios": [
+      {
+        "endpoint": "POST /api/support",
+        "cause": "injected provider HTTP 503",
+        "appStatus": 503,
+        "appRequestId": null,
+        "businessCorrelationId": null
+      },
+      {
+        "endpoint": "POST /api/support",
+        "cause": "injected provider HTTP 200 with invalid citation",
+        "appStatus": 503,
+        "appRequestId": null,
+        "businessCorrelationId": null
+      }
+    ],
+    "scopedBusinessSnapshotUnchanged": true,
+    "liveModel": "NOT RUN — previous one-time Gemini key was removed after verification"
+  },
+  "loki": {
+    "controlMatches": 1,
+    "originalSupportWindow": {
+      "from": "2026-12-17T15:47:49.814Z",
+      "to": "2026-12-17T15:48:47.538Z"
+    },
+    "originalWindow503Matches": 0,
+    "originalSupportEndpointMentionMatches": 0,
+    "originalHostedCorrelationMatches": 0,
+    "newLogMatches": [
+      {
+        "match": {
+          "event": "billing.http",
+          "request_id": "4c0ed7e3-d7f9-413b-84c7-02ade918e3b0",
+          "operation": "retry-activation",
+          "status": 200,
+          "correlation_id": "16568482-45d6-4178-93c1-492bc937d072"
+        },
+        "collectedAt": "2026-12-17T16:04:21.375Z"
+      },
+      {
+        "match": {
+          "event": "billing.http",
+          "request_id": "31c09bdb-737e-4c8f-bd5a-f925da2426f8",
+          "operation": "retry-activation",
+          "status": 200,
+          "correlation_id": "16568482-45d6-4178-93c1-492bc937d072"
+        },
+        "collectedAt": "2026-12-17T16:04:21.376Z"
+      },
+      {
+        "match": {
+          "event": "billing.http",
+          "request_id": "578f4fa5-8bb0-493b-bbc7-731a0bb98273",
+          "operation": "payment-webhook",
+          "status": 500,
+          "error_code": "PAYMENT_CALLBACK_PROCESSING_FAILED",
+          "database_code": "55P03"
+        },
+        "collectedAt": "2026-12-17T16:04:21.376Z"
+      },
+      {
+        "match": {
+          "event": "billing.http",
+          "request_id": "947d7d3d-1ab6-440e-8477-1cf12230232c",
+          "operation": "retry-activation",
+          "status": 200,
+          "correlation_id": "0363c90b-d731-4401-9ac9-395d9c002dbc"
+        },
+        "collectedAt": "2026-12-17T16:04:21.376Z"
+      },
+      {
+        "match": {
+          "event": "billing.http",
+          "request_id": "66b2ed90-fa8e-474d-baa2-924ed34fc440",
+          "operation": "status",
+          "status": 200,
+          "correlation_id": "300c0792-529f-4355-a367-521b382e859f"
+        },
+        "collectedAt": "2026-12-17T16:04:21.376Z"
+      }
+    ],
+    "result": "PASS"
+  }
+}
