@@ -1,0 +1,30 @@
+{
+  "result": "PASS",
+  "workspaceDataWrites": 0,
+  "streams": [
+    {
+      "selector": "{service=\"approveflow-web\",environment=\"local\",stream=\"live\"} | json | request_id = \"9cb64c19-8fbe-468f-ac76-909046d2b24b\" | correlation_id = \"0971f929-f8c1-47a6-bb77-affa86476fed\"",
+      "record": {
+        "ts": "2026-12-17T14:52:21.766Z",
+        "event": "billing.http",
+        "request_id": "9cb64c19-8fbe-468f-ac76-909046d2b24b",
+        "operation": "status",
+        "status": 200,
+        "correlation_id": "0971f929-f8c1-47a6-bb77-affa86476fed"
+      }
+    },
+    {
+      "selector": "{service=\"approveflow-web\",environment=\"local\",stream=\"live\"} | json | request_id = \"59d580ed-b959-41e1-8e47-78401c808cb8\"",
+      "record": {
+        "ts": "2026-12-17T14:52:21.767Z",
+        "event": "billing.http",
+        "request_id": "59d580ed-b959-41e1-8e47-78401c808cb8",
+        "operation": "status",
+        "status": 401,
+        "error_code": "AUTH_SESSION_REQUIRED"
+      }
+    }
+  ],
+  "spoolDropsUnlistedFields": true,
+  "ingestionMs": 2718
+}
