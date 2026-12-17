@@ -1,0 +1,10 @@
+apiVersion: 1
+
+providers:
+  - name: ApproveFlow Journey 1
+    type: file
+    folder: ApproveFlow
+    allowUiUpdates: false
+    disableDeletion: true
+    options:
+      path: /var/lib/grafana/dashboards
