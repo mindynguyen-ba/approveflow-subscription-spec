@@ -59,9 +59,15 @@ test("Client dashboard opens campaign details from timeline and keeps client nav
     screen.queryByRole("complementary", { name: "Campaign details" }),
     null,
   );
-  assert.ok(screen.getByRole("heading", { name: "Campaign plan" }));
-  assert.equal(screen.queryByRole("heading", { name: "Holiday Campaign" }), null);
-  fireEvent.click(screen.getByRole("button", { name: "Browse campaigns" }));
+  const summary = screen.getByRole("article", { name: "Campaign summary" });
+  assert.ok(within(summary).getByRole("heading", { name: "Holiday Campaign" }));
+  assert.ok(within(summary).getByText("In Progress"));
+  assert.equal(window.location.pathname, "/clients/lumi");
+  const campaignLink = within(summary).getByRole("link", { name: "Open campaign" });
+  assert.equal(campaignLink.getAttribute("href"), "/clients/lumi/campaigns/Holiday%20Campaign");
+  fireEvent.click(campaignLink);
+  assert.ok(screen.getByRole("complementary", { name: "Campaign details" }));
+  fireEvent.click(screen.getByRole("button", { name: "Close campaign details" }));
   assert.equal(window.location.pathname, "/clients/lumi/campaigns");
   assert.equal(screen.queryByRole("complementary", { name: "Campaign details" }), null);
   fireEvent.click(within(clients).getByRole("button", { name: "Overview" }));
@@ -83,6 +89,28 @@ test("Client dashboard opens campaign details from timeline and keeps client nav
   assert.equal(routeFromPath(window.location.pathname)?.page, "Client");
   fireEvent.click(within(rail).getByRole("button", { name: "Timeline" }));
   assert.ok(within(rail).getByText("Nov 30, 2026"));
+});
+test("Client summaries use their own creative brief when campaign details are unrecorded", () => {
+  render(<Workspace />);
+  const navigation = screen.getByRole("navigation", { name: "Client navigation" });
+  for (const [name, campaign, creative, path] of [
+    ["Maison Living", "Product Launch", /Highlight the materials/, "/clients/maison"],
+    ["The Daily", "Brand Awareness", /Introduce the people/, "/clients/daily"],
+  ] as const) {
+    fireEvent.click(within(navigation).getByRole("button", { name }));
+    assert.equal(window.location.pathname, path);
+    const summary = screen.getByRole("article", { name: "Campaign summary" });
+    assert.ok(within(summary).getByRole("heading", { name: campaign }));
+    assert.ok(within(summary).getByText(creative));
+    assert.ok(within(summary).getByText("Campaign dates and status are unavailable."));
+    assert.equal(within(summary).queryByText("In Progress"), null);
+    assert.equal(screen.queryByRole("complementary", { name: "Campaign details" }), null);
+    fireEvent.click(within(summary).getByRole("link", { name: "Open campaign" }));
+    const rail = screen.getByRole("complementary", { name: "Campaign details" });
+    assert.ok(within(rail).getByRole("heading", { name: campaign }));
+    fireEvent.click(within(rail).getByRole("button", { name: "Timeline" }));
+    assert.ok(within(rail).getByText("No start or end date is recorded for this campaign."));
+  }
 });
 test("Content filter, board view, detail and close", () => {
   render(<Workspace />);

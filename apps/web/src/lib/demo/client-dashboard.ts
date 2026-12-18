@@ -37,6 +37,7 @@ export type Campaign = {
   status: CampaignStatus;
   owner: string;
   summary: string;
+  keyStrategy?: string;
 };
 
 const lumiCampaigns: Campaign[] = [
@@ -50,6 +51,8 @@ const lumiCampaigns: Campaign[] = [
     status: "In Progress",
     owner: "Mai",
     summary: "Celebrate the season with meaningful beauty.",
+    keyStrategy:
+      "Focus on user-generated content and influencer collaboration for the Holiday campaign.",
   },
   {
     name: "Always-on Content",
@@ -88,15 +91,28 @@ const lumiCampaigns: Campaign[] = [
 
 const otherSchedules = [lumiCampaigns[0], lumiCampaigns[1]];
 
+export function getRecordedCampaign(clientId: ClientId, name: string) {
+  return clientId === "lumi"
+    ? lumiCampaigns.find((campaign) => campaign.name === name)
+    : undefined;
+}
+
 export function getCampaigns(client: Client): Campaign[] {
   if (client.id === "lumi") return lumiCampaigns;
-  return client.campaigns.map((name, index) => ({
-    ...otherSchedules[index],
-    name,
-    title: name,
-    type: index === 0 ? "Brand Campaign" : "Always-on",
-    summary: client.goal,
-  }));
+  return client.campaigns.map((name, index) => {
+    const { start, end, tone, status, owner } = otherSchedules[index];
+    return {
+      name,
+      title: name,
+      type: index === 0 ? "Brand Campaign" : "Always-on",
+      start,
+      end,
+      tone,
+      status,
+      owner,
+      summary: client.goal,
+    };
+  });
 }
 
 export const stakeholders = [

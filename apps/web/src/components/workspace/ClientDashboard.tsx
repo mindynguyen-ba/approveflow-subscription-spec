@@ -34,7 +34,7 @@ import {
   RemoveAction,
   StatusPill,
 } from "./WorkspaceUI";
-import { clientTabs, type ClientTab } from "../../lib/workspace-routes";
+import { clientTabs, workspacePath, type ClientTab } from "../../lib/workspace-routes";
 import {
   type Client,
   type ClientId,
@@ -45,6 +45,7 @@ import {
   campaignPeriod,
   clientArtwork,
   getCampaigns,
+  getRecordedCampaign,
   quarter,
   stakeholders,
   type Campaign,
@@ -233,18 +234,116 @@ function Projects({
   );
 }
 
-function Overview({
+function ClientIdentity({
   client,
-  projects,
-  content,
-  onTab,
-  onProject,
+  cover,
+  strategy,
 }: {
   client: Client;
+  cover: boolean;
+  strategy: boolean;
+}) {
+  return (
+    <header className={`dashboard-hero${cover ? " has-client-cover" : ""}`}>
+      {cover && <img className="client-cover-art" src={clientArtwork[client.id]} alt="" />}
+      <div className="dashboard-client-logo" aria-hidden="true">
+        {client.id === "lumi" ? (
+          <><span>LUMI</span><small>COSMETICS</small></>
+        ) : client.initials}
+      </div>
+      <div className="dashboard-client-intro">
+        <div className="dashboard-client-name">
+          <h1>{client.name}</h1>
+          {strategy && <StatusPill tone="green">Active</StatusPill>}
+        </div>
+        <p>{client.tagline}</p>
+        {strategy && (
+          <div className="client-metadata">
+            <span><Users size={14} /> Client</span>
+            <span><Folder size={14} /> {client.sector}</span>
+            <span><CalendarDays size={14} /> Since Jan 2025</span>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
+
+function CampaignSummary({
+  client,
+  campaign,
+  content,
+  onCampaign,
+}: {
+  client: Client;
+  campaign?: Campaign;
+  content: ContentItem[];
+  onCampaign: (campaign: Campaign) => void;
+}) {
+  if (!campaign) return <p className="brief-empty">No campaign is listed for this client.</p>;
+
+  const recorded = getRecordedCampaign(client.id, campaign.name);
+  const creative = content.find(
+    (item) => item.client === client.id && item.campaign === campaign.name,
+  );
+  const artwork = campaignArtwork(client.id, campaign.name);
+  const hasCampaignArtwork = artwork !== clientArtwork[client.id];
+  return (
+    <article className="campaign-summary" aria-label="Campaign summary">
+      {hasCampaignArtwork && (
+        <img className="campaign-summary-art" src={artwork} alt="" loading="lazy" />
+      )}
+      <div className="campaign-summary-copy">
+        <h3>{campaign.name}</h3>
+        {recorded ? (
+          <>
+            <p>{recorded.summary}</p>
+            <div className="campaign-summary-meta">
+              <span><CalendarDays size={14} aria-hidden="true" /> {campaignPeriod(recorded, true)}</span>
+              <CampaignStatus status={recorded.status} />
+            </div>
+            {recorded.keyStrategy && <p><strong>Campaign strategy</strong> {recorded.keyStrategy}</p>}
+          </>
+        ) : (
+          <>
+            {creative && <p><strong>Creative brief</strong> {creative.brief}</p>}
+            <p className="muted">Campaign dates and status are unavailable.</p>
+          </>
+        )}
+        <a
+          className="dashboard-text-button"
+          href={workspacePath({ page: "Client", client: client.id, tab: "Campaigns", campaign: campaign.name })}
+          onClick={(event) => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+            event.preventDefault();
+            onCampaign(campaign);
+          }}
+        >
+          Open campaign <ArrowRight size={13} aria-hidden="true" />
+        </a>
+      </div>
+    </article>
+  );
+}
+
+function Overview({
+  client,
+  featuredCampaign,
+  projects,
+  content,
+  strategyFields,
+  onTab,
+  onProject,
+  onCampaign,
+}: {
+  client: Client;
+  featuredCampaign?: Campaign;
   projects: DashboardProject[];
   content: ContentItem[];
+  strategyFields?: DemoStrategy;
   onTab: Props["onTab"];
   onProject: (project: DashboardProject) => void;
+  onCampaign: (campaign: Campaign) => void;
 }) {
   const [briefTab, setBriefTab] = useState("Strategy");
   const briefTabs = [
@@ -254,7 +353,7 @@ function Overview({
     "Key Messages",
     "Content Plan",
   ];
-  const isLumi = client.id === "lumi";
+  const strategy = strategyFields ?? client;
   const metrics = [
     {
       label: "Active Projects",
@@ -275,13 +374,13 @@ function Overview({
       color: "green",
     },
   ];
-  const goals = isLumi
+  const goals = client.id === "lumi" && !strategyFields
     ? [
         "Increase brand awareness by 30%",
         "Drive engagement on social media",
         "Grow website traffic by 25%",
       ]
-    : [client.goal];
+    : [strategy.goal];
   return (
     <div className="overview-content">
       <div className="overview-cards">
@@ -301,92 +400,58 @@ function Overview({
           </div>
         </section>
         <section className="dashboard-panel overview-card strategy-glance">
-          <div>
-            <header className="overview-card-title">
-              <h2>
-                <Lightbulb size={16} /> Strategy at a glance
-              </h2>
-            </header>
-            <p>
-              {client.goal}
-            </p>
-            <Action onClick={() => onTab("Strategy & plan")}>
-              View strategy <ArrowRight size={13} />
-            </Action>
-          </div>
-
+          <header className="overview-card-title">
+            <h2><Lightbulb size={16} /> Strategy at a glance</h2>
+          </header>
+          <p>{strategy.goal}</p>
+          <Action onClick={() => onTab("Strategy & plan")}>
+            View strategy <ArrowRight size={13} />
+          </Action>
         </section>
       </div>
       <section className="dashboard-panel brief-panel">
         <div className="dashboard-panel-head">
-          <PanelHeading icon={Target}>Plan & Strategy</PanelHeading>
+          <div>
+            <PanelHeading icon={Target}>Plan &amp; Strategy</PanelHeading>
+            <p className="planning-period">Planning period · {quarterLabel}</p>
+          </div>
           <Action onClick={() => onTab("Strategy & plan")}>
             Full strategy <ArrowRight size={13} />
           </Action>
         </div>
-        <div className="dashboard-tabs" aria-label="Strategy summary">
-          {briefTabs.map((name) => (
-            <button
-              key={name}
-              aria-pressed={briefTab === name}
-              onClick={() => setBriefTab(name)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
         <div className="brief-content">
-          <div className="brief-cover">
-            <div>
-              <span className="client-badge sand">Planning period · {quarterLabel}</span>
-              <h3>Campaign plan</h3>
-              <button className="dashboard-text-button" onClick={() => onTab("Campaigns")}>
-                Browse campaigns <ArrowRight size={13} />
-              </button>
+          <CampaignSummary
+            client={client}
+            campaign={featuredCampaign}
+            content={content}
+            onCampaign={onCampaign}
+          />
+          <section className="brief-column" aria-label="Client strategy">
+            <h3>Client strategy</h3>
+            <div className="dashboard-tabs" aria-label="Strategy summary">
+              {briefTabs.map((name) => (
+                <button key={name} aria-pressed={briefTab === name} onClick={() => setBriefTab(name)}>
+                  {name}
+                </button>
+              ))}
             </div>
-          </div>
-          <div className="brief-column">
-            <h3>
-              {briefTab === "Target Audience"
-                ? "Target Audience"
-                : "Client Goals"}
-            </h3>
-            {briefTab === "Target Audience" ? (
-              <p>{client.audience}</p>
-            ) : (
-              <ul>
+            {briefTab === "Strategy" && <p>{strategy.message}</p>}
+            {briefTab === "Goals" && (
+              <ul className="brief-goals">
                 {goals.map((goal) => (
-                  <li key={goal}>
-                    <Check size={14} />
-                    {goal}
-                  </li>
+                  <li key={goal}><Check size={14} aria-hidden="true" /> {goal}</li>
                 ))}
               </ul>
             )}
-          </div>
-          <div className="brief-column">
-            <h3>
-              {briefTab === "Key Messages"
-                ? "Key Message"
-                : briefTab === "Content Plan"
-                  ? "Content Pillars"
-                  : "Key Strategy"}
-            </h3>
-            <p>
-              {briefTab === "Content Plan"
-                ? "Explore the planned deliverables."
-                : client.message}
-            </p>
-            <div className="brief-pills">
-              {client.pillars.map((pillar, index) => (
-                <span
-                  key={pillar}
-                  className={`client-badge ${index < 2 ? "lilac" : "gray"}`}
-                >
-                  {pillar}
-                </span>
-              ))}
-            </div>
+            {briefTab === "Target Audience" && <p>{strategy.audience}</p>}
+            {briefTab === "Key Messages" && <p>{strategy.message}</p>}
+            {(briefTab === "Strategy" || briefTab === "Content Plan") && (
+              <ul className="brief-pills" aria-label="Content pillars">
+                {strategy.pillars.map((pillar) => (
+                  <li key={pillar} className="client-badge gray">{pillar}</li>
+                ))}
+              </ul>
+            )}
             {briefTab === "Content Plan" && (
               <button
                 className="dashboard-text-button"
@@ -395,7 +460,7 @@ function Overview({
                 View content <ArrowRight size={13} />
               </button>
             )}
-          </div>
+          </section>
         </div>
       </section>
       <Projects clientId={client.id} projects={projects} onSelect={onProject} />
@@ -668,6 +733,9 @@ function Strategy({
               </Action>
             </div>
           </div>
+          {client.id !== "lumi" && (
+            <p className="campaign-sample-note">Campaign dates and statuses here are sample planning values.</p>
+          )}
           {timeline && !plan.timeline ? (
             <div className="content-empty">
               <strong>Timeline view requires Basic or Pro</strong>
@@ -766,9 +834,11 @@ function StrategyContext({
 }
 
 function CampaignList({
+  clientId,
   campaigns,
   onSelect,
 }: {
+  clientId: ClientId;
   campaigns: Campaign[];
   onSelect: (campaign: Campaign) => void;
 }) {
@@ -804,6 +874,9 @@ function CampaignList({
         <div className="dashboard-panel-head">
           <PanelHeading icon={Megaphone}>Campaigns</PanelHeading>
         </div>
+        {clientId !== "lumi" && (
+          <p className="campaign-sample-note">Campaign dates and statuses here are sample planning values.</p>
+        )}
         <div className="content-filters">
           <select
             aria-label="Filter campaign status"
@@ -901,7 +974,7 @@ function StrategyRail({
         <div className="strategy-note">
           <p>
             {client.id === "lumi"
-              ? "Focus on user-generated content and influencer collaboration for the Holiday campaign."
+              ? getRecordedCampaign(client.id, "Holiday Campaign")?.keyStrategy
               : client.goal}
           </p>
           <small>— Mai, Oct 12, 2026</small>
@@ -929,6 +1002,7 @@ function CampaignRail({
   focusOnOpen: boolean;
 }) {
   const [section, setSection] = useState("Details");
+  const recorded = getRecordedCampaign(client.id, campaign.name);
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (focusOnOpen) close.current?.focus({ preventScroll: true });
@@ -1012,26 +1086,30 @@ function CampaignRail({
               <dt>Campaign schedule</dt>
               <dd>
                 <CalendarDays size={14} />
-                {campaignPeriod(campaign, true)}
+                {recorded ? campaignPeriod(recorded, true) : "Not recorded"}
               </dd>
               <dt>Owner</dt>
               <dd>
-                <span className="portrait-stack">
-                  <Portrait />
-                  <Portrait index={1} />
-                  <Portrait index={2} />
-                </span>
-                <span className="visually-hidden">{campaign.owner}</span>
+                {recorded ? (
+                  <>
+                    <span className="portrait-stack">
+                      <Portrait />
+                      <Portrait index={1} />
+                      <Portrait index={2} />
+                    </span>
+                    <span className="visually-hidden">{recorded.owner}</span>
+                  </>
+                ) : "Not recorded"}
               </dd>
               <dt>Status</dt>
               <dd>
-                <CampaignStatus status={campaign.status} />
+                {recorded ? <CampaignStatus status={recorded.status} /> : "Not recorded"}
               </dd>
             </dl>
           </section>
           <section className="rail-section">
-            <h3>Strategy Summary</h3>
-            <p>{campaign.summary}</p>
+            <h3>{recorded ? "Campaign strategy" : "Client goal"}</h3>
+            <p>{recorded?.keyStrategy ?? recorded?.summary ?? client.goal}</p>
             <Action onClick={() => onTab("Strategy & plan")}>
               View full plan <ArrowRight size={13} />
             </Action>
@@ -1101,12 +1179,14 @@ function CampaignRail({
       {section === "Timeline" && (
         <section className="rail-section">
           <h3>Campaign Timeline</h3>
-          <dl className="campaign-properties">
-            <dt>Start</dt>
-            <dd>{humanDate.format(new Date(campaign.start))}</dd>
-            <dt>End</dt>
-            <dd>{humanDate.format(new Date(campaign.end))}</dd>
-          </dl>
+          {recorded ? (
+            <dl className="campaign-properties">
+              <dt>Start</dt>
+              <dd>{humanDate.format(new Date(recorded.start))}</dd>
+              <dt>End</dt>
+              <dd>{humanDate.format(new Date(recorded.end))}</dd>
+            </dl>
+          ) : <p>No start or end date is recorded for this campaign.</p>}
           <Action onClick={() => onTab("Strategy & plan")}>
             Open campaign plan <ArrowRight size={13} />
           </Action>
@@ -1155,11 +1235,8 @@ export default function ClientDashboard({
   return (
     <div
       className={`client-dashboard ${strategy ? "strategy-dashboard" : "overview-dashboard"}${useRail ? " has-rail" : ""}`}
-      style={
-        {
-          "--client-cover": `url("${clientArtwork[client.id]}")`,
-        } as CSSProperties
-      }
+      data-client={client.id}
+      style={{ "--client-identity-color": client.color } as CSSProperties}
     >
       <div className="client-dashboard-center">
         {strategy && (
@@ -1170,36 +1247,7 @@ export default function ClientDashboard({
             <ArrowLeft size={13} /> Back to clients
           </button>
         )}
-        <header className="dashboard-hero">
-          <div className="dashboard-client-logo" aria-hidden="true">
-            {client.initials}
-          </div>
-          <div className="dashboard-client-intro">
-            <div className="dashboard-client-name">
-              <h1>{client.name}</h1>
-              {strategy && (
-                <span className="client-status green">
-                  <i />
-                  Active
-                </span>
-              )}
-            </div>
-            <p>{client.tagline}</p>
-            {strategy && (
-              <div className="client-metadata">
-                <span>
-                  <Users size={14} /> Client
-                </span>
-                <span>
-                  <Folder size={14} /> {client.sector}
-                </span>
-                <span>
-                  <CalendarDays size={14} /> Since Jan 2025
-                </span>
-              </div>
-            )}
-          </div>
-        </header>
+        <ClientIdentity client={client} cover={tab === "Overview"} strategy={strategy} />
         <nav
           className="dashboard-tabs client-tabs"
           aria-label="Client sections"
@@ -1217,10 +1265,13 @@ export default function ClientDashboard({
         {tab === "Overview" && (
           <Overview
             client={client}
+            featuredCampaign={campaigns[0]}
             projects={projects}
             content={content}
+            strategyFields={strategyFields}
             onTab={onTab}
             onProject={onProject}
+            onCampaign={showCampaignDetails}
           />
         )}
         {strategy && (
@@ -1240,7 +1291,7 @@ export default function ClientDashboard({
           />
         )}
         {tab === "Campaigns" && (
-          <CampaignList campaigns={campaigns} onSelect={showCampaignDetails} />
+          <CampaignList clientId={client.id} campaigns={campaigns} onSelect={showCampaignDetails} />
         )}
         {tab === "Projects" && (
           <div className="overview-content">

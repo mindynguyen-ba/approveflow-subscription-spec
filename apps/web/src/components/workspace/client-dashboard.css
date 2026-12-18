@@ -26,20 +26,56 @@
   padding: 20px 22px 14px;
   background: var(--canvas);
 }
+.dashboard-hero.has-client-cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(120px, 19vh, 152px);
+  padding: 20px 24px;
+  background: color-mix(in srgb, var(--client-identity-color) 13%, var(--canvas));
+}
+.client-cover-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  height: 100%;
+  width: 64%;
+  object-fit: cover;
+  object-position: center 58%;
+  mask-image: linear-gradient(to right, transparent, black 42%);
+}
+.client-dashboard[data-client="maison"] .client-cover-art { object-position: center 56%; }
+.client-dashboard[data-client="daily"] .client-cover-art { object-position: center 59%; }
+.has-client-cover .dashboard-client-intro {
+  max-width: 45ch;
+}
 .strategy-dashboard .dashboard-hero { padding-inline: 0; }
 .dashboard-client-logo {
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   flex: none;
-  width: 38px;
-  height: 38px;
+  width: 48px;
+  height: 48px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--secondary);
-  font-size: 13px;
-  font-weight: 600;
+  background: color-mix(in srgb, var(--client-identity-color) 15%, var(--canvas));
+  color: var(--ink);
+  font: 15px/1.1 Georgia, serif;
+  letter-spacing: 0.07em;
 }
+.dashboard-client-logo small {
+  font: 600 6px/1.2 "Inter Variable", sans-serif;
+  letter-spacing: 0.09em;
+}
+.has-client-cover .dashboard-client-logo {
+  width: 64px;
+  height: 64px;
+  font-size: 19px;
+  background: var(--canvas);
+}
+.has-client-cover .dashboard-client-logo small { font-size: 7px; }
 .dashboard-client-name {
   display: flex;
   align-items: center;
@@ -129,11 +165,10 @@
 }
 .overview-cards {
   display: grid;
-  grid-template-columns: 1.1fr 0.88fr 1.22fr;
-  gap: 7px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 14px;
 }
 .overview-card {
-  min-height: 160px;
   padding: 14px 14px 12px;
   min-width: 0;
 }
@@ -149,17 +184,17 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 13px;
-  letter-spacing: -0.025em;
+  font-size: 17px;
+  font-weight: 600;
 }
 .overview-card-title svg {
-  color: #a36825;
+  color: var(--secondary);
   flex-shrink: 0;
 }
 .overview-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 19px;
+  margin-top: 12px;
 }
 .overview-metrics > div {
   display: grid;
@@ -172,15 +207,15 @@
   border: 0;
 }
 .overview-metrics strong {
-  font-size: 21px;
-  letter-spacing: -0.045em;
+  font-size: 24px;
+  font-weight: 600;
 }
 .overview-metrics span {
   font-size: 10px;
   white-space: nowrap;
 }
 .overview-metrics .blue {
-  color: #3b6493;
+  color: var(--secondary);
 }
 .overview-metrics .slate {
   color: #57535a;
@@ -211,22 +246,15 @@
 }
 .strategy-glance {
   display: grid;
-  grid-template-columns: 1.8fr 1fr;
-  gap: 9px;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
   background: var(--surface);
-  padding-right: 9px;
 }
 .strategy-glance p {
-  margin: 11px 0 15px;
-  font-size: 11px;
+  margin: 0;
+  font-size: 13px;
   line-height: 1.5;
-  max-width: 26ch;
-}
-.glance-image {
-  min-height: 138px;
-  margin-block: -6px;
-  border-radius: 8px;
-  background: #e7d9cc var(--client-cover) 81% center / auto 100%;
 }
 
 .brief-panel,
@@ -234,78 +262,104 @@
   padding: 11px 15px 14px;
 }
 .brief-panel .dashboard-heading {
-  font-size: 19px;
+  font-size: 17px;
 }
-.brief-panel .dashboard-tabs {
-  margin-bottom: 16px;
+.planning-period {
+  margin: 4px 0 0;
+  color: var(--secondary);
+  font-size: 12px;
 }
 .brief-content {
   display: grid;
-  grid-template-columns: 1.32fr 1.1fr 1fr;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  min-height: 182px;
-  overflow: hidden;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
 }
-.brief-cover {
+.campaign-summary {
   display: flex;
-  align-items: stretch;
-  gap: 16px;
-  min-width: 0;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px 4px 0;
 }
-.brief-cover > div:last-child {
-  padding: 13px 10px 11px 0;
-  min-width: 0;
+.campaign-summary-art {
+  flex: none;
+  width: clamp(72px, 9vw, 122px);
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 72% center;
+  border-radius: var(--radius);
 }
-.brief-photo {
-  background: var(--surface) 65% center / cover;
-  flex: 0 0 40%;
-  border-radius: 7px;
-  margin: 5px 0 5px 0;
+.campaign-summary-copy { min-width: 0; }
+.campaign-summary h3,
+.brief-column h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
 }
-.brief-cover h3 {
-  margin: 10px 0 6px;
-  font-size: 16px;
-}
-.brief-cover p,
+.campaign-summary p,
 .brief-column p,
-.brief-column li {
+.brief-goals li {
+  margin: 0 0 8px;
   font-size: 13px;
   line-height: 1.5;
 }
+.campaign-summary-meta,
+.campaign-summary-meta > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.campaign-summary-meta {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+  color: var(--secondary);
+  font-size: 12px;
+}
+.campaign-summary a,
+.brief-column > button { min-height: 32px; }
+.campaign-summary a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+.brief-empty { padding-block: 14px; color: var(--secondary); }
 .brief-column {
+  min-width: 0;
   border-left: 1px solid var(--line);
-  padding: 15px 12px 11px 15px;
+  padding: 14px 0 4px 16px;
 }
-.brief-column h3 {
-  font-size: 13px;
-  margin-bottom: 12px;
+.brief-column .dashboard-tabs {
+  margin: 0 0 10px;
+  flex-wrap: wrap;
+  gap: 0;
 }
-.brief-column ul {
+.brief-column .dashboard-tabs button { padding: 6px 8px; }
+.brief-goals,
+.brief-pills {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+.brief-goals {
   display: grid;
-  gap: 8px;
+  gap: 4px;
 }
-.brief-column li {
+.brief-goals li {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
 }
-.brief-column li svg {
-  background: #77716e;
-  border-radius: 100%;
-  padding: 2px;
-  color: white;
-  align-self: center;
-  flex-shrink: 0;
-}
+.brief-goals li svg { flex-shrink: 0; }
 .brief-pills {
   display: flex;
-  gap: 5px;
+  gap: 6px;
   flex-wrap: wrap;
-  margin: 12px 0 4px;
+  margin: 8px 0 4px;
+}
+.campaign-sample-note {
+  padding-inline: 12px;
+  color: var(--secondary);
+  font-size: 12px;
 }
 .project-tabs {
   border-bottom: 0;
@@ -859,22 +913,6 @@
   .campaign-rail {
     padding-inline: 11px;
   }
-  .overview-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .strategy-glance {
-    grid-column: 1 / -1;
-  }
-  .brief-content {
-    grid-template-columns: 1fr 1fr;
-  }
-  .brief-cover {
-    grid-column: 1 / -1;
-  }
-  .brief-photo {
-    flex-basis: 100px;
-    min-height: 105px;
-  }
   .strategy-stats,
   .strategy-blocks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -925,8 +963,26 @@
     gap: 12px;
   }
   .dashboard-client-logo {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
+    font-size: 13px;
+  }
+  .dashboard-hero.has-client-cover {
+    min-height: 108px;
+    padding: 14px 16px;
+  }
+  .has-client-cover .dashboard-client-logo {
+    width: 48px;
+    height: 48px;
+    font-size: 15px;
+  }
+  .has-client-cover .dashboard-client-intro {
+    max-width: min(68%, 26ch);
+    padding-block: 4px;
+  }
+  .client-cover-art {
+    width: 56%;
+    mask-image: linear-gradient(to right, transparent, #0003 44%, #000 100%);
   }
   .dashboard-client-name h1 {
     font-size: 22px;
@@ -940,7 +996,7 @@
   }
 
   .overview-card-title h2 {
-    font-size: 12px;
+    font-size: 16px;
   }
   .overview-metrics {
     margin-top: 11px;
@@ -954,6 +1010,12 @@
   }
   .brief-content {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .campaign-summary { padding: 12px 0; }
+  .brief-column {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 12px 0 2px;
   }
   .strategy-dashboard {
     padding: 8px 12px 15px;
@@ -1004,11 +1066,3 @@
 .overview-content > .workspace-metrics {
   margin-bottom: 12px;
 }
-
-
-.overview-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-.overview-card-title h2 { font-size: 17px; font-weight: 600; }
-.overview-card { min-height: auto; }
-.overview-metrics strong { font-size: 24px; font-weight: 600; }
-.brief-cover { min-width: 0; }
-.strategy-glance { grid-column: auto; }
