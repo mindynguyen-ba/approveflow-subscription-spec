@@ -1,6 +1,7 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
+import type { SubscriptionContext } from "../src/lib/billing-types";
 
 const dom = new JSDOM("<!doctype html><html><body></body></html>", {
   url: "http://localhost",
@@ -20,7 +21,7 @@ const { render, screen, fireEvent, cleanup, within, waitFor } = await import(
 const { default: Workspace } = await import(
   "../src/components/workspace/Workspace.tsx"
 );
-const { UpgradeProgress } = await import(
+const { UpgradeProgress, UpgradeQuote } = await import(
   "../src/components/workspace/UpgradeFlow.tsx"
 );
 const { default: SandboxPayment } = await import(
@@ -311,7 +312,7 @@ const memberContext = {
   usage: { projects: 18, guests: 8, storageGB: 21 },
   entitlements: {},
   open_change: null,
-};
+} satisfies SubscriptionContext;
 
 test("An agency member can view live plan context with billing actions hidden", async (context) => {
   const request = context.mock.method(globalThis, "fetch", async () =>
@@ -635,4 +636,38 @@ test("Subscription summary uses authenticated status, singular membership and sa
   await screen.findByRole("button", { name: "Retry activation" });
   assert.equal(window.location.pathname, "/plans/status/" + requestId);
   assert.ok(request.mock.calls.some(({ arguments: [url] }) => url === "/api/change-requests/" + requestId));
+});
+
+test("Upgrade review displays the Billing System amounts and the existing cycle", async (context) => {
+  const cycleEnd = "2027-01-05T15:21:52.280Z";
+  context.mock.method(globalThis, "fetch", async () => Response.json({
+    preview_id: "demo-preview",
+    expires_at: new Date(Date.now() + 900_000).toISOString(),
+    billable_members: 2,
+    current_member_price: 79_000,
+    target_member_price: 149_000,
+    prorated_charge: 190_842,
+    remaining_credit: 101_185,
+    subtotal_before_vat: 89_657,
+    discount_amount: 0,
+    vat_amount: 8_966,
+    final_payable_amount: 98_623,
+    currency: "VND",
+    cycle_ends_at: cycleEnd,
+  }));
+  render(<UpgradeQuote context={{ ...memberContext, can_upgrade: true }} onBack={() => {}} />);
+  await screen.findByRole("heading", { name: "Payment summary" });
+  assert.ok(screen.getByText(/2 billable members/));
+  for (const [label, amount] of [
+    ["Prorated Pro charge", "190.842"],
+    ["Unused Basic credit", "−101.185"],
+    ["Net before VAT", "89.657"],
+    ["Demo VAT", "8.966"],
+    ["Total payable today", "98.623"],
+  ]) {
+    assert.ok(screen.getByText(label).nextElementSibling?.textContent?.startsWith(amount), label);
+  }
+  assert.equal(screen.getByText("Jan 5, 2027").getAttribute("datetime"), cycleEnd);
+  assert.ok(screen.getByText("Upgrading keeps your existing billing cycle."));
+  assert.equal(screen.queryByText(/estimated next/i), null);
 });

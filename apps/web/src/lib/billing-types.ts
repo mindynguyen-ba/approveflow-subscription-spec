@@ -45,6 +45,10 @@ export type BillingQuote = {
   cycle_ends_at: string;
 };
 
+export type BillingQuotePreview = BillingQuote & {
+  subtotal_before_vat: number;
+};
+
 export type SandboxCheckout = {
   amount: number;
   currency: "VND";

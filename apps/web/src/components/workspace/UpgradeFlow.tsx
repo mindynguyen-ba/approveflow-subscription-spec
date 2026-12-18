@@ -19,7 +19,7 @@ import {
   BillingResponseError,
 } from "../../lib/billing-client";
 import type {
-  BillingQuote,
+  BillingQuotePreview,
   SubscriptionContext,
   UpgradeState,
   UpgradeStatus,
@@ -135,7 +135,7 @@ export function UpgradeQuote({
   context: SubscriptionContext;
   onBack: () => void;
 }) {
-  const [quote, setQuote] = useState<BillingQuote | null>(null);
+  const [quote, setQuote] = useState<BillingQuotePreview | null>(null);
   const [refresh, setRefresh] = useState(0);
   const [now, setNow] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -148,7 +148,7 @@ export function UpgradeQuote({
   useEffect(() => {
     if (!context.can_upgrade) return;
     const controller = new AbortController();
-    billingRequest<BillingQuote>(
+    billingRequest<BillingQuotePreview>(
       `/subscriptions/${context.subscription_id}/change-previews`,
       {
         ...billingPost({ target_plan_id: "TIER_PRO" }),
@@ -256,85 +256,84 @@ export function UpgradeQuote({
         </section>
       ) : (
         <>
-          <div className="billing-review-grid">
-            <section className="dashboard-panel workspace-section">
-              <PanelHeading icon={ArrowUpRight}>Upgrade preview</PanelHeading>
-              <p className="quote-transition"><strong>Basic</strong><ArrowRight size={14} aria-hidden="true" /><strong>Pro</strong></p>
-              <dl className="billing-facts">
-                <div>
-                  <dt>Current price per paid member</dt>
-                  <dd>{vnd(quote.current_member_price)} / month</dd>
-                </div>
-                <div>
-                  <dt>Pro price per paid member</dt>
-                  <dd>{vnd(quote.target_member_price)} / month</dd>
-                </div>
-                <div>
-                  <dt>Active paid members</dt>
-                  <dd>{quote.billable_members}</dd>
-                </div>
-                <div>
-                  <dt>Guest approvers</dt>
-                  <dd>Non-billable</dd>
-                </div>
-                <div>
-                  <dt>Current cycle ends</dt>
-                  <dd>{dateFormat.format(new Date(quote.cycle_ends_at))}</dd>
-                </div>
-                <div>
-                  <dt>Quote expires{expired ? "" : " in"}</dt>
-                  <dd>
-                    {expired
-                      ? "Expired"
-                      : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`}
-                  </dd>
-                </div>
-              </dl>
-            </section>
-            <section className="dashboard-panel workspace-section">
+          <div className="billing-review-grid upgrade-quote-grid">
+            <section className="dashboard-panel workspace-section upgrade-quote-summary">
               <PanelHeading icon={CreditCard}>Payment summary</PanelHeading>
+              <div className="quote-summary-meta muted">
+                <p>{quote.billable_members} {quote.billable_members === 1 ? "billable member" : "billable members"} · Current billing period</p>
+                <p>
+                  {expired ? "Quote expired" : `Quote expires in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`}
+                </p>
+              </div>
               <dl className="billing-facts">
                 <div>
                   <dt>Prorated Pro charge</dt>
                   <dd>{vnd(quote.prorated_charge)}</dd>
                 </div>
                 <div>
-                  <dt>Remaining Basic credit</dt>
+                  <dt>Unused Basic credit</dt>
                   <dd>−{vnd(quote.remaining_credit)}</dd>
                 </div>
-                <div>
-                  <dt>Discount</dt>
-                  <dd>{vnd(quote.discount_amount)}</dd>
+                {quote.discount_amount > 0 && (
+                  <div>
+                    <dt>Discount</dt>
+                    <dd>−{vnd(quote.discount_amount)}</dd>
+                  </div>
+                )}
+                <div className="quote-subtotal">
+                  <dt>Net before VAT</dt>
+                  <dd>{vnd(quote.subtotal_before_vat)}</dd>
                 </div>
                 <div>
                   <dt>Demo VAT</dt>
                   <dd>{vnd(quote.vat_amount)}</dd>
                 </div>
                 <div className="billing-total">
-                  <dt>Total payable</dt>
+                  <dt>Total payable today</dt>
                   <dd>{vnd(quote.final_payable_amount)}</dd>
                 </div>
               </dl>
-              <p>
-                Pro starts after payment is verified and activation completes.
-              </p>
+              <div className="quote-cycle">
+                <dl className="billing-facts">
+                  <div>
+                    <dt>Existing billing cycle ends</dt>
+                    <dd><time dateTime={quote.cycle_ends_at}>{dateFormat.format(new Date(quote.cycle_ends_at))}</time></dd>
+                  </div>
+                </dl>
+                <p>Upgrading keeps your existing billing cycle.</p>
+              </div>
               {error && <p role="alert">{error}</p>}
-              {expired ? (
-                <Action primary onClick={refreshQuote}>
-                  Refresh quote
-                </Action>
-              ) : (
-                <Action primary disabled={confirming} onClick={confirm}>
-                  {confirming
-                    ? "Preparing checkout…"
-                    : "Confirm and proceed to payment"}
-                </Action>
-              )}
-              <div className="billing-back">
+              <div className="billing-actions">
+                {expired ? (
+                  <Action primary onClick={refreshQuote}>Refresh quote</Action>
+                ) : (
+                  <Action primary disabled={confirming} onClick={confirm}>
+                    {confirming ? "Preparing checkout…" : "Confirm and proceed to payment"}
+                  </Action>
+                )}
                 <Action onClick={onBack}>
                   <ArrowLeft size={14} /> Back to plans
                 </Action>
               </div>
+            </section>
+            <section className="dashboard-panel workspace-section">
+              <PanelHeading icon={ArrowUpRight}>Upgrade details</PanelHeading>
+              <p className="quote-transition"><strong>Basic</strong><ArrowRight size={14} aria-hidden="true" /><strong>Pro</strong></p>
+              <dl className="billing-facts">
+                <div>
+                  <dt>Basic per billable member</dt>
+                  <dd>{vnd(quote.current_member_price)} / month</dd>
+                </div>
+                <div>
+                  <dt>Pro per billable member</dt>
+                  <dd>{vnd(quote.target_member_price)} / month</dd>
+                </div>
+                <div>
+                  <dt>Guest approvers</dt>
+                  <dd>Non-billable</dd>
+                </div>
+              </dl>
+              <p className="muted">Pro starts after payment is verified and activation completes.</p>
             </section>
           </div>
           <section className="dashboard-panel workspace-section">

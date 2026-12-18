@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { sandboxPaymentMethods } from "../../../lib/billing-types";
+import { sandboxPaymentMethods, type BillingQuotePreview } from "../../../lib/billing-types";
 import {
   authenticate,
   BillingError,
@@ -160,8 +160,15 @@ async function execute(
   if (operation === "checkout")
     return { data: await getCheckout(user, resource) };
   const body = objectBody(await readBody(request));
-  if (operation === "preview")
-    return previewUpgrade(user, resource, body.target_plan_id);
+  if (operation === "preview") {
+    const preview = await previewUpgrade(user, resource, body.target_plan_id);
+    const quote = preview.data;
+    const data: BillingQuotePreview = {
+      ...quote,
+      subtotal_before_vat: quote.final_payable_amount - quote.vat_amount,
+    };
+    return { ...preview, data };
+  }
   if (operation === "simulate-payment")
     return simulatePayment(user, resource, body);
   const key = uuidField(body.idempotency_key);

@@ -1309,8 +1309,32 @@
   font-weight: 700;
 }
 .billing-total dd { font-size: 22px; }
-.billing-back { margin-top: 8px; }
 .billing-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px; }
+.upgrade-quote-grid { align-items: start; }
+.quote-summary-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.upgrade-quote-summary > .billing-facts { font-variant-numeric: tabular-nums; }
+.upgrade-quote-summary :is(.quote-subtotal, .billing-total) {
+  border-top: 1px solid var(--line);
+  margin-top: 3px;
+  padding-top: 9px;
+}
+.upgrade-quote-summary .billing-total dt { color: var(--ink); }
+.upgrade-quote-summary .billing-total dd { font-size: clamp(22px, 3.2vw, 30px); }
+.quote-cycle {
+  padding: 10px 12px;
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+.quote-cycle .billing-facts { margin: 0; }
+.quote-cycle dd { font-weight: 600; }
+.quote-cycle p { margin: 5px 0 0; color: var(--secondary); }
+.upgrade-quote-summary .billing-actions { margin-block: 12px 0; }
 .upgrade-status-grid { gap: 16px; }
 .upgrade-status-grid > section { padding: clamp(15px, 2vw, 22px); }
 .upgrade-steps { display: grid; gap: 0; list-style: none; margin: 12px 0 0; padding: 0; }
