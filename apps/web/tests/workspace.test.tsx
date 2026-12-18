@@ -272,10 +272,14 @@ test("Sandbox checkout sends the chosen payment method through its API", async (
   const request = context.mock.method(globalThis, "fetch", async (_path: string, init?: RequestInit) =>
     init?.method === "POST"
       ? Response.json({ message: "Test processor unavailable" }, { status: 503 })
-      : Response.json({ amount: 50450, currency: "VND", change_request_id: "demo", pending: true }),
+      : Response.json({ amount: 50450, currency: "VND", change_request_id: "demo", pending: true,
+        billable_members: 2, cycle_ends_at: "2027-01-05T15:21:52.280Z" }),
   );
   render(<SandboxPayment attemptId="demo" />);
   await screen.findByRole("radio", { name: /Bank transfer/ });
+  assert.equal(screen.getByText("Billable members in this quote").nextElementSibling?.textContent, "2");
+  assert.ok(screen.getByText("Jan 5, 2027"));
+  assert.ok(screen.getByText("Upgrading keeps your existing billing cycle."));
   assert.equal((screen.getByRole("button", { name: "Confirm demo payment" }) as HTMLButtonElement).disabled, true);
   assert.equal(screen.getAllByRole("radio").length, 3);
   fireEvent.click(screen.getByRole("radio", { name: /MoMo/ }));
@@ -629,7 +633,7 @@ test("Subscription summary uses authenticated status, singular membership and sa
   );
   render(<Workspace billingEnabled initialRoute={{ page: "Plans & usage" }} />);
   await screen.findByRole("heading", { name: "Current subscription" });
-  assert.ok(screen.getByText("1 active paid member"));
+  assert.ok(screen.getByText("1 billable member"));
   assert.ok(screen.getByText("Excl. VAT"));
   assert.equal(screen.queryByRole("button", { name: "Retry payment" }), null);
   fireEvent.click(screen.getByRole("button", { name: "Review activation recovery" }));

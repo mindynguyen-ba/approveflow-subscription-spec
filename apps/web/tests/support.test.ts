@@ -84,6 +84,8 @@ test("AP Support passes only allowed facts and returns the model's answer withou
     assert.match(instructions, /"currentPlan":"Basic"/);
     assert.match(instructions, /"activeProjects":50/);
     assert.match(instructions, /"mayManageBilling":false/);
+    assert.match(instructions, /Basic costs 79,000 VND and Pro costs 149,000 VND per billable member per month/);
+    assert.match(instructions, /keeps the existing billing cycle.*prorates the Pro charge and unused Basic credit/);
     for (const omitted of [member.workspace_name, member.subscription_id, member.cycle_ends_at,
       "billable_members", "INTERNAL_FIELD", "fictional-session", "foreign-workspace"]) {
       assert.ok(!String(init?.body).includes(omitted), omitted);

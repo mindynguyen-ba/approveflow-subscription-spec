@@ -54,6 +54,8 @@ export type SandboxCheckout = {
   currency: "VND";
   change_request_id: string;
   pending: boolean;
+  billable_members?: number;
+  cycle_ends_at?: string;
 };
 
 export const sandboxPaymentMethods = ["BANK_TRANSFER", "MOMO", "CARD"] as const;

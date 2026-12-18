@@ -39,7 +39,11 @@ type Change = {
   status: UpgradeState;
   correlation_id: string;
   quote_digest: string;
-  quote: { final_payable_amount: number };
+  quote: {
+    final_payable_amount: number;
+    billable_members?: number;
+    cycle_ends_at?: string;
+  };
 };
 
 type Attempt = {
@@ -565,11 +569,14 @@ export function getCheckout(user: string, attemptId: string) {
     const lookup = await attemptById(db, attemptId);
     await scope(db, { subscription: lookup.subscription_id }, user, false);
     const attempt = await attemptById(db, attemptId);
+    const { quote } = await changeById(db, attempt.change_request_id);
     const data: SandboxCheckout = {
       amount: Number(attempt.amount),
       currency: attempt.currency,
       change_request_id: attempt.change_request_id,
       pending: attempt.status === "PENDING",
+      billable_members: quote.billable_members,
+      cycle_ends_at: quote.cycle_ends_at,
     };
     return data;
   });

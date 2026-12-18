@@ -21,6 +21,8 @@ const methods = {
   CARD: ["Card", "Simulate a card authorization.", CreditCard],
 } as const;
 
+const billingDate = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+
 export default function SandboxPayment({ attemptId }: { attemptId: string }) {
   const [checkout, setCheckout] = useState<SandboxCheckout | null>(null);
   const [error, setError] = useState("");
@@ -28,6 +30,8 @@ export default function SandboxPayment({ attemptId }: { attemptId: string }) {
   const [method, setMethod] = useState<SandboxPaymentMethod | null>(null);
   const pending = useRef(false);
   const path = `/sandbox/payment-attempts/${attemptId}`;
+  const members = checkout?.billable_members;
+  const cycleEnd = checkout?.cycle_ends_at ? Date.parse(checkout.cycle_ends_at) : NaN;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -78,9 +82,20 @@ export default function SandboxPayment({ attemptId }: { attemptId: string }) {
         {checkout ? (
           <>
             <div className="sandbox-total">
-              <span>Amount due</span>
+              <span>{checkout.pending ? "Total payable today" : "Quoted total"}</span>
               <strong>{vnd(checkout.amount)}</strong>
             </div>
+            <dl className="billing-facts">
+              <div>
+                <dt>Billable members in this quote</dt>
+                <dd>{typeof members === "number" ? members : "Unavailable"}</dd>
+              </div>
+              <div>
+                <dt>Existing billing cycle ends</dt>
+                <dd>{Number.isFinite(cycleEnd) ? billingDate.format(cycleEnd) : "Unavailable"}</dd>
+              </div>
+            </dl>
+            <p className="muted">Upgrading keeps your existing billing cycle.</p>
             {!checkout.pending && <p role="status" className="sandbox-closed">This attempt is closed. Open the upgrade status to see its result.</p>}
             {checkout.pending && (
               <>

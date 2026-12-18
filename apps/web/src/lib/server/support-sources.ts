@@ -1,6 +1,11 @@
 import { workspacePath } from "../workspace-routes";
+import { plans as catalogue } from "../entitlements/catalogue";
 
 const plans = workspacePath({ page: "Plans & usage" });
+const upgradePrices = catalogue
+  .filter(({ code }) => code === "TIER_BASIC" || code === "TIER_PRO")
+  .map(({ name, price }) => `${name} costs ${price.toLocaleString("en-US")} VND`)
+  .join(" and ");
 
 // Evidence maps these customer-facing reference cards to the canonical BA rules.
 export const supportSources = {
@@ -22,7 +27,7 @@ export const supportSources = {
   "upgrade-quote": {
     label: "Upgrade quote and pricing",
     href: plans,
-    fact: "The Billing System calculates the final amount. A quote expires after 15 minutes or sooner if pricing inputs change. An eligible billing manager reviews a current quote and explicitly confirms before checkout. This chat cannot verify a quote amount.",
+    fact: `${upgradePrices} per billable member per month, excluding VAT. Basic to Pro keeps the existing billing cycle. The Billing System prorates the Pro charge and unused Basic credit for the time remaining in that cycle, then applies demo VAT. A quote expires after 15 minutes or sooner if pricing inputs change. An eligible billing manager confirms a current quote before checkout. This chat cannot verify a quote amount or a future invoice.`,
   },
   "approvals": {
     label: "Workspace approvals",

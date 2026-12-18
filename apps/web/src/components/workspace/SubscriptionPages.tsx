@@ -74,7 +74,7 @@ function CurrentSubscription({ plan, context, onView }: {
         </div>
         <div className="workspace-plan-price">
           <strong>{vnd(plan.price)}</strong>
-          <span>Per paid member / month</span>
+          <span>Per billable member / month</span>
           <span>Excl. VAT</span>
         </div>
       </div>
@@ -84,8 +84,8 @@ function CurrentSubscription({ plan, context, onView }: {
           <dd>{Number.isFinite(cycle) ? billingDate.format(cycle) : "Unavailable"}</dd>
         </div>
         <div>
-          <dt>Paid membership</dt>
-          <dd>{typeof members === "number" ? `${members} active paid ${members === 1 ? "member" : "members"}` : "Unavailable"}</dd>
+          <dt>Billable members</dt>
+          <dd>{typeof members === "number" ? `${members} billable ${members === 1 ? "member" : "members"}` : "Unavailable"}</dd>
         </div>
       </dl>}
       {canReviewRecovery && <div className="billing-summary-footer">
@@ -353,7 +353,7 @@ export function PlanPage({
                 </div>
                 <div className="workspace-plan-price">
                   <strong>{vnd(plan.price)}</strong>
-                  <span>per active paid member / month</span>
+                  <span>per billable member / month</span>
                 </div>
                 <ul className="workspace-plan-features">
                   <li>
