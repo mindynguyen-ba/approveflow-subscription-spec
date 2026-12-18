@@ -1,0 +1,90 @@
+{
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "result": "PASS",
+      "verified": [
+        "detail",
+        "editor",
+        "sign-in",
+        "support preview",
+        "calendar",
+        "campaign search and history",
+        "page overflow"
+      ]
+    },
+    {
+      "width": 1536,
+      "height": 960,
+      "result": "PASS",
+      "verified": [
+        "detail",
+        "editor",
+        "sign-in",
+        "support preview",
+        "calendar",
+        "campaign search and history",
+        "page overflow"
+      ]
+    },
+    {
+      "width": 1363,
+      "height": 936,
+      "result": "PASS",
+      "verified": [
+        "detail",
+        "editor",
+        "sign-in",
+        "support preview",
+        "calendar",
+        "campaign search and history",
+        "page overflow"
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "result": "PASS",
+      "verified": [
+        "detail",
+        "editor",
+        "sign-in",
+        "support preview",
+        "calendar",
+        "campaign search and history",
+        "page overflow"
+      ]
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "result": "PASS",
+      "verified": [
+        "detail",
+        "editor",
+        "sign-in",
+        "support preview",
+        "calendar",
+        "campaign search and history",
+        "page overflow"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "result": "PASS",
+      "verified": [
+        "detail",
+        "editor",
+        "sign-in",
+        "support preview",
+        "calendar",
+        "campaign search and history",
+        "page overflow"
+      ]
+    }
+  ],
+  "localBillingSession": "PASS sign-in, plan visibility and sign-out",
+  "evidence": "Synthetic local account and fixture-free visual routes"
+}
