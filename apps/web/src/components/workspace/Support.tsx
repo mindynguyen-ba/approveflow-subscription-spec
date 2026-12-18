@@ -16,7 +16,25 @@ const suggestions = [
 ];
 
 type Message = { role: "user" | "assistant"; text: string };
-type Delivery = "idle" | "pending" | "failed";
+type SupportFailure = { message: string; requestId?: string };
+type Delivery = "idle" | "pending" | SupportFailure;
+
+const failureMessages: Record<number, string> = {
+  400: "Check your message and try again.",
+  401: "Sign in to use AP Support.",
+  403: "Your account cannot use AP Support in this workspace.",
+  413: "Your message is too long. Shorten it and try again.",
+  429: "AP Support is busy. Wait a moment before trying again.",
+  504: "AP Support took too long to respond. Please try again.",
+};
+
+function supportFailure(response?: Response): SupportFailure {
+  const requestId = response?.headers.get("X-Request-ID") ?? "";
+  return {
+    message: failureMessages[response?.status ?? 0] ?? "AP Support is currently unavailable. Please try again later.",
+    ...(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requestId) && { requestId }),
+  };
+}
 
 export function SupportLayout({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -104,8 +122,9 @@ export function SupportLayout({ children }: { children: ReactNode }) {
     request.current = controller;
     setMessages(conversation);
     setDelivery("pending");
+    let response: Response | undefined;
     try {
-      const response = await fetch("/api/support", {
+      response = await fetch("/api/support", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: conversation }),
@@ -119,7 +138,7 @@ export function SupportLayout({ children }: { children: ReactNode }) {
       setMessages([...conversation, { role: "assistant", text: reply }]);
       setDelivery("idle");
     } catch {
-      if (!controller.signal.aborted) setDelivery("failed");
+      if (!controller.signal.aborted) setDelivery(supportFailure(response));
     } finally {
       if (request.current === controller) request.current = null;
     }
@@ -234,10 +253,11 @@ export function SupportLayout({ children }: { children: ReactNode }) {
                 Sending…
               </p>
             )}
-            {delivery === "failed" && (
+            {typeof delivery === "object" && (
               <div className="support-error">
                 <p role="alert">
-                  AP Support is currently unavailable. Please try again later.
+                  {delivery.message}
+                  {delivery.requestId && <small> Request ID {delivery.requestId}</small>}
                 </p>
                 <button
                   type="button"

@@ -1,0 +1,254 @@
+{
+  "result": "PASS",
+  "controlledHttpBrowserAndBillingContext": {
+    "result": "PASS",
+    "environment": "Local production build, real local Supabase, controlled provider transport",
+    "cases": [
+      {
+        "label": "provider-unavailable",
+        "appStatus": 503,
+        "requestId": "f53cc36f-4d92-4555-a57d-9ab7cfe40458",
+        "entry": {
+          "ts": "2026-12-17T16:15:54.506Z",
+          "event": "support.http",
+          "request_id": "f53cc36f-4d92-4555-a57d-9ab7cfe40458",
+          "status": 503,
+          "latency_ms": 16,
+          "error_category": "provider_unavailable",
+          "provider_status": 503
+        }
+      },
+      {
+        "label": "provider-quota",
+        "appStatus": 429,
+        "requestId": "1f10f8ac-b6c9-47a1-b572-362eedd1d2d5",
+        "entry": {
+          "ts": "2026-12-17T16:15:54.519Z",
+          "event": "support.http",
+          "request_id": "1f10f8ac-b6c9-47a1-b572-362eedd1d2d5",
+          "status": 429,
+          "latency_ms": 9,
+          "error_category": "provider_quota",
+          "provider_status": 429
+        }
+      },
+      {
+        "label": "invalid-provider-answer",
+        "appStatus": 503,
+        "requestId": "82983e6f-3f4b-437e-90d2-df6ba9d86368",
+        "entry": {
+          "ts": "2026-12-17T16:15:54.529Z",
+          "event": "support.http",
+          "request_id": "82983e6f-3f4b-437e-90d2-df6ba9d86368",
+          "status": 503,
+          "latency_ms": 7,
+          "error_category": "provider_invalid_response",
+          "provider_status": 200
+        }
+      },
+      {
+        "label": "provider-transport",
+        "appStatus": 503,
+        "requestId": "9faaeec7-24e8-4044-90c8-e6a2c3a3b00f",
+        "entry": {
+          "ts": "2026-12-17T16:15:54.540Z",
+          "event": "support.http",
+          "request_id": "9faaeec7-24e8-4044-90c8-e6a2c3a3b00f",
+          "status": 503,
+          "latency_ms": 7,
+          "error_category": "provider_transport"
+        }
+      },
+      {
+        "label": "provider-timeout via browser",
+        "appStatus": 504,
+        "requestId": "84f8a02d-ecc7-436f-81b4-6ed6bbda8cbd",
+        "entry": {
+          "ts": "2026-12-17T16:16:07.281Z",
+          "event": "support.http",
+          "request_id": "84f8a02d-ecc7-436f-81b4-6ed6bbda8cbd",
+          "status": 504,
+          "latency_ms": 12012,
+          "error_category": "provider_timeout"
+        }
+      },
+      {
+        "label": "browser retry recovers",
+        "appStatus": 200,
+        "requestId": "ed749f6e-5b9b-456a-8d6e-ae3ab26c9ad9",
+        "entry": {
+          "ts": "2026-12-17T16:16:07.352Z",
+          "event": "support.http",
+          "request_id": "ed749f6e-5b9b-456a-8d6e-ae3ab26c9ad9",
+          "status": 200,
+          "latency_ms": 34,
+          "error_category": "none",
+          "provider_status": 200
+        }
+      },
+      {
+        "label": "app rate limit",
+        "appStatus": 429,
+        "requestId": "4f33df20-134c-4185-94ae-34fcee8b4db2",
+        "entry": {
+          "ts": "2026-12-17T16:16:07.379Z",
+          "event": "support.http",
+          "request_id": "4f33df20-134c-4185-94ae-34fcee8b4db2",
+          "status": 429,
+          "latency_ms": 13,
+          "error_category": "app_rate_limit"
+        }
+      }
+    ],
+    "billing": [
+      {
+        "label": "Before AP Support failures",
+        "status": 200,
+        "currentPlan": "TIER_PRO",
+        "requestId": "5b4608f0-d182-4715-b95f-fa9ba02b4403",
+        "entry": {
+          "event": "billing.http",
+          "operation": "context",
+          "status": 200,
+          "request_id": "5b4608f0-d182-4715-b95f-fa9ba02b4403"
+        }
+      },
+      {
+        "label": "After AP Support failures",
+        "status": 200,
+        "currentPlan": "TIER_PRO",
+        "requestId": "eeb57607-7b09-4464-8d89-1005601d0c35",
+        "entry": {
+          "event": "billing.http",
+          "operation": "context",
+          "status": 200,
+          "request_id": "eeb57607-7b09-4464-8d89-1005601d0c35"
+        }
+      }
+    ],
+    "browser": {
+      "timeoutMessage": "AP Support took too long to respond. Please try again. Request ID 84f8a02d-ecc7-436f-81b4-6ed6bbda8cbd",
+      "existingRetryButton": true,
+      "recoveredAfterRetry": true
+    },
+    "billingSnapshotUnchanged": true,
+    "privateMarkersInRuntimeLogs": 0
+  },
+  "lokiAndDashboard": {
+    "result": "PASS",
+    "matched": [
+      {
+        "ts": "2026-12-17T16:15:54.506Z",
+        "event": "support.http",
+        "request_id": "f53cc36f-4d92-4555-a57d-9ab7cfe40458",
+        "status": 503,
+        "latency_ms": 16,
+        "error_category": "provider_unavailable",
+        "provider_status": 503
+      },
+      {
+        "ts": "2026-12-17T16:15:54.519Z",
+        "event": "support.http",
+        "request_id": "1f10f8ac-b6c9-47a1-b572-362eedd1d2d5",
+        "status": 429,
+        "latency_ms": 9,
+        "error_category": "provider_quota",
+        "provider_status": 429
+      },
+      {
+        "ts": "2026-12-17T16:15:54.529Z",
+        "event": "support.http",
+        "request_id": "82983e6f-3f4b-437e-90d2-df6ba9d86368",
+        "status": 503,
+        "latency_ms": 7,
+        "error_category": "provider_invalid_response",
+        "provider_status": 200
+      },
+      {
+        "ts": "2026-12-17T16:15:54.540Z",
+        "event": "support.http",
+        "request_id": "9faaeec7-24e8-4044-90c8-e6a2c3a3b00f",
+        "status": 503,
+        "latency_ms": 7,
+        "error_category": "provider_transport"
+      },
+      {
+        "ts": "2026-12-17T16:16:07.281Z",
+        "event": "support.http",
+        "request_id": "84f8a02d-ecc7-436f-81b4-6ed6bbda8cbd",
+        "status": 504,
+        "latency_ms": 12012,
+        "error_category": "provider_timeout"
+      },
+      {
+        "ts": "2026-12-17T16:16:07.352Z",
+        "event": "support.http",
+        "request_id": "ed749f6e-5b9b-456a-8d6e-ae3ab26c9ad9",
+        "status": 200,
+        "latency_ms": 34,
+        "error_category": "none",
+        "provider_status": 200
+      },
+      {
+        "ts": "2026-12-17T16:16:07.379Z",
+        "event": "support.http",
+        "request_id": "4f33df20-134c-4185-94ae-34fcee8b4db2",
+        "status": 429,
+        "latency_ms": 13,
+        "error_category": "app_rate_limit"
+      },
+      {
+        "ts": "2026-12-17T16:17:29.614Z",
+        "event": "billing.http",
+        "request_id": "5b4608f0-d182-4715-b95f-fa9ba02b4403",
+        "operation": "context",
+        "status": 200
+      },
+      {
+        "ts": "2026-12-17T16:17:29.615Z",
+        "event": "billing.http",
+        "request_id": "eeb57607-7b09-4464-8d89-1005601d0c35",
+        "operation": "context",
+        "status": 200
+      }
+    ],
+    "metrics": {
+      "202": 7,
+      "203": 4,
+      "204": 8418.599999999997,
+      "errorRows": 6
+    },
+    "dashboard": {
+      "uid": "approveflow-j1-hosted",
+      "version": 5,
+      "existingPanelsPreserved": 28,
+      "supportPanelIds": [
+        201,
+        202,
+        203,
+        204,
+        205
+      ],
+      "localUrl": "http://127.0.0.1:3003/d/approveflow-j1-hosted/approveflow-c2b7-subscription-operations"
+    },
+    "redactionTest": "PASS"
+  },
+  "billingRegression": {
+    "run": "a7c93e07",
+    "executedAt": "2026-12-18T03:05:17.160Z",
+    "httpChecksPassed": 65,
+    "backendLogsMatched": 65,
+    "sqlChecksPassed": 15,
+    "activationRetryReusedPayment": true,
+    "interruptedActivationReusedPaymentAndActivation": true
+  },
+  "otherChecks": {
+    "typecheck": "PASS",
+    "webTests": 24,
+    "uiTests": 16,
+    "productionBuild": "PASS",
+    "repositoryValidator": "PASS",
+    "pythonTests": 23
+  },
+  "historical503": "Known issue, unchanged"
+}

@@ -387,15 +387,18 @@ test("Calendar month and agenda open the same content without resetting filters"
 
 test("AP Support keeps a draft across routes, retries the real unavailable response and restores focus", async (context) => {
   const pending: Array<() => void> = [];
+  const timeoutRequestId = "ba140a86-6232-48b3-b1fc-2c91292b3835";
+  let supportCalls = 0;
   const requests = context.mock.method(
     globalThis,
     "fetch",
     (_input: unknown, _init: RequestInit) =>
-      new Promise<Response>((resolve) =>
-        pending.push(async () => {
-          resolve(await supportUnavailable(new Request("http://localhost/api/support", { method: "POST" })));
-        }),
-      ),
+      new Promise<Response>((resolve) => {
+        const first = ++supportCalls === 1;
+        pending.push(async () => resolve(first ? Response.json({ error: "private provider detail" }, {
+          status: 504, headers: { "X-Request-ID": timeoutRequestId },
+        }) : await supportUnavailable(new Request("http://localhost/api/support", { method: "POST" }))));
+      }),
   );
   render(
     <SupportLayout>
@@ -417,7 +420,9 @@ test("AP Support keeps a draft across routes, retries the real unavailable respo
   assert.equal(requests.mock.callCount(), 1);
   assert.equal(requests.mock.calls[0].arguments[0], "/api/support");
   pending.shift()?.();
-  await waitFor(() => assert.ok(screen.getByRole("alert")));
+  await waitFor(() => assert.match(screen.getByRole("alert").textContent ?? "", /took too long/));
+  assert.ok(screen.getByText(`Request ID ${timeoutRequestId}`));
+  assert.equal(screen.queryByText("private provider detail"), null);
   fireEvent.click(screen.getByRole("button", { name: "Retry" }));
   assert.equal(requests.mock.callCount(), 2);
   assert.deepEqual(
@@ -425,7 +430,7 @@ test("AP Support keeps a draft across routes, retries the real unavailable respo
     requests.mock.calls[1].arguments[1]?.body,
   );
   pending.shift()?.();
-  await waitFor(() => assert.ok(screen.getByRole("alert")));
+  await waitFor(() => assert.match(screen.getByRole("alert").textContent ?? "", /currently unavailable/));
   assert.equal(screen.getAllByText("How do I upgrade my plan?").length, 1);
   fireEvent.keyDown(composer, { key: "Escape" });
   assert.equal(

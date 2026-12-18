@@ -141,6 +141,47 @@ test("AP Support rejects invented citation IDs and links", async (t) => {
   for (let index = 0; index < 3; index++) assert.equal((await handle(request())).status, 503);
 });
 
+test("AP Support logs one redacted event per response with the response request ID", async (t) => {
+  const entries = t.mock.method(console, "info", (_line: string) => {});
+  const responses = [
+    () => Response.json({ message: "provider-private-body" }, { status: 503 }),
+    () => Response.json({ message: "provider-private-body" }, { status: 429 }),
+    () => Response.json({ message: "provider-private-body" }, { status: 403 }),
+    () => Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: "invalid private output" }] } }] }),
+    () => { throw new Error("provider-private-error fixture-model-key"); },
+    () => candidate("Basic", ["current-plan"]),
+  ];
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    if (url === auth) return Response.json({ id: user });
+    assert.equal(url, provider);
+    return responses.shift()?.();
+  });
+  const handle = createSupportHandler(async () => member);
+  const requestIds = new Set<string>();
+  for (const [status, category, providerStatus] of [
+    [503, "provider_unavailable", 503], [429, "provider_quota", 429], [503, "provider_rejected", 403],
+    [503, "provider_invalid_response", 200], [503, "provider_transport", undefined], [200, "none", 200],
+    [429, "app_rate_limit", undefined],
+  ] as const) {
+    const before = entries.mock.callCount();
+    const response = await handle(request({ messages: [{ role: "user", text: "test-prompt-must-stay-private" }] },
+      { "X-Request-ID": "caller-supplied-id" }));
+    assert.equal(response.status, status);
+    const id = response.headers.get("x-request-id") ?? "";
+    assert.match(id, /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i);
+    assert.ok(!requestIds.has(id));
+    requestIds.add(id);
+    assert.equal(entries.mock.callCount(), before + 1);
+    const raw = String(entries.mock.calls[before].arguments[0]);
+    const { ts, latency_ms, ...entry } = JSON.parse(raw);
+    assert.ok(Number.isFinite(Date.parse(ts)));
+    assert.ok(Number.isSafeInteger(latency_ms) && latency_ms >= 0);
+    assert.deepEqual(entry, { event: "support.http", request_id: id, status,
+      error_category: category, ...(providerStatus && { provider_status: providerStatus }) });
+    assert.doesNotMatch(raw, /fixture-model-key|provider-private|invalid private output|test-prompt|fictional-session|Private demo workspace|caller-supplied-id/);
+  }
+});
+
 test("AP Support rebuilds verified context for each account and keeps their quotas separate", async (t) => {
   const secondUser = "12345678-1234-1234-1234-123456789013";
   t.mock.method(globalThis, "fetch", async (url: string, init?: RequestInit) => {
@@ -162,6 +203,7 @@ test("AP Support rebuilds verified context for each account and keeps their quot
 test("AP Support aborts a stalled provider call at the configured deadline", { timeout: 16000 }, async (t) => {
   const keepAlive = setTimeout(() => {}, 15000);
   try {
+    const events = t.mock.method(console, "info", (_line: string) => {});
     t.mock.method(globalThis, "fetch", async (url: string, init?: RequestInit) => {
       if (url === auth) return Response.json({ id: user });
       return new Promise<Response>((_resolve, reject) => {
@@ -174,6 +216,13 @@ test("AP Support aborts a stalled provider call at the configured deadline", { t
     assert.equal((await result.json()).code, "SUPPORT_TIMEOUT");
     const elapsed = performance.now() - start;
     assert.ok(elapsed >= 11_900 && elapsed < 15_000, `Deadline after ${elapsed} ms`);
+    assert.equal(events.mock.callCount(), 1);
+    const event = JSON.parse(String(events.mock.calls[0].arguments[0]));
+    assert.equal(event.error_category, "provider_timeout");
+    assert.equal(event.status, 504);
+    assert.equal(event.request_id, result.headers.get("x-request-id"));
+    assert.ok(event.latency_ms >= 11_900 && event.latency_ms < 15_000);
+    assert.equal(event.provider_status, undefined);
   } finally {
     clearTimeout(keepAlive);
   }

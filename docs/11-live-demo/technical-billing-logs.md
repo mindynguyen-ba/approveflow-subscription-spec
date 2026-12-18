@@ -2,6 +2,8 @@
 
 17 December 2026 ICT · **Local integration PASS.** Alloy ingested real HTTP 200 and 401 records from a read-only test against an existing local UAT-04 fixture. Loki returned both records by request ID and matched the successful read to the PostgreSQL trace by correlation ID. Both records were found in **2,718 ms**. [Sanitized ingestion evidence](evidence/technical-billing-logs/local-ingestion.json)
 
+The spool also accepts [AP Support runtime records](ap-support-observability.md). Include `event="billing.http"` when querying billing logs from the shared local stream.
+
 ## 1) Goal
 
 Look up technical billing requests by request ID and connect them to committed Journey 1 events when a correlation ID is available.

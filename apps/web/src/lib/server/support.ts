@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { plans } from "../entitlements/catalogue";
 import {
   authenticate,
@@ -37,6 +38,10 @@ type Candidate = {
   content?: { parts?: Array<{ text?: unknown; thought?: boolean }> };
 };
 
+type ErrorCategory = "none" | "configuration" | "request_rejected" | "application_error" |
+  "app_rate_limit" | "provider_quota" | "provider_unavailable" | "provider_rejected" |
+  "provider_timeout" | "provider_transport" | "provider_invalid_response" | "request_cancelled";
+
 function conversation(body: Record<string, unknown>) {
   if (!Array.isArray(body.messages) || body.messages.length === 0) throw invalidInput();
   const messages = body.messages.slice(-7).map((message: unknown) => {
@@ -55,7 +60,9 @@ function conversation(body: Record<string, unknown>) {
 
 function groundedReply(answer?: Candidate) {
   if (answer?.finishReason !== "STOP") return;
-  const text = answer.content?.parts?.filter(part => !part.thought && typeof part.text === "string")
+  const parts = answer.content?.parts;
+  if (!Array.isArray(parts)) return;
+  const text = parts.filter(part => part && !part.thought && typeof part.text === "string")
     .map(part => part.text).join("");
   if (!text) return;
   const { reply, sources } = objectBody(text);
@@ -77,13 +84,26 @@ export function createSupportHandler(getContext = subscriptionContext) {
   let windowEnds = 0;
   let calls = 0;
   const userCalls = new Map<string, number>();
-  const response = (body: object, status: number, retryAfter?: number) => Response.json(body, {
-    status, headers: { "Cache-Control": "no-store", ...(retryAfter && { "Retry-After": String(retryAfter) }) },
-  });
 
   return async function handleSupport(request: Request) {
+    const requestId = randomUUID();
+    const started = performance.now();
+    let providerStatus: number | undefined;
+    function response(body: object, status: number, errorCategory: ErrorCategory, retryAfter?: number) {
+      // Build telemetry only from server-generated identifiers, classifications and timings.
+      console.info(JSON.stringify({
+        ts: new Date().toISOString(), event: "support.http", request_id: requestId, status,
+        latency_ms: Math.round(performance.now() - started), error_category: errorCategory,
+        ...(providerStatus && { provider_status: providerStatus }),
+      }));
+      return Response.json(body, { status, headers: {
+        "Cache-Control": "no-store", "X-Request-ID": requestId,
+        ...(retryAfter && { "Retry-After": String(retryAfter) }),
+      } });
+    }
+
     const apiKey = process.env.GEMINI_API_KEY?.trim();
-    if (!apiKey) return response({ error: unavailableMessage }, 503);
+    if (!apiKey) return response({ error: unavailableMessage }, 503, "configuration");
 
     try {
       verifyOrigin(request);
@@ -112,7 +132,7 @@ export function createSupportHandler(getContext = subscriptionContext) {
       }
       const used = userCalls.get(user) ?? 0;
       if (calls >= 24 || used >= 6) {
-        return response({ error: unavailableMessage, code: "SUPPORT_RATE_LIMIT" }, 429,
+        return response({ error: unavailableMessage, code: "SUPPORT_RATE_LIMIT" }, 429, "app_rate_limit",
           Math.max(1, Math.ceil((windowEnds - Date.now()) / 1000)));
       }
       calls++;
@@ -132,27 +152,32 @@ export function createSupportHandler(getContext = subscriptionContext) {
           cache: "no-store", redirect: "error",
           signal: AbortSignal.any([request.signal, deadline]),
         });
+        providerStatus = result.status;
         if (result.status === 429) {
           const retryAfter = Number(result.headers.get("retry-after"));
-          return response({ error: unavailableMessage, code: "SUPPORT_PROVIDER_QUOTA" }, 429,
+          return response({ error: unavailableMessage, code: "SUPPORT_PROVIDER_QUOTA" }, 429, "provider_quota",
             Number.isInteger(retryAfter) && retryAfter > 0 ? retryAfter : undefined);
         }
-        if (!result.ok) return response({ error: unavailableMessage }, 503);
-        const { candidates } = await result.json() as { candidates?: Candidate[] };
-        const answer = groundedReply(candidates?.[0]);
-        return answer ? response(answer, 200) : response({ error: unavailableMessage }, 503);
-      } catch {
+        if (!result.ok) return response({ error: unavailableMessage }, 503,
+          result.status >= 500 ? "provider_unavailable" : "provider_rejected");
+        const payload = await result.json() as { candidates?: Candidate[] } | null;
+        const answer = groundedReply(payload?.candidates?.[0]);
+        return answer ? response(answer, 200, "none") : response({ error: unavailableMessage }, 503, "provider_invalid_response");
+      } catch (error) {
         if (deadline.aborted) {
-          return response({ error: unavailableMessage, code: "SUPPORT_TIMEOUT" }, 504);
+          return response({ error: unavailableMessage, code: "SUPPORT_TIMEOUT" }, 504, "provider_timeout");
         }
-        return response({ error: unavailableMessage }, 503);
+        const category = request.signal.aborted ? "request_cancelled" :
+          error instanceof SyntaxError || error instanceof BillingError ? "provider_invalid_response" : "provider_transport";
+        return response({ error: unavailableMessage }, 503, category);
       }
     } catch (error) {
       if (error instanceof BillingError && error.status >= 400 && error.status < 500) {
         return response({ error: error.status === 401 ? "Sign in to use AP Support." :
-          error.status === 403 ? "AP Support is restricted for this workspace." : "Check your message and try again." }, error.status);
+          error.status === 403 ? "AP Support is restricted for this workspace." : "Check your message and try again." },
+        error.status, "request_rejected");
       }
-      return response({ error: unavailableMessage }, 503);
+      return response({ error: unavailableMessage }, 503, "application_error");
     }
   };
 }
