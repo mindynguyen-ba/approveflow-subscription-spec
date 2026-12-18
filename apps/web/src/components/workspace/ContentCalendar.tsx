@@ -11,6 +11,7 @@ const monthFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const monthStart = (date: Date) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
 
 export function ContentCalendar({
   rows,
@@ -23,8 +24,7 @@ export function ContentCalendar({
 }) {
   const [mode, setMode] = useState<"Month" | "Agenda">("Month");
   const today = new Date().toISOString().slice(0, 10);
-  const todayMonth = today.slice(0, 7);
-  const [month, setMonth] = useState(() => new Date(todayMonth + "-01"));
+  const [month, setMonth] = useState(() => monthStart(new Date()));
   const year = month.getUTCFullYear();
   const index = month.getUTCMonth();
   const monthId = month.toISOString().slice(0, 7);
@@ -69,7 +69,7 @@ export function ContentCalendar({
           </button>
           <button
             type="button"
-            onClick={() => setMonth(new Date(todayMonth + "-01"))}
+            onClick={() => setMonth(monthStart(new Date()))}
           >
             Today
           </button>

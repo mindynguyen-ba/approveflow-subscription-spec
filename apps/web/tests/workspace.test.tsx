@@ -59,11 +59,21 @@ test("Client dashboard opens campaign details from timeline and keeps client nav
     screen.queryByRole("complementary", { name: "Campaign details" }),
     null,
   );
+  assert.ok(screen.getByRole("heading", { name: "Campaign plan" }));
+  assert.equal(screen.queryByRole("heading", { name: "Holiday Campaign" }), null);
+  fireEvent.click(screen.getByRole("button", { name: "Browse campaigns" }));
+  assert.equal(window.location.pathname, "/clients/lumi/campaigns");
+  assert.equal(screen.queryByRole("complementary", { name: "Campaign details" }), null);
+  fireEvent.click(within(clients).getByRole("button", { name: "Overview" }));
   fireEvent.click(screen.getByRole("button", { name: "View strategy" }));
   assert.ok(screen.getByRole("complementary", { name: "Strategy resources" }));
   fireEvent.click(screen.getByRole("button", { name: "List" }));
   assert.ok(screen.getByRole("heading", { name: "Campaign List" }));
   fireEvent.click(screen.getByRole("button", { name: "Timeline" }));
+  const timeline = screen.getByRole("region", { name: /Campaign timeline/ });
+  for (const month of ["Oct 2026", "Nov 2026", "Dec 2026"]) {
+    assert.ok(within(timeline).getByText(month));
+  }
   fireEvent.click(
     screen.getByRole("button", { name: /Always-on Content, Oct/ }),
   );
@@ -407,6 +417,11 @@ test("Calendar month and agenda open the same content without resetting filters"
   fireEvent.click(within(december).getByRole("button", { name: "Month" }));
   assert.equal(december.querySelector('[aria-current="date"]')?.getAttribute("datetime"), "2026-12-18");
   assert.ok(within(december).getByText("2 items"));
+  context.mock.timers.setTime(Date.parse("2027-01-01T00:00:00Z"));
+  fireEvent.click(within(december).getByRole("button", { name: "Today" }));
+  const current = screen.getByRole("region", { name: "January content schedule" });
+  assert.equal(current.querySelector('[aria-current="date"]')?.getAttribute("datetime"), "2027-01-01");
+  assert.equal(screen.getByLabelText<HTMLSelectElement>("Filter client").value, "maison");
 });
 
 test("Search distinguishes campaigns from projects and restores a campaign deep link", () => {
@@ -508,6 +523,34 @@ test("Content editor keeps unsaved fields, discards by confirmation and closes p
   assert.equal(screen.getByLabelText<HTMLInputElement>("Content title").value, "");
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   assert.equal(screen.queryByRole("dialog"), null);
+});
+
+test("AP Support waits for the server retry window and leaves retry manual", async (context) => {
+  let calls = 0;
+  context.mock.method(globalThis, "fetch", async (path: string) => {
+    if (path !== "/api/support") return Response.json(memberContext);
+    return ++calls === 1
+      ? Response.json({ code: "SUPPORT_RATE_LIMIT" }, { status: 429, headers: { "Retry-After": "1" } })
+      : Response.json({ reply: "Basic is active." });
+  });
+  render(<Workspace billingEnabled />);
+  await screen.findByText("Workspace session");
+  fireEvent.click(screen.getByRole("button", { name: "Open AP Support" }));
+  const composer = screen.getByRole("textbox", { name: "Message AP Support" });
+  const send = screen.getByRole<HTMLButtonElement>("button", { name: "Send message" });
+  fireEvent.change(composer, { target: { value: "Current plan?" } });
+  fireEvent.click(send);
+  const retry = await screen.findByRole<HTMLButtonElement>("button", { name: "Retry" });
+  assert.equal(retry.disabled, true);
+  fireEvent.change(composer, { target: { value: "Another question" } });
+  assert.equal(send.disabled, true);
+  fireEvent.click(retry);
+  assert.equal(calls, 1);
+  await waitFor(() => assert.equal(retry.disabled, false), { timeout: 2_000 });
+  assert.equal(calls, 1);
+  fireEvent.click(retry);
+  await screen.findByText("Basic is active.");
+  assert.equal(calls, 2);
 });
 
 test("Support uses workspace access state, renders citations and clears answers on session expiry", async (context) => {

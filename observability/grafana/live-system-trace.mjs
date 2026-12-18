@@ -54,6 +54,23 @@ select coalesce(selected.correlation_id::text, 'No matching correlation in this 
             when 'TIER_PRO' then 'Workspace plan · Pro'
             else request.current_plan_id end as "Plan evidence",
        case when selected.correlation_id is not null then 'Pending activation attempts · ' || pending end as "Pending evidence",
+       case when selected.correlation_id is not null then paid end as "Successful payment total",
+       case when selected.correlation_id is not null then failed end as "Activation failure total",
+       case when selected.correlation_id is not null then total end as "Activation attempt total",
+       case request.current_plan_id when 'TIER_BASIC' then 'Basic' when 'TIER_PRO' then 'Pro'
+            else request.current_plan_id end as "Current subscription plan",
+       case when selected.correlation_id is null then null
+            when request.scr_status = 'PAYMENT_PENDING' then 'PAYMENT_PENDING'
+            when verifications > 0 then 'VERIFIED'
+            when request.scr_status = 'PAYMENT_FAILED' then 'PAYMENT_FAILED'
+            else 'UNRECORDED' end as "Payment phase",
+       case when selected.correlation_id is null then null
+            when failed > 0 then 'ACTIVATION_FAILED'
+            when request.scr_status = 'ACTIVATION_PENDING' and pending > 0 then 'ACTIVATION_PENDING'
+            when applied > 0 then 'APPLIED'
+            else 'UNRECORDED' end as "Activation phase",
+       case when request.scr_status = 'PAYMENT_PENDING' then 1 else 0 end as "Payment motion",
+       case when request.scr_status = 'ACTIVATION_PENDING' and pending > 0 then 1 else 0 end as "Activation motion",
        to_char(latest_event.occurred_at at time zone 'Asia/Ho_Chi_Minh', 'DD Mon YYYY HH24:MI:SS') || ' ICT' as "Latest event time"
 from event_counts cross join payment_counts cross join activation_counts
 left join selected on true
@@ -63,7 +80,7 @@ left join latest_event on true`;
 
 const palette = {
   backdrop: "#faf7f0", paper: "#fffcf8", line: "#d9d0c4",
-  text: "#252724", muted: "#635e56", idle: "#65706f", route: "#77746d",
+  text: "#252724", muted: "#635e56", idle: "#65706f", inactive: "#a49e95", route: "#81796d",
   blue: "#2d5e90", green: "#176a51", yellow: "#8a5319", red: "#a7373c", violet: "#644798",
 };
 
@@ -88,28 +105,29 @@ const lanes = [
 ];
 
 const cards = [
-  { id: "confirm", lane: 0, y: 218, title: "Confirm upgrade", detail: "Choose Basic → Pro" },
-  { id: "send", lane: 1, y: 265, title: "Send command", detail: "Submit the upgrade" },
-  { id: "request", lane: 2, y: 312, title: "Create SCR", count: "Confirmations", zero: "No confirmation recorded",
+  { id: "confirm", lane: 0, y: 153, title: "Confirm upgrade", detail: "Choose Basic → Pro" },
+  { id: "send", lane: 1, y: 182, title: "Send command", detail: "Submit the upgrade" },
+  { id: "request", lane: 2, y: 211, title: "Create SCR", count: "Confirmations", zero: "No confirmation",
     singular: "1 confirmation", unit: "confirmations", color: palette.blue, detailField: "Quote evidence" },
-  { id: "verify", lane: 3, y: 359, title: "Verify payment", count: "Verified payments", zero: "No verification recorded",
-    singular: "1 verification", unit: "verifications", color: palette.green, detailField: "Payment evidence" },
-  { id: "activation", lane: 3, y: 488, height: 112, title: "Check activation", count: "Failed attempts",
+  { id: "verify", lane: 3, y: 240, title: "Verify payment", count: "Verified payments", zero: "No verification recorded",
+    singular: "1 verification", unit: "verifications", color: palette.green, phase: "Payment phase", detailField: "Payment evidence" },
+  { id: "activation", lane: 3, y: 342, height: 91, title: "Activation outcome", count: "Failed attempts",
     zero: "No failure recorded", singular: "1 failed attempt", unit: "failed attempts", color: palette.red,
-    detailField: "Failure evidence", extraField: "Pending evidence" },
-  { id: "retry-request", lane: 0, y: 556, title: "Request retry", detail: "Use the same SCR" },
-  { id: "retry", lane: 2, y: 638, title: "Retry activation", count: "Retry attempts", zero: "No retry recorded",
+    phase: "Activation phase", detailField: "Failure evidence", extraField: "Pending evidence" },
+  { id: "retry-request", lane: 0, y: 406, title: "Request retry", detail: "Use the same SCR" },
+  { id: "retry", lane: 2, y: 462, title: "Retry activation", count: "Retry attempts", zero: "No retry recorded",
     singular: "1 retry after failure", unit: "retries after failure", color: palette.violet, detailField: "Retry evidence" },
-  { id: "applied", lane: 4, y: 638, title: "Apply entitlements", count: "Applied attempts", zero: "No applied outcome",
+  { id: "applied", lane: 4, y: 462, title: "Apply entitlements", count: "Applied attempts", zero: "No applied outcome",
     singular: "1 applied attempt", unit: "applied attempts", color: palette.green, detailField: "Plan evidence" },
 ];
 
-const width = 1440;
-const height = 810;
+const width = 1088;
+const height = 612;
 const placement = (left, top, width, height) => ({ left, top, width, height, rotation: 0 });
 const constraint = { horizontal: "left", vertical: "top" };
 const fixed = (value) => ({ fixed: value });
 const field = (name) => ({ mode: "field", field: name, fixed: "—" });
+const colorField = (name) => ({ mode: "field", field: name, fixed: palette.inactive });
 
 function dimension(value) {
   return typeof value === "string" ? fixed(value) : value;
@@ -130,83 +148,107 @@ function text(name, box, value, size, color, align = "left") {
   };
 }
 
+const directRoute = "First activation route";
+const appliedAfterRetryRoute = "Applied after retry route";
 const left = { x: -1, y: 0 };
 const right = { x: 1, y: 0 };
 const top = { x: 0, y: 1 };
 const bottom = { x: 0, y: -1 };
+const horizontalElbow = (x) => [{ x, y: 0 }, { x, y: 1 }];
+const verticalElbow = (y) => [{ x: 0, y }, { x: 1, y }];
 
-function arrow(targetName, { source = right, target = left, bend, color = palette.route } = {}) {
+function arrow(targetName, { source = right, target = left, vertices, evidenceField, motionField } = {}) {
   return {
     targetName, source, target, path: "straight",
-    direction: { mode: "fixed", fixed: "forward" }, lineStyle: { style: "dashed", animate: false },
-    color: dimension(color), size: { fixed: 2.2, min: 1, max: 10 },
-    ...(bend !== undefined && {
-      vertices: bend === 1 ? [{ x: 1, y: 0 }] : [{ x: bend, y: 0 }, { x: bend, y: 1 }],
-      radius: { fixed: 8, min: 0, max: 200 },
-    }),
+    direction: { mode: "fixed", fixed: "forward" },
+    lineStyle: { style: evidenceField || motionField ? "dashed" : "dotted", animate: Boolean(motionField) },
+    color: motionField ? { ...colorField(motionField), fixed: "transparent" }
+      : evidenceField ? colorField(evidenceField) : fixed(palette.route),
+    size: { fixed: motionField ? 2.8 : evidenceField ? 2.5 : 1.4, min: 1, max: 10 },
+    ...(vertices && { vertices, radius: { fixed: 5, min: 0, max: 200 } }),
   };
 }
 
 const connections = {
-  confirm: [arrow("send", { bend: 0.5 })],
-  send: [arrow("request", { bend: 0.5 })],
-  request: [arrow("verify", { bend: 0.5 })],
-  verify: [arrow("activation", { source: bottom, target: top })],
+  confirm: [arrow("send", { vertices: horizontalElbow(0.5) })],
+  send: [arrow("request", { vertices: horizontalElbow(0.5) })],
+  request: [arrow("verify", { vertices: horizontalElbow(0.5), evidenceField: "Verified payments" }),
+    arrow("verify", { vertices: horizontalElbow(0.5), motionField: "Payment motion" })],
+  verify: [arrow("activation", { source: bottom, target: top, evidenceField: "Verified payments" }),
+    arrow("activation", { source: bottom, target: top, motionField: "Activation motion" })],
   activation: [
-    arrow("retry-request", { source: left, target: { x: 1, y: 0.33 }, bend: 0.96, color: field("Failed attempts") }),
-    arrow("applied", { target: top, bend: 1 }),
+    arrow("retry", { source: bottom, target: top, vertices: verticalElbow(0.5), evidenceField: "Failed attempts" }),
+    arrow("applied", { target: top, vertices: [{ x: 1, y: 0 }], evidenceField: directRoute }),
   ],
-  "retry-request": [arrow("retry", { source: { x: 1, y: -0.44 }, bend: 0.5, color: field("Retry attempts") })],
-  retry: [arrow("applied", { color: field("Retry attempts") })],
+  "retry-request": [arrow("retry", { vertices: horizontalElbow(0.5) })],
+  retry: [arrow("applied", { evidenceField: appliedAfterRetryRoute })],
 };
 
-const laneX = (index) => 36 + 277 * index;
+const laneX = (index) => 24 + 210 * index;
 
-function drawCard({ id, lane, y, title, detail, count, detailField, extraField, height = 94 }) {
-  const x = laneX(lane) + 16;
-  const color = count ? field(count) : lanes[lane].ink;
-  const card = rectangle(id, placement(x, y, 227, height), palette.paper, color, 12, 1.6);
+function drawCard({ id, lane, y, title, detail, count, phase, detailField, extraField, height = count ? 76 : 61 }) {
+  const x = laneX(lane) + 11;
+  const valueField = phase ?? count;
+  const color = valueField ? colorField(valueField) : lanes[lane].ink;
+  const card = rectangle(id, placement(x, y, 176, height), palette.paper, color, 9, 1.4);
   if (connections[id]) card.connections = connections[id];
   return [
     card,
-    text(`${id} source`, placement(x + 14, y + 7, 202, 18), count ? "RECORDED" : "EXPECTED ACTION", 11, color),
-    text(`${id} title`, placement(x + 14, y + 25, 202, 26), title, 21, palette.text),
-    text(`${id} value`, placement(x + 14, y + 52, 202, 21), count ? field(count) : detail, 15, color),
-    ...(detailField ? [text(`${id} detail`, placement(x + 14, y + 72, 202, 16), field(detailField), 12, palette.muted)] : []),
-    ...(extraField ? [text(`${id} context`, placement(x + 14, y + 89, 202, 16), field(extraField), 12, palette.muted)] : []),
+    text(`${id} source`, placement(x + 9, y + 4, 157, 15), count ? "RECORDED" : "EXPECTED ACTION", 10, color),
+    text(`${id} title`, placement(x + 9, y + 19, 157, 21), title, 16, palette.text),
+    text(`${id} value`, placement(x + 9, y + 40, 157, 17), valueField ? field(valueField) : detail, 13, color),
+    ...(detailField ? [text(`${id} detail`, placement(x + 9, y + 58, 157, 14), field(detailField), 11, palette.muted)] : []),
+    ...(extraField ? [text(`${id} context`, placement(x + 9, y + 72, 157, 14), field(extraField), 10.5, palette.muted)] : []),
   ];
 }
 
 function canvasElements() {
   const items = [
     rectangle("16:9 frame", placement(0, 0, width, height), palette.backdrop),
-    text("BA reference", placement(36, 15, 600, 24), "APPROVEFLOW  /  US-03  /  LIVE SYSTEM TRACE", 13, palette.muted),
-    text("Journey", placement(36, 39, 835, 58), "Basic → Pro", 49, palette.text),
-    text("Correlation label", placement(36, 99, 109, 22), "Correlation ID", 13, palette.muted),
-    text("Selected correlation", placement(145, 99, 466, 22), field("Trace correlation"), 14, palette.text),
-    text("Expected legend", placement(36, 126, 235, 21), "– – →   Expected handoff", 14, palette.muted),
-    text("Evidence legend", placement(239, 126, 346, 21), "●   Recorded in Supabase", 14, palette.green),
-    rectangle("Current state card", placement(1131, 33, 273, 83), palette.paper, palette.line, 13),
-    text("Current state label", placement(1148, 42, 239, 20), "CURRENT SCR STATE", 12, palette.muted, "center"),
-    text("Current state", placement(1142, 62, 251, 43), field("Trace SCR status"), 24, field("Trace SCR status"), "center"),
+    text("BA reference", placement(24, 8, 500, 17), "APPROVEFLOW  /  US-03  /  LIVE SYSTEM TRACE", 11, palette.muted),
+    text("Journey", placement(24, 25, 650, 43), "Basic → Pro", 32, palette.text),
+    text("Correlation label", placement(24, 69, 94, 18), "Correlation ID", 12, palette.muted),
+    text("Selected correlation", placement(118, 69, 468, 18), field("Trace correlation"), 12, palette.text),
+    text("Expected legend", placement(24, 91, 142, 18), "···→  Expected UI", 11.5, palette.muted),
+    text("Inferred legend", placement(160, 91, 146, 18), "– –→  Inferred path", 11.5, palette.muted),
+    text("Evidence legend", placement(302, 91, 267, 18), "●  Color follows recorded evidence", 11.5, palette.green),
+    rectangle("Current state card", placement(851, 25, 211, 62), palette.paper, palette.line, 9),
+    text("Current state label", placement(862, 30, 189, 17), "CURRENT SCR STATE", 10.5, palette.muted, "center"),
+    text("Current state", placement(856, 47, 201, 33), field("Trace SCR status"), 18, colorField("Trace SCR status"), "center"),
+    text("Latest event label", placement(563, 71, 97, 17), "Last event", 10.5, palette.muted, "right"),
+    text("Latest event", placement(668, 71, 162, 17), field("Latest event time"), 10.5, palette.text, "right"),
   ];
 
   lanes.forEach(({ label, fill, ink }, index) => {
     const x = laneX(index);
     items.push(
-      rectangle(`${label} lane`, placement(x, 162, 260, 589), fill, palette.line, 16),
-      text(`${label} heading`, placement(x + 16, 173, 228, 34), label, 20, ink, "center"),
+      rectangle(`${label} lane`, placement(x, 119, 198, 425), fill, palette.line, 12),
+      text(`${label} heading`, placement(x + 8, 123, 182, 25), label, 15, ink, "center"),
     );
   });
 
   items.push(
     ...cards.flatMap(drawCard),
-    text("Failure branch", placement(594, 501, 239, 24), "If activation fails", 14, field("Failed attempts")),
-    text("Success branch", placement(1161, 508, 226, 22), "If first activation succeeds", 14, palette.muted, "center"),
-    text("Retry condition", placement(329, 707, 244, 22), "Recovery retains verified payment", 12, palette.muted),
-    text("Latest event label", placement(960, 769, 180, 22), "Last committed event", 13, palette.muted, "right"),
-    text("Latest event", placement(1150, 769, 254, 22), field("Latest event time"), 14, palette.text, "right"),
+    text("Failure branch", placement(474, 419, 160, 18), "If activation fails", 12, colorField("Failed attempts")),
+    text("Success branch", placement(876, 363, 178, 18), "If first activation succeeds", 12, palette.muted, "center"),
+    text("Recovery condition", placement(247, 510, 177, 18), "Keep the verified payment", 11, palette.muted),
+    rectangle("Transaction summary footer", placement(24, 551, 1038, 52), palette.paper, palette.line, 9),
+    text("Footer title", placement(36, 559, 121, 34), "TRANSACTION SUMMARY", 10.5, palette.muted),
   );
+
+  const totals = [
+    ["Successful payments", "Successful payment total"],
+    ["Activation failures", "Activation failure total"],
+    ["Activation attempts", "Activation attempt total"],
+    ["Current plan", "Current subscription plan"],
+  ];
+  totals.forEach(([label, value], index) => {
+    const x = 166 + index * 219;
+    items.push(
+      text(`Summary ${label} label`, placement(x, 555, 198, 17), label, 11, palette.muted, "center"),
+      text(`Summary ${label} value`, placement(x, 572, 198, 26), field(value), 19, palette.text, "center"),
+    );
+  });
 
   return items.map((element) => {
     const box = element.placement;
@@ -218,11 +260,31 @@ function canvasElements() {
   });
 }
 
+function routeCalculation(alias, left, operator, right) {
+  return {
+    id: "calculateField",
+    options: { alias, mode: "binary", timeSeries: false,
+      binary: { left: { matcher: { id: "byName", options: left } }, operator,
+        right: { matcher: { id: "byName", options: right } } } },
+  };
+}
+
+function positiveColor(color, base = palette.inactive) {
+  return { mode: "absolute", steps: [{ value: null, color: base }, { value: 1, color }] };
+}
+
+function mappedText(name, entries) {
+  return { matcher: { id: "byName", options: name },
+    properties: [{ id: "mappings", value: [{ type: "value", options: Object.fromEntries(
+      Object.entries(entries).map(([key, [text, color]]) => [key, { text, color }]),
+    ) }] }] };
+}
+
 function liveSystemTrace(datasource, gridPos) {
   const overrides = cards.filter(({ count }) => count).map(({ count, color, zero, singular, unit }) => ({
     matcher: { id: "byName", options: count },
     properties: [
-      { id: "thresholds", value: { mode: "absolute", steps: [{ value: null, color: palette.idle }, { value: 1, color }] } },
+      { id: "thresholds", value: positiveColor(color, palette.idle) },
       { id: "mappings", value: [{ type: "value", options: {
         0: { text: zero, color: palette.idle },
         1: { text: singular, color },
@@ -231,18 +293,40 @@ function liveSystemTrace(datasource, gridPos) {
     ],
   }));
   overrides.push(
-    { matcher: { id: "byName", options: "Trace SCR status" },
-      properties: [{ id: "mappings", value: [{ type: "value", options: Object.fromEntries(
-        Object.entries(statusMappings).map(([key, [text, color]]) => [key, { text, color }]),
-      ) }] }] },
+    ...[directRoute, appliedAfterRetryRoute].map((route) => ({
+      matcher: { id: "byName", options: route },
+      properties: [{ id: "thresholds", value: positiveColor(palette.green) }],
+    })),
+    ...["Payment motion", "Activation motion"].map((motion) => ({
+      matcher: { id: "byName", options: motion },
+      properties: [{ id: "thresholds", value: positiveColor(palette.yellow, "transparent") }],
+    })),
+    mappedText("Trace SCR status", statusMappings),
+    mappedText("Payment phase", {
+      PAYMENT_PENDING: ["Awaiting payment", palette.yellow], PAYMENT_FAILED: ["Payment failed", palette.red],
+      VERIFIED: ["Payment verified", palette.green], UNRECORDED: ["No verification recorded", palette.idle],
+    }),
+    mappedText("Activation phase", {
+      ACTIVATION_PENDING: ["Activation pending", palette.yellow], ACTIVATION_FAILED: ["Failure recorded", palette.red],
+      APPLIED: ["First attempt applied", palette.green], UNRECORDED: ["No activation recorded", palette.idle],
+    }),
     { matcher: { id: "byName", options: "Failure evidence" },
       properties: [{ id: "mappings", value: [{ type: "value", options: { "No failed outcome": { text: " " } } }] }] },
+    { matcher: { id: "byName", options: "Pending evidence" },
+      properties: [{ id: "mappings", value: [{ type: "regex", options: {
+        pattern: "^Pending activation attempts · (\\d+)$", result: { text: "Pending · $1" },
+      } }] }] },
   );
 
   return {
     id: liveSystemTraceId, title: "Live System Trace", type: "canvas", datasource, gridPos,
-    description: "Dashed arrows model BA handoffs. Recorded values inside cards come from the selected Supabase trace. Retry counts cover new attempts started after a recorded failed attempt on the same SCR. Pending resumes use the same attempt.",
+    description: "Dotted links show expected UI actions. Dashed links infer the workflow from recorded Supabase evidence. Retry counts cover new attempts on the same SCR after a recorded failure. Pending resumes use the same attempt.",
     targets: [{ refId: "A", datasource, editorMode: "code", format: "table", rawQuery: true, rawSql: traceQuery }],
+    // A single APPLIED attempt is allowed per SCR. These fields only color the inferred connectors.
+    transformations: [
+      routeCalculation(directRoute, "Applied attempts", "-", "Failed attempts"),
+      routeCalculation(appliedAfterRetryRoute, "Applied attempts", "*", "Retry attempts"),
+    ],
     fieldConfig: { defaults: { noValue: "—", decimals: 0, color: { mode: "thresholds" } }, overrides },
     options: {
       inlineEditing: false, panZoom: true, zoomToContent: true, infinitePan: false,

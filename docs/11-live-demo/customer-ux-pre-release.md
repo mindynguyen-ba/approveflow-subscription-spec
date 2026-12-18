@@ -44,6 +44,17 @@ Local Customer App, installed test dependencies and Chrome. Existing hosted demo
 
 Billing or provider faults, browser storage errors, and small-screen overflow must remain visible. Record exact PASS, FAIL, NOT RUN or BLOCKED for each completed check. The historical AP Support HTTP 503 remains separately tracked. [Previous investigation](activation-503-investigation.md)
 
+## Current local follow-up
+
+| Audit items | Local result |
+| --- | --- |
+| UX-07 | **PASS · UI regression.** Today reads the current UTC date when clicked, including after a month rollover with the calendar still open. The active client filter persists. |
+| UX-09 · UX-11 | **PASS · UI regression for selection.** Client Overview opens a campaign list before showing details. Explicit campaign links still restore the selected record. Timeline month labels and widths come from the existing planning period, and campaign dates stay tied to the selected record. |
+| UX-04 | **PASS · UI regression for rate limits.** AP Support disables sending and retry during the server's `Retry-After` window. The user can retry after the wait. The test uses a controlled 429 response. |
+| UX-01 | **PO decision required.** Direct approval actions remain outside this UI pass. |
+
+The existing browser regression and Journey 1 runtime evidence remain in place. [Customer UX evidence](evidence/customer-ux) · [Frozen Grafana baseline](j1-subscription-operations.md#product-ownerapproved-visual-baseline)
+
 ## Verification and phase review
 
 | Phase | Executed results | Findings and follow-up |

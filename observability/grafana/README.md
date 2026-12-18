@@ -53,4 +53,4 @@ Docker Desktop, Docker Compose, Node.js, the existing Supabase local stack and t
 
 ## Subscription Operations
 
-The hosted dashboard UID also provides a visual operations overview, correlation drill-down and local Loki technical panels. See the [dashboard, deployment and evidence](../../docs/11-live-demo/j1-subscription-operations.md).
+The hosted dashboard UID provides the full monitoring and investigation layout and the Live System Trace kiosk view. See the [approved dashboard JSON](../../docs/11-live-demo/baselines/j1-subscription-operations.json) and [restore guide, viewing links, and evidence](../../docs/11-live-demo/j1-subscription-operations.md).

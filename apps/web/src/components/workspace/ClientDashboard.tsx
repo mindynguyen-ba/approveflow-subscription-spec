@@ -235,7 +235,6 @@ function Projects({
 
 function Overview({
   client,
-  campaign,
   projects,
   plan,
   content,
@@ -244,7 +243,6 @@ function Overview({
   onProject,
 }: {
   client: Client;
-  campaign: Campaign;
   projects: DashboardProject[];
   plan: Plan;
   content: ContentItem[];
@@ -331,9 +329,7 @@ function Overview({
               </h2>
             </header>
             <p>
-              {isLumi
-                ? "Focus on holiday campaign with multi-format content across Instagram and TikTok."
-                : client.goal}
+              {client.goal}
             </p>
             <Action onClick={() => onTab("Strategy & plan")}>
               View strategy <ArrowRight size={13} />
@@ -366,24 +362,22 @@ function Overview({
               className="brief-photo"
               aria-hidden="true"
               style={{
-                backgroundImage: `url("${campaignArtwork(client.id, campaign.name)}")`,
+                backgroundImage: `url("${clientArtwork[client.id]}")`,
               }}
             />
             <div>
               <span className="client-badge sand">Planning period · {quarterLabel}</span>
-              <h3>{campaign.name}</h3>
-              <p>{campaign.summary}</p>
-              <div className="brief-period">
-                <CalendarDays size={14} /> {campaignPeriod(campaign, true)} <i />{" "}
-                <span>{campaign.status}</span>
-              </div>
+              <h3>Campaign plan</h3>
+              <button className="dashboard-text-button" onClick={() => onTab("Campaigns")}>
+                Browse campaigns <ArrowRight size={13} />
+              </button>
             </div>
           </div>
           <div className="brief-column">
             <h3>
               {briefTab === "Target Audience"
                 ? "Target Audience"
-                : "Campaign Goals"}
+                : "Client Goals"}
             </h3>
             {briefTab === "Target Audience" ? (
               <p>{client.audience}</p>
@@ -409,9 +403,7 @@ function Overview({
             <p>
               {briefTab === "Content Plan"
                 ? "Explore the planned deliverables."
-                : briefTab === "Key Messages" || !isLumi
-                  ? client.message
-                  : "Leverage holiday emotions through inspiring content, premium visuals, and authentic storytelling."}
+                : client.message}
             </p>
             <div className="brief-pills">
               {client.pillars.map((pillar, index) => (
@@ -498,6 +490,24 @@ const firstDay = Date.parse(quarter.start);
 const quarterDays = (Date.parse(quarter.end) - firstDay) / dayMs + 1;
 const timePoint = (date: string) =>
   (100 * (Date.parse(date) - firstDay)) / dayMs / quarterDays;
+const monthLabel = new Intl.DateTimeFormat("en-US", {
+  month: "short", year: "numeric", timeZone: "UTC",
+});
+const markerLabel = new Intl.DateTimeFormat("en-US", {
+  month: "short", day: "numeric", timeZone: "UTC",
+});
+const planningStart = new Date(quarter.start);
+const planningEnd = new Date(quarter.end);
+const planningMonths: { label: string; days: number }[] = [];
+for (
+  let month = planningStart;
+  month <= planningEnd;
+  month = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1))
+) {
+  const lastDay = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0));
+  const days = (Math.min(lastDay.getTime(), planningEnd.getTime()) - month.getTime()) / dayMs + 1;
+  planningMonths.push({ label: monthLabel.format(month), days });
+}
 
 function Timeline({
   campaigns,
@@ -507,13 +517,11 @@ function Timeline({
   onSelect: (campaign: Campaign) => void;
 }) {
   return (
-    <div className="campaign-chart" aria-label="Q4 2026 campaign timeline">
+    <div className="campaign-chart">
       <div className="campaign-chart-months">
         <span />
-        <div>
-          <span>Oct 2026</span>
-          <span>Nov 2026</span>
-          <span>Dec 2026</span>
+        <div style={{ gridTemplateColumns: planningMonths.map(({ days }) => `${days}fr`).join(" ") }}>
+          {planningMonths.map(({ label }) => <span key={label}>{label}</span>)}
         </div>
       </div>
       <div className="campaign-chart-rows">
@@ -546,7 +554,7 @@ function Timeline({
             { "--marker": `${timePoint(quarter.marker)}%` } as CSSProperties
           }
         >
-          <span>Nov 1</span>
+          <span>{markerLabel.format(new Date(quarter.marker))}</span>
         </div>
       </div>
     </div>
@@ -700,7 +708,8 @@ function Strategy({
               </div>
             </div>
           ) : timeline ? (
-            <div className="campaign-chart-scroll">
+            <div className="campaign-chart-scroll" role="region"
+              aria-label={`Campaign timeline · ${quarterLabel}`} tabIndex={0}>
               <Timeline campaigns={campaigns} onSelect={onCampaign} />
             </div>
           ) : (
@@ -1243,7 +1252,6 @@ export default function ClientDashboard({
         {tab === "Overview" && (
           <Overview
             client={client}
-            campaign={campaign ?? campaigns[0]}
             projects={projects}
             plan={plan}
             content={content}

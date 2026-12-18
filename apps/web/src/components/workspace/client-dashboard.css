@@ -311,20 +311,6 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.brief-period {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  flex-wrap: wrap;
-  border-top: 1px solid #f0edeb;
-  margin-top: 12px;
-  padding-top: 9px;
-  font-size: 10px;
-}
-.brief-period i {
-  color: #438566;
-  margin-left: 6px;
-}
 .brief-column {
   border-left: 1px solid #eeeae7;
   padding: 15px 12px 11px 15px;
@@ -659,7 +645,6 @@
 }
 .campaign-chart-months > div {
   display: grid;
-  grid-template-columns: 31fr 30fr 31fr;
   text-align: center;
   border-left: 1px solid #eeeae7;
 }

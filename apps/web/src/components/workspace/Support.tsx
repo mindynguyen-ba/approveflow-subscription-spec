@@ -56,6 +56,7 @@ export function SupportLayout({ children, billingState, editorOpen, onSignIn, on
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [delivery, setDelivery] = useState<Delivery>("idle");
+  const [retryAt, setRetryAt] = useState<number | null>(null);
   const request = useRef<AbortController | null>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
@@ -85,8 +86,21 @@ export function SupportLayout({ children, billingState, editorOpen, onSignIn, on
     request.current = null;
     setMessages([]);
     setDraft("");
+    setRetryAt(null);
     setDelivery((previous) => typeof previous === "object" && previous.action === "sign-in" ? previous : "idle");
   }, [billingState]);
+
+  useEffect(() => {
+    if (retryAt === null) return;
+    let timer: ReturnType<typeof setTimeout>;
+    function waitUntilRetry(end: number) {
+      const remaining = end - Date.now();
+      if (remaining <= 0) setRetryAt(null);
+      else timer = setTimeout(() => waitUntilRetry(end), Math.min(remaining, 2_147_483_647));
+    }
+    waitUntilRetry(retryAt);
+    return () => clearTimeout(timer);
+  }, [retryAt]);
 
   useEffect(() => {
     if (open) {
@@ -144,7 +158,7 @@ export function SupportLayout({ children, billingState, editorOpen, onSignIn, on
   }
 
   async function send(conversation: Message[]) {
-    if (request.current || billingState !== "ready") return;
+    if (request.current || retryAt !== null || billingState !== "ready") return;
     const controller = new AbortController();
     request.current = controller;
     setMessages(conversation);
@@ -160,6 +174,10 @@ export function SupportLayout({ children, billingState, editorOpen, onSignIn, on
       const body = await response.json().catch(() => null);
       if (controller.signal.aborted) return;
       if (!response.ok) {
+        if (response.status === 429) {
+          const seconds = Number(response.headers.get("Retry-After"));
+          if (Number.isSafeInteger(seconds) && seconds > 0) setRetryAt(Date.now() + seconds * 1000);
+        }
         setDelivery(supportFailure(response, body?.code));
         if (response.status === 401) onSessionExpired();
         return;
@@ -182,7 +200,7 @@ export function SupportLayout({ children, billingState, editorOpen, onSignIn, on
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = draft.trim();
-    if (!text || request.current || billingState !== "ready") return;
+    if (!text || request.current || retryAt !== null || billingState !== "ready") return;
     setDraft("");
     void send([...messages, { role: "user", text }]);
   }
@@ -314,7 +332,7 @@ export function SupportLayout({ children, billingState, editorOpen, onSignIn, on
                   {delivery.requestId && <small> Request ID {delivery.requestId}</small>}
                 </p>
                 {delivery.action === "retry" && (
-                  <button type="button" className="dashboard-action" onClick={() => {
+                  <button type="button" className="dashboard-action" disabled={retryAt !== null} onClick={() => {
                     composer.current?.focus();
                     void send(messages);
                   }}>
@@ -342,12 +360,12 @@ export function SupportLayout({ children, billingState, editorOpen, onSignIn, on
                 type="submit"
                 className="dashboard-action"
                 aria-label="Send message"
-                disabled={!draft.trim() || delivery === "pending"}
+                disabled={!draft.trim() || delivery === "pending" || retryAt !== null}
               >
                 <Send size={16} aria-hidden="true" />
               </button>
             </form>
-            <p>AI can make mistakes. Check important details.</p>
+            <p>{retryAt !== null ? "You can send again after the wait." : "AI can make mistakes. Check important details."}</p>
           </footer>}
         </aside>
         </>

@@ -2,7 +2,20 @@
 
 ## 1) Goal
 
-Review Journey 1 upgrade operations and explain the US-03 payment-to-activation flow on a desktop screen. [Open dashboard](http://127.0.0.1:3003/d/approveflow-j1-hosted/approveflow-c2b7-subscription-operations)
+Review Journey 1 upgrade operations and explain the US-03 payment-to-activation flow on a desktop screen.
+
+### Product Owner–approved visual baseline
+
+The [approved Grafana JSON](baselines/j1-subscription-operations.json) captures the dashboard saved as version 15 in Grafana 13.4.0. It retains all 27 panels and five section rows, including the five pastel lanes and Transaction Summary in panel 17. Both viewing modes use dashboard UID `approveflow-j1-hosted` and refresh every five seconds.
+
+The Product Owner froze this baseline and accepted the five-second polling limit, including brief states that can fall between polls. The freeze covers the JSON, restore guide, existing evidence and reader permissions. Include them in the final Git synchronization and verify the JSON from the clean candidate checkout. Release remains **HOLD**.
+
+| View | Use | Open |
+| --- | --- | --- |
+| Full Subscription Operations | Selected Transaction KPIs, trace, recorded transitions and recovery, Operations Overview, Recent Transactions, Technical Monitoring, Billing Logs, Investigation and AP Support | [Full dashboard · last 7 days](http://127.0.0.1:3003/d/approveflow-j1-hosted/approveflow-c2b7-subscription-operations?from=now-7d&to=now&timezone=Asia%2FHo_Chi_Minh&var-workspace=uat-browser-f463444a-human-happy&var-correlation=latest&refresh=5s) |
+| Live System Trace kiosk | Portfolio walkthrough with the recorded UAT-04 recovery correlation | [Panel 17 · UAT-04 recovery](http://127.0.0.1:3003/d/approveflow-j1-hosted/approveflow-c2b7-subscription-operations?from=1797465600000&to=1797552000000&timezone=Asia%2FHo_Chi_Minh&var-workspace=uat-browser-f463444a-human-activation&var-correlation=300c0792-529f-4355-a367-521b382e859f&refresh=5s&viewPanel=17&kiosk=1) |
+
+The full view link opens the supplied seven-day range and Happy Path workspace. The JSON retains the saved 24-hour default and workspace selection. Kiosk is a URL view of panel 17 within that same dashboard.
 
 ## 2) Role in pipeline
 
@@ -28,7 +41,11 @@ Each state-transition bar represents one committed state event. Each activation 
 
 Local Grafana at `127.0.0.1:3003` needs its existing hosted datasource and access to `http://loki:3100` on the existing `approveflow-observability` Docker network. The current Grafana container is attached to that network. After recreating the container, reconnect it with `docker network connect approveflow-observability approveflow-j1-observability-grafana-1`.
 
-Apply the versioned definition with `node observability/grafana/publish-operations.mjs [owner-only-session-file] [private-backup-path]`. The optional session file contains a current local Grafana session cookie. Without it, the tool uses the existing private Grafana runtime configuration.
+To restore the approved layout on a matching Grafana instance, use **Dashboards → New → Import dashboard** and upload the [approved JSON](baselines/j1-subscription-operations.json). Keep UID `approveflow-j1-hosted` and choose the existing ApproveFlow folder. For an in-place restore, export a backup of the current dashboard first and target the same UID and folder. Grafana assigns the numeric ID and revision on import. [Grafana import documentation](https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/import-dashboards/)
+
+Restore against the existing datasource UIDs `approveflow-j1-hosted-postgres` and `approveflow-j1-loki-local`. The export keeps query and datasource references. Reader credentials, the approved workspace scope, and folder permissions are maintained by the existing Grafana and Supabase setup.
+
+The Grafana 13.4.0 import check ran on a disposable local instance. Its exported model matched the baseline after ignoring the assigned numeric ID and revision. The check covered the panel and row layout, Canvas connections, queries, variables, and refresh setting. Runtime data and permissions were checked separately on the existing dashboard.
 
 ## 7) Failure modes
 
@@ -56,4 +73,21 @@ After verified payment, `ACTIVATION_PENDING` persists until an outcome is record
 
 Dashboard version 11 passed visual and read-only data checks for both traces. Chrome captured both Canvas frames at 1920 × 1080 and observed two automatic refreshes five seconds apart. The comparison matched all 26 other panels and five row headers, the Canvas query and datasource, and the dashboard variables. [Redesign verification](evidence/j1-live-system-trace-redesign/verification.json) · [Prior Canvas verification](evidence/j1-live-system-trace/verification.json)
 
-Use `node observability/grafana/publish-operations.mjs --trace-only [owner-only-session-file] [private-backup-path]` to update the Canvas on an existing hosted dashboard.
+### Desktop fit and path highlighting
+
+Version 13 fits the full 1,088 × 612 diagram beneath the Grafana controls at both desktop sizes. Dotted links describe expected UI actions. Dashed links show inferred workflow connections, with color driven by the existing recorded payment and activation counts. UAT-02 highlights the first-attempt path. UAT-04 highlights failure, retry and apply, with one successful payment and two stored activation attempts.
+
+| Scenario | Normal, 1920 × 1080 | Kiosk, 1920 × 1080 | Normal, 1536 × 960 | Kiosk, 1536 × 960 |
+| --- | --- | --- | --- | --- |
+| Happy Path | [Screenshot](evidence/j1-live-system-trace-fit/happy-path-normal-1920.png) | [Screenshot](evidence/j1-live-system-trace-fit/happy-path-kiosk-1920.png) | [Screenshot](evidence/j1-live-system-trace-fit/happy-path-normal-1536.png) | [Screenshot](evidence/j1-live-system-trace-fit/happy-path-kiosk-1536.png) |
+| UAT-04 | [Screenshot](evidence/j1-live-system-trace-fit/uat-04-normal-1920.png) | [Screenshot](evidence/j1-live-system-trace-fit/uat-04-kiosk-1920.png) | [Screenshot](evidence/j1-live-system-trace-fit/uat-04-normal-1536.png) | [Screenshot](evidence/j1-live-system-trace-fit/uat-04-kiosk-1536.png) |
+
+Chrome verified complete Canvas bounds in all eight views, checked the two highlighted branches against Supabase, rendered an unmatched correlation with empty evidence, and observed two 5-second refreshes. [Desktop and runtime evidence](evidence/j1-live-system-trace-fit/verification.json)
+
+### Live summary and motion
+
+Dashboard version 15 adds a footer for successful payments, activation failures, activation attempts, and current plan. The hosted reader cannot read individual callback outcomes, so the footer omits a duplicate-payment verdict.
+
+Grafana 13.4.0 with Canvas 13.4.1 supports native directional dash animation. Its animation toggle is static. The panel binds an animated overlay's color to the recorded pending state and makes it transparent once the state changes. The underlying connectors retain the recorded outcome. [Grafana Canvas](https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/visualizations/canvas/) · [Canvas animation limitation](https://github.com/grafana/grafana-canvas-panel/issues/101)
+
+Live behavior was verified separately from layout approval. The recording shows the Customer App and Grafana side by side with `Last 30 minutes`, the new correlation selected, and 5-second automatic refresh. Two fresh Basic workspaces in an isolated local Supabase stack exercised the existing sandbox billing and activation paths. Grafana showed directional payment-pending motion and progressed to each recorded outcome without a manual reload. The first applied with one successful payment and one activation attempt. Recovery showed one successful payment, one failure and two attempts, then Pro. Supabase recorded the brief activation-pending state between polls. [Portfolio recording](evidence/j1-live-system-trace-live/live-system-trace-portfolio.mp4) · [Live verification](evidence/j1-live-system-trace-live/live-verification.json) · [Hosted dashboard comparison](evidence/j1-live-system-trace-live/current-dashboard.json)
