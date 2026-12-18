@@ -323,7 +323,7 @@ test("An agency member can view live plan context with billing actions hidden", 
     Response.json(memberContext),
   );
   render(<Workspace billingEnabled initialRoute={{ page: "Plans & usage" }} />);
-  await screen.findByText("2 active paid members");
+  await screen.findByText("2 billable members");
   assert.equal(screen.queryByRole("button", { name: /review upgrade|review downgrade|payment recovery/i }), null);
   assert.equal(request.mock.callCount(), 1);
 });
@@ -343,7 +343,7 @@ test("Plans & Usage Retry sends a fresh context request and restores the plan", 
   assert.equal(screen.queryByText("2 active paid members"), null);
   fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
-  await screen.findByText("2 active paid members");
+  await screen.findByText("2 billable members");
   assert.equal(screen.queryByRole("heading", { name: "Unable to load plans" }), null);
   assert.deepEqual(requests.map(({ url, method }) => [new URL(url).pathname, method]), [
     ["/api/workspaces/studio-agency/subscription-context", "GET"],
