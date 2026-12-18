@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import AgencyHome from "./AgencyHome";
 import ClientDashboard, { ProjectDetails } from "./ClientDashboard";
 import { GlobalSearch } from "./GlobalSearch";
@@ -39,10 +39,12 @@ import {
   FileText,
   Folder,
   House,
+  Menu,
   Settings2,
   Sparkle,
   Target,
   Workflow,
+  X,
 } from "lucide-react";
 import { plans } from "../../lib/entitlements/catalogue";
 import {
@@ -81,8 +83,14 @@ export default function Workspace({
 }) {
   const searchInput = useRef<HTMLInputElement>(null);
   const brandButton = useRef<HTMLButtonElement>(null);
+  const mobileNavButton = useRef<HTMLButtonElement>(null);
   const [workspaceMenu, setWorkspaceMenu] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const closeMobileNav = useCallback(() => {
+    setMobileNavOpen(false);
+    setWorkspaceMenu(false);
+  }, []);
   const { workspace, updateWorkspace, storageError } = useDemoWorkspace();
   const { content: items, projects, guests } = workspace;
   const [billing, setBilling] = useState<BillingConnection>({
@@ -177,8 +185,8 @@ export default function Workspace({
     setProject(null);
     setEditor(null);
     setEditingStrategy(false);
-    setWorkspaceMenu(false);
-  }, []);
+    closeMobileNav();
+  }, [closeMobileNav]);
   useEffect(() => {
     historyIndex.current = window.history.state?.approveflowIndex ?? 0;
     window.history.replaceState({ ...window.history.state, approveflowIndex: historyIndex.current }, "");
@@ -337,14 +345,8 @@ export default function Workspace({
     { page: "Calendar", label: "Calendar", Icon: CalendarDays },
   ] as const;
   const isEditing = Boolean(editor || editingStrategy);
-  return (
-    <SupportLayout billingState={billing.state} editorOpen={isEditing} onSignIn={() => navigate("Plans & usage")}
-      onSessionExpired={sessionExpired}>
-    {(supportLauncher, supportOpen) => (
-    <div
-      className={`shell workspace-shell${onClientPage ? " client-shell" : ""}${onStrategy ? " strategy-shell" : ""}${sidebarCollapsed ? " sidebar-collapsed" : ""}`}
-    >
-      <aside className="sidebar" data-collapsed={sidebarCollapsed || undefined} inert={isEditing || undefined}>
+  const sidebarContent = (
+    <>
         <div
           className="workspace-brand-wrap"
           onBlur={(event) => {
@@ -438,7 +440,7 @@ export default function Workspace({
                   <ChevronRight className="client-nav-chevron" size={13} />
                 )}
               </button>
-              {onClientPage && clientId === c.id && !sidebarCollapsed && (
+              {onClientPage && clientId === c.id && (!sidebarCollapsed || mobileNavOpen) && (
                 <div className="client-subnav" role="group" aria-label={c.name + " sections"}>
                   {clientTabs.map((name) => {
                     const Icon = {
@@ -478,9 +480,38 @@ export default function Workspace({
             Plans & usage
           </button>
         </nav>
-      </aside>
+    </>
+  );
+  return (
+    <SupportLayout billingState={billing.state} editorOpen={isEditing} onSignIn={() => navigate("Plans & usage")}
+      onSessionExpired={sessionExpired}>
+    {(supportLauncher, supportOpen) => (
+    <div
+      className={`shell workspace-shell${onClientPage ? " client-shell" : ""}${onStrategy ? " strategy-shell" : ""}${sidebarCollapsed ? " sidebar-collapsed" : ""}`}
+    >
+      {mobileNavOpen ? (
+        <MobileWorkspaceNavigation trigger={mobileNavButton} onClose={closeMobileNav}>
+          {sidebarContent}
+        </MobileWorkspaceNavigation>
+      ) : (
+        <aside className="sidebar" data-collapsed={sidebarCollapsed || undefined} inert={isEditing || undefined}>
+          {sidebarContent}
+        </aside>
+      )}
       <main className="main" inert={isEditing || undefined}>
         <header className="topbar">
+          <button
+            ref={mobileNavButton}
+            className="icon-btn workspace-mobile-nav-trigger"
+            type="button"
+            aria-label="Open navigation"
+            aria-haspopup="dialog"
+            aria-expanded={mobileNavOpen}
+            aria-controls={mobileNavOpen ? "workspace-mobile-navigation" : undefined}
+            onClick={() => setMobileNavOpen(true)}
+          >
+            <Menu size={20} aria-hidden="true" />
+          </button>
           <GlobalSearch
             input={searchInput}
             items={items}
@@ -667,6 +698,52 @@ export default function Workspace({
     </div>
     )}
     </SupportLayout>
+  );
+}
+
+function MobileWorkspaceNavigation({ trigger, onClose, children }: {
+  trigger: RefObject<HTMLButtonElement | null>;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const drawer = useRef<HTMLDialogElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const dialog = drawer.current;
+    if (!dialog) return;
+    dialog.showModal();
+    close.current?.focus();
+    const desktop = window.matchMedia("(width > 680px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) onClose();
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
+      dialog.close();
+      trigger.current?.focus({ preventScroll: true });
+    };
+  }, [trigger, onClose]);
+
+  return (
+    <dialog
+      ref={drawer}
+      id="workspace-mobile-navigation"
+      className="workspace-mobile-navigation"
+      aria-labelledby="workspace-mobile-navigation-title"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+    >
+      <div className="sidebar">
+        <div className="workspace-mobile-nav-header">
+          <h2 id="workspace-mobile-navigation-title">Navigation</h2>
+          <button ref={close} className="icon-btn" type="button" aria-label="Close navigation" onClick={onClose}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>
   );
 }
 
