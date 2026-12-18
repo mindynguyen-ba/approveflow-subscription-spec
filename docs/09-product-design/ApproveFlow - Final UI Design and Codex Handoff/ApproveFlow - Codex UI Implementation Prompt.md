@@ -1,5 +1,7 @@
 # ApproveFlow — Codex UI Implementation Prompt
 
+> **System Explorer superseded · 17 December 2026 ICT.** Section 4 and all Explorer-specific implementation and acceptance instructions below are retained for reference. The current Grafana OSS plan is awaiting review. [Impact assessment](../../10-implementation/j1-observability-impact-assessment.md)
+
 **Design locked:** 16 December 2026 (ICT)  
 **Execution target:** existing local repository `approveflow-subscription-spec`, branch `feat/live-demo`  
 **Task type:** implement and verify approved cross-page UI synchronization, plus the two-app frontend separation; not a new product or unapproved backend project.
@@ -39,7 +41,7 @@ Mount a single Support component/provider in the shared authenticated Customer A
 
 Use PDF pages 59–62 for welcome, conversation, pending and retryable error. Include New chat, suggested questions, composer and actual Send/retry behavior. Reuse existing AI endpoint if implemented and authorized; missing service must remain a truthful integration gap (no canned replies presented as AI). Do not make new privileged tools or subscription/payment/access mutations through chat. Only authorized workspace facts and grounded product assistance; secrets server-side. Do not assume a new chat retention policy.
 
-### 4. System Explorer — separate app, port 3001
+### 4. System Explorer — superseded design
 
 Extract/refactor the current integrated Explorer into `apps/explorer/` (a sibling frontend in the same repository); remove Explorer from all customer-facing menus/routes/links. Make its own layout and core tabs: System Flow, Runtime Events, Requirements. The fourth AI Activity board is conditional on existing approved authorized telemetry; do not invent telemetry or a second chatbot in order to fill it. Use the System Explorer PDF as visual guidance. Provide the configurable Open customer app link from Explorer; do not add the reverse link for ordinary customers.
 

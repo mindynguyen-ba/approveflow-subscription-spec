@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import type { PoolClient } from "pg";
 import type {
   SandboxCheckout,
@@ -73,6 +74,8 @@ export type PaymentResult = {
   currency: string;
   occurred_at: string;
 };
+
+type CallbackOutcome = "PAYMENT_FAILED" | "ACTIVATION_FAILED" | "APPLIED";
 
 const missing = () =>
   new BillingError(
@@ -572,6 +575,33 @@ export function getCheckout(user: string, attemptId: string) {
   });
 }
 
+async function originalCallbackOutcome(
+  db: PoolClient,
+  attemptId: string,
+): Promise<CallbackOutcome | undefined> {
+  const { rows } = await db.query<{ scr_status: CallbackOutcome }>(
+    "select scr_status from public.payment_callback_outcome where payment_attempt_id = $1",
+    [attemptId],
+  );
+  return rows[0]?.scr_status;
+}
+
+function saveCallbackOutcome(db: PoolClient, attemptId: string, status: CallbackOutcome) {
+  return db.query(
+    "insert into public.payment_callback_outcome (payment_attempt_id, scr_status) values ($1, $2)",
+    [attemptId, status],
+  );
+}
+
+async function createPendingActivation(db: PoolClient, request: string) {
+  const { rows: [activation] } = await db.query<{ activation_id: string }>(
+    `insert into public.entitlement_activation (change_request_id, status, completed_at)
+     values ($1, 'PENDING', null) returning activation_id`,
+    [request],
+  );
+  return activation.activation_id;
+}
+
 async function recordWebhook(result: PaymentResult) {
   return billingTransaction(async (db) => {
     const lookup = await attemptById(db, result.payment_attempt_id);
@@ -623,7 +653,11 @@ async function recordWebhook(result: PaymentResult) {
         attempt.provider_transaction_id !== result.provider_transaction_id
       )
         throw mismatch();
-      return { change, duplicate };
+      return {
+        change,
+        duplicate,
+        outcome: await originalCallbackOutcome(db, attempt.payment_attempt_id),
+      };
     }
     if (change.status !== "PAYMENT_PENDING") throw mismatch();
     const state =
@@ -648,6 +682,10 @@ async function recordWebhook(result: PaymentResult) {
       "update public.subscription_change_request set status = $2 where change_request_id = $1",
       [change.change_request_id, state],
     );
+    const outcome = state === "PAYMENT_FAILED" ? state : undefined;
+    if (outcome) await saveCallbackOutcome(db, attempt.payment_attempt_id, outcome);
+    else await createPendingActivation(db, change.change_request_id);
+
     await event(db, sub, {
       correlation: change.correlation_id,
       request: change.change_request_id,
@@ -661,7 +699,7 @@ async function recordWebhook(result: PaymentResult) {
         provider_occurred_at: result.occurred_at,
       },
     });
-    return { change: { ...change, status: state } as Change, duplicate };
+    return { change, duplicate, outcome };
   });
 }
 
@@ -706,17 +744,32 @@ export function activateUpgrade(
         };
     }
     const verified = (
-      await db.query<{ paid: boolean; available: boolean; tried: boolean }>(
+      await db.query<{
+        paid_attempt_id: string | null;
+        pending_activation_id: string | null;
+        available: boolean;
+        tried: boolean;
+      }>(
         `
-      select exists(select 1 from public.payment_attempt where change_request_id = $1 and status = 'SUCCESSFUL') paid,
+      select (select payment_attempt_id from public.payment_attempt
+              where change_request_id = $1 and status = 'SUCCESSFUL') paid_attempt_id,
+             (select activation_id from public.entitlement_activation
+              where change_request_id = $1 and status = 'PENDING') pending_activation_id,
              exists(select 1 from public.plan where plan_id = $2 and status = 'ACTIVE') and
                (select count(*) from public.plan_entitlement where plan_id = $2) = 19 available,
-             exists(select 1 from public.entitlement_activation where change_request_id = $1) tried
+             exists(select 1 from public.entitlement_activation
+                    where change_request_id = $1 and status <> 'PENDING') tried
     `,
         [request, change.target_plan_id],
       )
     ).rows[0];
-    if (!verified.paid) throw invalidState();
+    if (!verified.paid_attempt_id) throw invalidState();
+    if (change.status === "ACTIVATION_PENDING" && !verified.pending_activation_id)
+      throw invalidState();
+
+    // Only the original pending attempt may determine the payment callback outcome.
+    const original = change.status === "ACTIVATION_PENDING" && !verified.tried;
+    const activationId = verified.pending_activation_id ?? await createPendingActivation(db, request);
 
     const simulateFailure =
       sub.slug ===
@@ -729,14 +782,15 @@ export function activateUpgrade(
       !sub.has_overdue_invoice &&
       !simulateFailure;
     const state = canActivate ? "APPLIED" : "ACTIVATION_FAILED";
-    await db.query(
+    const finalized = await db.query(
       `
-      insert into public.entitlement_activation
-        (change_request_id, status, failure_reason_code, idempotency_key)
-      values ($1,$2,$3,$4)
+      update public.entitlement_activation
+      set status = $2, failure_reason_code = $3, idempotency_key = coalesce(idempotency_key, $4),
+          completed_at = clock_timestamp()
+      where activation_id = $1 and status = 'PENDING'
     `,
       [
-        request,
+        activationId,
         canActivate ? "APPLIED" : "FAILED",
         canActivate
           ? null
@@ -746,6 +800,7 @@ export function activateUpgrade(
         idempotencyKey,
       ],
     );
+    if (!finalized.rowCount) throw invalidState();
     if (canActivate) {
       await db.query(
         "update public.subscription set current_plan_id = $2 where subscription_id = $1",
@@ -770,6 +825,7 @@ export function activateUpgrade(
       after: state,
       details: { current_plan_id: sub.current_plan_id },
     });
+    if (original) await saveCallbackOutcome(db, verified.paid_attempt_id, state);
     return {
       data: await asStatus(db, sub, { ...change, status: state }),
       correlation: change.correlation_id,
@@ -777,16 +833,34 @@ export function activateUpgrade(
   });
 }
 
-export async function processPaymentResult(result: PaymentResult) {
-  const { change, duplicate } = await recordWebhook(result);
-  const state =
-    change.status === "ACTIVATION_PENDING"
-      ? (await activateUpgrade(change.change_request_id, null)).data.status
-      : change.status;
+async function readCallbackOutcome(attemptId: string, waitForOriginal: boolean, signal: AbortSignal) {
+  const deadline = Date.now() + (waitForOriginal ? 4_000 : 0);
+  for (;;) {
+    const outcome = await billingTransaction((db) => originalCallbackOutcome(db, attemptId));
+    if (outcome) return outcome;
+    const remaining = deadline - Date.now();
+    if (remaining <= 0 || signal.aborted) break;
+    await delay(Math.min(remaining, 150), undefined, { signal });
+  }
+  throw new BillingError(
+    500,
+    "PAYMENT_CALLBACK_PROCESSING_FAILED",
+    "The original callback result is unavailable. Please retry.",
+  );
+}
+
+export async function processPaymentResult(result: PaymentResult, signal: AbortSignal) {
+  const { change, duplicate, outcome } = await recordWebhook(result);
+  if (!duplicate && !outcome) await activateUpgrade(change.change_request_id, null);
+  const status = outcome ?? await readCallbackOutcome(
+    result.payment_attempt_id,
+    duplicate && change.status === "ACTIVATION_PENDING",
+    signal,
+  );
   return {
     data: {
       result: duplicate ? "DUPLICATE_CALLBACK" : "ACCEPTED",
-      status: state,
+      status,
       change_request_id: change.change_request_id,
     },
     correlation: change.correlation_id,

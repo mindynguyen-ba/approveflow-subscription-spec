@@ -4,19 +4,21 @@
 >
 > Evidence status: **BASELINED — SIMULATION** / **DESIGNED — NOT EXECUTED** unless a source section states otherwise.
 
-## Live demo extension — implementation foundation
+## Live demo extension — Day 3 pre-release preparation
 
 The original BA specification below remains the baselined Confluence/Jira-derived simulation. The live demo extension is independently authored and does not change the baseline source manifest or its evidence labels.
 
 | New area | Purpose / evidence status |
 | --- | --- |
 | [Product design](docs/09-product-design/product-architecture.md) | Design direction and new agency workspace references |
-| [Implementation](docs/10-implementation/implementation-scope.md) | Three journeys / six stories targeted; foundation only |
-| [Web application](apps/web/README.md) | Read-only interactive agency preview and catalogue helpers |
-| [Database foundation](supabase/README.md) | Catalogue migration and seed; remote SQL/UAT execution pending |
-| [Live demo](docs/11-live-demo/deployment-guide.md) | Run/deploy guide, scenarios and evidence |
+| [Implementation](docs/10-implementation/implementation-scope.md) | Journey 1 Basic → Pro has demo acceptance. Journeys 2 and 3 remain in the product roadmap. |
+| [Web application](apps/web/README.md) | Customer App with simulated checkout, persisted upgrade status and authenticated AP Support. |
+| [Database](supabase/README.md) | Hosted demo migrations and SQL-01–05 verified with synthetic fixtures. |
+| [UAT and PO acceptance](docs/11-live-demo/test-evidence.md#human-uat--journey-1--17-december-2026-ict) | Human UAT-01–04 passed on the local app connected to hosted Supabase. |
+| [Operations](docs/11-live-demo/j1-subscription-operations.md) | Local Grafana reads scoped hosted traces. Local Loki supplies runtime diagnostics. |
+| [Release checklist](docs/11-live-demo/day-3-pre-release.md) | Release candidate, environment gates, latest evidence and known limitations. |
 
-No live URL, production outcomes or completed billing workflows are claimed at this stage.
+Release Approval is pending. The demo evidence uses synthetic accounts and simulated payments.
 
 ## Role-based reading path
 

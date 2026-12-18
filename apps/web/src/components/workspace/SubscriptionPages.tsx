@@ -125,7 +125,7 @@ export function PlanPage({
                   : "Try loading your workspace subscription again."}
               </p>
               {billing.state === "error" && (
-                <Action onClick={onRefresh}>Retry</Action>
+                <Action onClick={() => onRefresh()}>Retry</Action>
               )}
               {billing.state === "forbidden" && <BillingSignOut />}
             </>

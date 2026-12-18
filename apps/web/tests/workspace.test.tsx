@@ -274,26 +274,51 @@ test("Strategy document saves edited goals and content pillars", () => {
   assert.equal(screen.queryByText("Product discovery"), null);
 });
 
+const memberContext = {
+  subscription_id: "00000000-0000-0000-0000-000000000010",
+  workspace_name: "Studio Agency",
+  current_plan_id: "TIER_BASIC",
+  status: "ACTIVE",
+  cycle_ends_at: "2026-12-31T00:00:00Z",
+  billable_members: 2,
+  can_manage_billing: false,
+  can_upgrade: false,
+  usage: { projects: 18, guests: 8, storageGB: 21 },
+  entitlements: {},
+  open_change: null,
+};
+
 test("An agency member can view live plan context with billing actions hidden", async (context) => {
   const request = context.mock.method(globalThis, "fetch", async () =>
-    Response.json({
-      subscription_id: "00000000-0000-0000-0000-000000000010",
-      workspace_name: "Studio Agency",
-      current_plan_id: "TIER_BASIC",
-      status: "ACTIVE",
-      cycle_ends_at: "2026-12-31T00:00:00Z",
-      billable_members: 2,
-      can_manage_billing: false,
-      can_upgrade: false,
-      usage: { projects: 18, guests: 8, storageGB: 21 },
-      entitlements: {},
-      open_change: null,
-    }),
+    Response.json(memberContext),
   );
   render(<Workspace billingEnabled initialRoute={{ page: "Plans & usage" }} />);
   await screen.findByText("2 active paid members");
   assert.equal(screen.queryByRole("button", { name: /review upgrade|review downgrade|payment recovery/i }), null);
   assert.equal(request.mock.callCount(), 1);
+});
+
+test("Plans & Usage Retry sends a fresh context request and restores the plan", async (context) => {
+  const requests: Request[] = [];
+  context.mock.method(globalThis, "fetch", async (path: string, init?: RequestInit) => {
+    // Use native request validation so the test rejects a click event passed as a fetch signal.
+    requests.push(new Request(new URL(path, window.location.origin), init));
+    return requests.length === 1
+      ? Response.json({ error_code: "SUB_CONTEXT_UNAVAILABLE" }, { status: 500 })
+      : Response.json(memberContext);
+  });
+
+  render(<Workspace billingEnabled initialRoute={{ page: "Plans & usage" }} />);
+  await screen.findByRole("heading", { name: "Unable to load plans" });
+  assert.equal(screen.queryByText("2 active paid members"), null);
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+  await screen.findByText("2 active paid members");
+  assert.equal(screen.queryByRole("heading", { name: "Unable to load plans" }), null);
+  assert.deepEqual(requests.map(({ url, method }) => [new URL(url).pathname, method]), [
+    ["/api/workspaces/studio-agency/subscription-context", "GET"],
+    ["/api/workspaces/studio-agency/subscription-context", "GET"],
+  ]);
 });
 
 test("Paid activation failure offers only activation retry and applies the returned plan", async (context) => {

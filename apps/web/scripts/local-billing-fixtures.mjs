@@ -64,23 +64,25 @@ export async function demoAccount(
   return { id, email, password };
 }
 
-export async function accessToken(local, account) {
+export async function accessToken(target, account) {
   const response = await fetch(
-    local.api + "/auth/v1/token?grant_type=password",
+    target.api + "/auth/v1/token?grant_type=password",
     {
       method: "POST",
-      headers: { apikey: local.anon, "content-type": "application/json" },
+      headers: { apikey: target.anon, "content-type": "application/json" },
       body: JSON.stringify({
         email: account.email,
         password: account.password,
       }),
+      redirect: "error",
+      signal: AbortSignal.timeout(12_000),
     },
   );
   if (!response.ok)
-    throw Error(`Local Supabase sign-in returned HTTP ${response.status}.`);
+    throw Error(`Supabase sign-in returned HTTP ${response.status}.`);
   const { user, access_token } = await response.json();
   if (!user?.id || !access_token)
-    throw Error("Local Supabase sign-in did not return a session.");
+    throw Error("Supabase sign-in did not return a session.");
   return { id: user.id, token: access_token };
 }
 

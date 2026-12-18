@@ -1,0 +1,90 @@
+{"phase": "unauthenticated", "request_id": "bc5e524a-0d3a-4ec0-ad3a-341126b81675", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "unauthenticated", "request_id": "2f121fd8-e9a0-4d8a-a7d4-237d3799d0e6", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "unauthenticated", "request_id": "ea6d8f90-8ef5-4c38-8b0b-fbfa341d14a1", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "initial", "request_id": "08c6e515-58b6-4caf-8a4c-381d304222a9", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "initial", "request_id": "9e64e0d0-90fd-4cc5-91a7-515cd74ee9f2", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "initial", "request_id": "bafa7fcf-5c38-4757-8e9c-584bcb77fb30", "status": 200, "operation": "sign-in"}
+{"phase": "initial", "request_id": "a505079f-2aa5-4026-a38d-ec6b1dda115d", "status": 200, "operation": "context"}
+{"phase": "initial", "request_id": "d1f5df73-6bbd-4ed6-ba96-a2c2d08f2512", "status": 403, "operation": "preview", "error_code": "SUB_ACCESS_FORBIDDEN"}
+{"phase": "initial", "request_id": "5b1edea5-f480-4011-9349-b059a6971aaf", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "initial", "request_id": "bd7322e6-69c4-4fc9-b19f-88bd4a14139f", "status": 200, "operation": "sign-in"}
+{"phase": "initial", "request_id": "b4020bfb-858b-4bb8-abd7-2c2abe111a88", "status": 200, "operation": "context"}
+{"phase": "initial", "request_id": "515bd490-caa4-4859-bf74-63bf93024785", "status": 403, "operation": "context", "error_code": "SUB_ACCESS_FORBIDDEN"}
+{"phase": "initial", "request_id": "c6cb2220-373d-4892-acd2-e704ef139df5", "status": 200, "operation": "preview", "correlation_id": "89455c9e-df43-4673-9a09-5e33f7cb0445"}
+{"phase": "initial", "request_id": "c500281c-6980-4385-be0a-e87390e68c0b", "status": 200, "operation": "preview", "correlation_id": "20bb5472-6918-4ed0-ba5d-791d73d8a1b1"}
+{"phase": "initial", "request_id": "5d9c34c8-d7b6-4470-b045-4995326486a5", "status": 201, "operation": "confirm", "correlation_id": "20bb5472-6918-4ed0-ba5d-791d73d8a1b1"}
+{"phase": "initial", "request_id": "3a765f4b-b396-441c-bfb9-160811e506fc", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "initial", "request_id": "ee7c8406-243c-4597-a09b-48f52ff0b80e", "status": 200, "operation": "sign-in"}
+{"phase": "initial", "request_id": "037882d9-af74-4d25-9e24-2b301443d74b", "status": 200, "operation": "checkout"}
+{"phase": "initial", "request_id": "c5eee5ec-2d22-49f8-9fd0-cfe64069ebd3", "status": 200, "operation": "context"}
+{"phase": "initial", "request_id": "240c8e5c-2c1b-4362-b5d9-077fd40a463f", "status": 200, "operation": "preview", "correlation_id": "70a8ef9e-e477-4b75-b98b-280bf7d8377b"}
+{"phase": "initial", "request_id": "b919d59f-51cf-430e-9064-b1e93e52e445", "status": 201, "operation": "confirm", "correlation_id": "70a8ef9e-e477-4b75-b98b-280bf7d8377b"}
+{"phase": "initial", "request_id": "17fc651b-df98-4376-855a-d9e9b1e15be1", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "initial", "request_id": "b6816e0d-149c-4db3-be19-844de43c4586", "status": 200, "operation": "sign-in"}
+{"phase": "initial", "request_id": "e97f896e-031f-4eb0-8bbd-f3419b6c4647", "status": 200, "operation": "checkout"}
+{"phase": "initial", "request_id": "0ca8de78-cc6b-4529-b196-d045402cee39", "status": 200, "operation": "context"}
+{"phase": "initial", "request_id": "4bc8d240-bfd6-4d67-bbb5-aa3e17283a97", "status": 200, "operation": "preview", "correlation_id": "90c6f9b2-05bf-4a5d-a864-923b994ad53d"}
+{"phase": "initial", "request_id": "b91bfa0a-663a-4b3e-8ce1-0a0a76fb60d1", "status": 201, "operation": "confirm", "correlation_id": "90c6f9b2-05bf-4a5d-a864-923b994ad53d"}
+{"phase": "initial", "request_id": "bfbfc289-9e34-44ac-b957-da04340a775b", "status": 200, "operation": "checkout"}
+{"phase": "resume", "request_id": "43e3620a-d9ac-4070-94ee-560dbe8de4f3", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "resume", "request_id": "3ddc5f22-55ed-4606-8c4f-dbbdd89ed019", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "resume", "request_id": "86877a31-27a8-4097-9bc5-3358e21fa7d0", "status": 200, "operation": "sign-in"}
+{"phase": "resume", "request_id": "00d977c4-9b24-4dcd-89c6-30d7c3da44d6", "status": 500, "operation": "context", "error_code": "SUB_CONTEXT_UNAVAILABLE"}
+{"phase": "resume", "request_id": "77eed0ac-4814-4eca-85bf-ef84b31a56af", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "resume", "request_id": "81108915-1b11-42d3-bf8e-d1ee78acd8c9", "status": 200, "operation": "sign-in"}
+{"phase": "resume", "request_id": "a8226a73-8430-49c2-96e1-c78c381795ca", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "6f744cfd-168f-4db2-a6a5-5c8676e3a5fb", "status": 200, "operation": "status", "correlation_id": "20bb5472-6918-4ed0-ba5d-791d73d8a1b1"}
+{"phase": "resume", "request_id": "dc2e6091-e79d-4121-bdb1-f2b2e90269ed", "status": 200, "operation": "checkout"}
+{"phase": "resume", "request_id": "a1cb6885-424e-47d0-8a5d-c28089b0488b", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "af3754ed-4833-44b9-87d8-b89c7d1803ac", "status": 200, "operation": "status", "correlation_id": "20bb5472-6918-4ed0-ba5d-791d73d8a1b1"}
+{"phase": "resume", "request_id": "b8ae7ce0-0e15-4b87-964e-d8b2c3e6e6e8", "status": 200, "operation": "payment-webhook", "correlation_id": "20bb5472-6918-4ed0-ba5d-791d73d8a1b1"}
+{"phase": "resume", "request_id": "69193d43-ccc4-4233-b507-25aeadd3edc7", "status": 200, "operation": "simulate-payment", "correlation_id": "20bb5472-6918-4ed0-ba5d-791d73d8a1b1"}
+{"phase": "resume", "request_id": "81ae51aa-02f3-45ab-bf83-9eaa2c89e9fd", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "b2bbdd75-9ab5-4f3c-bf81-575dc635ebb1", "status": 200, "operation": "status", "correlation_id": "20bb5472-6918-4ed0-ba5d-791d73d8a1b1"}
+{"phase": "resume", "request_id": "7963fbf0-0306-406c-a473-71211cae543d", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "d2cc8199-f935-46bc-9a67-a46e604b04a8", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "686e0ec1-c994-4481-94b4-9106c88cba09", "status": 200, "operation": "status", "correlation_id": "20bb5472-6918-4ed0-ba5d-791d73d8a1b1"}
+{"phase": "resume", "request_id": "5bd418ba-2f98-4691-ab47-99842cee9220", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "d5b2e780-102f-43fb-994d-d550801b9adf", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "2c4d829f-5019-4e61-b660-4ebf049310c5", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "resume", "request_id": "9ef79c3a-e12e-4615-8d55-63af9dd81231", "status": 200, "operation": "sign-in"}
+{"phase": "resume", "request_id": "bf3faa6f-95f0-4471-afd3-94d8e25d06bc", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "3f9d1954-b976-4990-bda6-fe9d9a0cbcd6", "status": 200, "operation": "status", "correlation_id": "70a8ef9e-e477-4b75-b98b-280bf7d8377b"}
+{"phase": "resume", "request_id": "768bdfcb-fa1b-478f-8ebe-006066fde653", "status": 200, "operation": "checkout"}
+{"phase": "resume", "request_id": "9cb60aff-0868-4ac8-83e1-f2a9f362fcc4", "status": 200, "operation": "payment-webhook", "correlation_id": "70a8ef9e-e477-4b75-b98b-280bf7d8377b"}
+{"phase": "resume", "request_id": "0fdb6843-efe7-4d23-ae47-8d4b3a7cbce9", "status": 200, "operation": "simulate-payment", "correlation_id": "70a8ef9e-e477-4b75-b98b-280bf7d8377b"}
+{"phase": "resume", "request_id": "04abe27c-f2f9-4f07-893d-ad4a6521c9ef", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "85dd9422-5a2e-45e5-8805-e4b5cc161408", "status": 200, "operation": "status", "correlation_id": "70a8ef9e-e477-4b75-b98b-280bf7d8377b"}
+{"phase": "resume", "request_id": "1f060c67-690e-40df-a3f9-521543703024", "status": 201, "operation": "retry-payment", "correlation_id": "70a8ef9e-e477-4b75-b98b-280bf7d8377b"}
+{"phase": "resume", "request_id": "56a227d6-c51d-4ae1-8f25-eb6c483c851d", "status": 200, "operation": "checkout"}
+{"phase": "resume", "request_id": "f7473596-f6e7-47b5-a79a-77d0a6dc1c94", "status": 200, "operation": "status", "correlation_id": "70a8ef9e-e477-4b75-b98b-280bf7d8377b"}
+{"phase": "resume", "request_id": "3493e91f-6f88-496a-9255-bfc1ac2f996d", "status": 200, "operation": "payment-webhook", "correlation_id": "70a8ef9e-e477-4b75-b98b-280bf7d8377b"}
+{"phase": "resume", "request_id": "e5ef29af-1f60-4273-b33b-d53fe1333192", "status": 200, "operation": "simulate-payment", "correlation_id": "70a8ef9e-e477-4b75-b98b-280bf7d8377b"}
+{"phase": "resume", "request_id": "5badd607-a0fc-4330-b751-8e8995f4a07b", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "e10b3ca0-9c27-4825-a69a-28a42eb06c1b", "status": 200, "operation": "status", "correlation_id": "70a8ef9e-e477-4b75-b98b-280bf7d8377b"}
+{"phase": "resume", "request_id": "3e618d9f-3533-41b2-a270-ac3db2a11451", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "99e51451-a91b-49da-82a4-1f26994a6472", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "resume", "request_id": "c25bc37f-9f11-480e-963a-a4d48345a66a", "status": 200, "operation": "sign-in"}
+{"phase": "resume", "request_id": "559affc6-c5f3-4d56-93e9-a23bad70a815", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "c06b80ab-2b30-48d2-b54e-b073eb9be8e9", "status": 200, "operation": "status", "correlation_id": "90c6f9b2-05bf-4a5d-a864-923b994ad53d"}
+{"phase": "resume", "request_id": "0ddcbe22-0c95-439a-8ae6-1fe9912dbb43", "status": 200, "operation": "checkout"}
+{"phase": "resume", "request_id": "19fd1390-2a1d-4396-84ba-8fd41e470679", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "7f269b1d-5091-4060-bb03-c23a804984ba", "status": 200, "operation": "status", "correlation_id": "90c6f9b2-05bf-4a5d-a864-923b994ad53d"}
+{"phase": "resume", "request_id": "c61dd76d-6321-4d7f-9733-1d209e3a72cd", "status": 200, "operation": "status", "correlation_id": "90c6f9b2-05bf-4a5d-a864-923b994ad53d"}
+{"phase": "resume", "request_id": "6c7f0ce4-0e51-44d8-b25b-8a281247b256", "status": 200, "operation": "payment-webhook", "correlation_id": "90c6f9b2-05bf-4a5d-a864-923b994ad53d"}
+{"phase": "resume", "request_id": "5525ef9a-52a5-4619-96fe-ad5a43f1ffab", "status": 200, "operation": "simulate-payment", "correlation_id": "90c6f9b2-05bf-4a5d-a864-923b994ad53d"}
+{"phase": "resume", "request_id": "fe920dc7-163b-4c14-ad9e-14582109da13", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "a2044741-ece1-4d17-9d43-14af7cfd0994", "status": 200, "operation": "status", "correlation_id": "90c6f9b2-05bf-4a5d-a864-923b994ad53d"}
+{"phase": "resume", "request_id": "e962c2bc-4980-4e64-b653-cbc9fbafe57a", "status": 200, "operation": "retry-activation", "correlation_id": "90c6f9b2-05bf-4a5d-a864-923b994ad53d"}
+{"phase": "resume", "request_id": "b4553bd1-63b4-47f0-b508-ab1654efaf92", "status": 200, "operation": "context"}
+{"phase": "resume", "request_id": "06d0e0be-f346-48b7-b632-6756100e24e8", "status": 200, "operation": "status", "correlation_id": "90c6f9b2-05bf-4a5d-a864-923b994ad53d"}
+{"phase": "roles-and-retry", "request_id": "85738f8e-d934-42c4-a938-553396dc4216", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "roles-and-retry", "request_id": "c4496e6c-71d4-4ad1-b058-a71863a2cee7", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "roles-and-retry", "request_id": "b373fdee-3322-4647-aaaf-31a14042b839", "status": 200, "operation": "sign-in"}
+{"phase": "roles-and-retry", "request_id": "f6ed712f-6ddd-4271-b59a-d5d11cd7b2b8", "status": 403, "operation": "context", "error_code": "SUB_ACCESS_FORBIDDEN"}
+{"phase": "roles-and-retry", "request_id": "f6975245-5f3a-40dc-ac19-81fbd128a712", "status": 200, "operation": "sign-out"}
+{"phase": "roles-and-retry", "request_id": "06743bb7-a5f7-4bf5-89c9-0a08b71e753e", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "roles-and-retry", "request_id": "d0d7a324-0276-490b-b4a2-89beca8c7043", "status": 401, "operation": "context", "error_code": "AUTH_SESSION_REQUIRED"}
+{"phase": "roles-and-retry", "request_id": "da8b6312-9d2a-42eb-9664-1ab0271efec7", "status": 200, "operation": "sign-in"}
+{"phase": "roles-and-retry", "request_id": "82f214a1-b7cc-4e48-9a04-aadc1d70028c", "status": 200, "operation": "context"}
+{"phase": "roles-and-retry", "request_id": "a661fd87-8150-43ac-a14e-10dd2f5c87b0", "status": 200, "operation": "context"}

@@ -4,6 +4,7 @@ import { lstat, readFile, unlink } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { parseEnv } from "node:util";
 import { dashboard } from "./dashboard.mjs";
+import { lokiUid, operationsDashboard } from "./operations-dashboard.mjs";
 
 const { Client } = createRequire(new URL("../../apps/web/package.json", import.meta.url))("pg");
 export const project = "xxqfbbnueaynsgfmbuqj";
@@ -88,12 +89,19 @@ export function scramVerifier(password) {
   return `SCRAM-SHA-256$${iterations}:${salt.toString("base64")}$${stored}:${server}`;
 }
 
-export async function grafanaApi() {
-  const env = parseEnv(await privateRead(new URL("./.local/runtime.env", import.meta.url)));
-  const authorization = "Basic " + Buffer.from("admin:" + env.APPROVEFLOW_J1_GRAFANA_ADMIN_PASSWORD).toString("base64");
+export async function grafanaApi(sessionPath) {
+  let auth;
+  if (sessionPath) {
+    const cookie = (await privateRead(sessionPath)).trim();
+    assert.ok(/^grafana_session=[a-zA-Z0-9_-]+$/u.test(cookie), "Expected a local Grafana session cookie.");
+    auth = { cookie };
+  } else {
+    const env = parseEnv(await privateRead(new URL("./.local/runtime.env", import.meta.url)));
+    auth = { authorization: "Basic " + Buffer.from("admin:" + env.APPROVEFLOW_J1_GRAFANA_ADMIN_PASSWORD).toString("base64") };
+  }
   return async (path, method = "GET", body) => {
     const response = await fetch("http://127.0.0.1:3003" + path, {
-      method, headers: { authorization, ...(body && { "content-type": "application/json" }) },
+      method, headers: { ...auth, ...(body && { "content-type": "application/json" }) },
       ...(body && { body: JSON.stringify(body) }), redirect: "error", signal: AbortSignal.timeout(15_000),
     });
     return { status: response.status, body: await response.json() };
@@ -131,16 +139,23 @@ export async function configureGrafana(api, target, password, existing) {
 
   const local = await api(`/api/dashboards/uid/${dashboard.uid}`);
   assert.equal(local.status, 200, "The verified local dashboard must remain available.");
-  const config = structuredClone(dashboard);
-  config.uid = dashboardUid;
-  config.title = "ApproveFlow · Journey 1 (hosted demo)";
-  config.tags = ["approveflow", "journey-1", "hosted-demo"];
-  config.time = { from: "now-7d", to: "now" };
-  for (const panel of config.panels) {
-    panel.datasource = datasource;
-    for (const query of panel.targets) query.datasource = datasource;
+  const logSource = await api(`/api/datasources/uid/${lokiUid}`);
+  assert.ok([200, 404].includes(logSource.status), "Local Loki datasource could not be checked.");
+  let config;
+  if (logSource.status === 200) {
+    config = operationsDashboard({ uid: dashboardUid, postgres: datasource, workspaceSlug: fixtures["UAT-04"].slug });
+  } else {
+    config = structuredClone(dashboard);
+    config.uid = dashboardUid;
+    config.title = "ApproveFlow · Journey 1 (hosted demo)";
+    config.tags = ["approveflow", "journey-1", "hosted-demo"];
+    config.time = { from: "now-7d", to: "now" };
+    for (const panel of config.panels) {
+      panel.datasource = datasource;
+      for (const query of panel.targets) query.datasource = datasource;
+    }
+    config.templating.list.find((item) => item.type === "query").datasource = datasource;
   }
-  config.templating.list.find((item) => item.type === "query").datasource = datasource;
   const saved = await api("/api/dashboards/db", "POST", {
     dashboard: config, folderUid: existing.folderUid ?? local.body.meta.folderUid, overwrite: existing.dashboardExists,
   });

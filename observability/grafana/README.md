@@ -50,3 +50,7 @@ Docker Desktop, Docker Compose, Node.js, the existing Supabase local stack and t
 - If the schema or fixtures are missing, verify the local target and apply the approved baseline setup before rerunning. The launcher checks the exact local container and workspace scope.
 - If the dashboard shows an empty result, widen the time range or check the workspace and correlation UUID. Query errors are reported separately by Grafana.
 - The Compose project can be stopped with `docker compose --env-file observability/grafana/.local/runtime.env -f observability/grafana/compose.yaml stop`. The data volume and PostgreSQL evidence remain available when the project starts again.
+
+## Subscription Operations
+
+The hosted dashboard UID also provides a visual operations overview, correlation drill-down and local Loki technical panels. See the [dashboard, deployment and evidence](../../docs/11-live-demo/j1-subscription-operations.md).

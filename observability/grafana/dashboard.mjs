@@ -1,12 +1,12 @@
 import { pathToFileURL } from "node:url";
 
-const schema = "approveflow_observability";
+export const schema = "approveflow_observability";
 const datasource = { type: "postgres", uid: "approveflow-j1-postgres" };
-const workspace = "${workspace:sqlstring}";
-const correlation = "${correlation:sqlstring}";
+export const workspace = "${workspace:sqlstring}";
+export const correlation = "${correlation:sqlstring}";
 const ict = (column) => `to_char(${column} at time zone 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI:SS')`;
 
-const selection = `with selected as (
+export const selection = `with selected as (
   select correlation_id
   from ${schema}.j1_timeline
   where workspace = ${workspace}

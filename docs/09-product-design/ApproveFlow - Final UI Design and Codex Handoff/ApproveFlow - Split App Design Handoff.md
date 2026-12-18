@@ -1,5 +1,7 @@
 # ApproveFlow — Split App Design Handoff (Approved UI Design Baseline)
 
+> **System Explorer superseded · PO decision, 17 December 2026 ICT.** The standalone operator app, its Requirements Explorer and its AI Activity proposal are historical design references. The approved Customer App sections still apply. The current direction is Grafana OSS local. [Impact assessment and review gate](../../10-implementation/j1-observability-impact-assessment.md)
+
 **Status:** UI design LOCKED by user on 2026-12-16 (ICT). The approved baseline separates Customer App and System Explorer and includes AP Support as a global bottom-right headset launcher and right-side panel. This is approval of the visual design and described UI interactions, not a code change, implementation/test result, or authorization to expand business scope.  
 **Supersedes:** the previous "ApproveFlow - Complete UI Design Review.pdf" and "ApproveFlow - UI Interaction Handoff.md". Do not implement their embedded variant-card galleries or combined Explorer navigation.  
 **Existing repository:** `mindynguyen-ba/approveflow-subscription-spec`; preserve active `feat/live-demo` working tree and BA baseline. The design is grounded in the earlier observed commit fc4d4b6; inspect actual current local HEAD before editing.

@@ -1,0 +1,16 @@
+{
+  "profile": "PASS",
+  "runtime_tls_catalogue": {
+    "role": "approveflow_runtime",
+    "plans": 3,
+    "entitlements": 57,
+    "workspaces": 0
+  },
+  "auth_settings_http": 200,
+  "loopback_app": {
+    "unauthenticated_http": 401,
+    "error": "AUTH_SESSION_REQUIRED",
+    "plans_page_http": 200,
+    "request_id": "450b27bf-8491-45f0-85b5-3abbfc46bcc0"
+  }
+}

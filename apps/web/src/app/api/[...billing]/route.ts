@@ -214,16 +214,19 @@ async function handleWebhook(request: Request): Promise<Result> {
   ) {
     throw invalidInput();
   }
-  return processPaymentResult({
-    event_id: body.event_id,
-    provider_transaction_id: body.provider_transaction_id,
-    payment_attempt_id: uuidField(body.payment_attempt_id),
-    invoice_id: body.invoice_id === null ? null : uuidField(body.invoice_id),
-    result: body.result,
-    amount: body.amount,
-    currency: body.currency,
-    occurred_at: body.occurred_at,
-  });
+  return processPaymentResult(
+    {
+      event_id: body.event_id,
+      provider_transaction_id: body.provider_transaction_id,
+      payment_attempt_id: uuidField(body.payment_attempt_id),
+      invoice_id: body.invoice_id === null ? null : uuidField(body.invoice_id),
+      result: body.result,
+      amount: body.amount,
+      currency: body.currency,
+      occurred_at: body.occurred_at,
+    },
+    request.signal,
+  );
 }
 
 async function simulatePayment(

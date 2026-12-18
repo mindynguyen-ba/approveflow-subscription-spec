@@ -105,7 +105,8 @@ export async function compareGrafana(api, admin, { datasourceUid, dashboardUid, 
   assert.equal(provisioned.status, 200);
   const { dashboard: actualDashboard } = provisioned.body;
   assert.equal(actualDashboard.refresh, "5s");
-  assert.deepEqual(actualDashboard.panels.map((panel) => panel.targets[0].rawSql),
+  const investigation = dashboard.panels.map(({ id }) => actualDashboard.panels.find((panel) => panel.id === id));
+  assert.deepEqual(investigation.map((panel) => panel?.targets[0].rawSql),
     dashboard.panels.map((panel) => panel.targets[0].rawSql));
 
   const variable = actualDashboard.templating.list.find((item) => item.name === "workspace");
@@ -128,7 +129,7 @@ export async function compareGrafana(api, admin, { datasourceUid, dashboardUid, 
     assert.deepEqual(activations.map((attempt) => attempt.status), trace.activations);
     assert.equal(request.status, "APPLIED");
     assert.equal(request.current_plan_id, "TIER_PRO");
-    const queries = actualDashboard.panels.map((panel, index) => ({
+    const queries = investigation.map((panel, index) => ({
       ...panel.targets[0], refId: String(index + 1),
       datasource: { type: "postgres", uid: datasourceUid },
       rawSql: panel.targets[0].rawSql
@@ -145,10 +146,10 @@ export async function compareGrafana(api, admin, { datasourceUid, dashboardUid, 
       events.map(Object.values), payments.map(Object.values), activations.map(Object.values)];
     for (let i = 0; i < expected.length; i++) {
       const result = results[String(i + 1)];
-      assert.equal(result.status, 200, `Grafana panel ${actualDashboard.panels[i].title}`);
+      assert.equal(result.status, 200, `Grafana panel ${investigation[i].title}`);
       const { data: { values } } = result.frames[0];
       assert.deepEqual(expected[i].map((_, row) => values.map((col) => col[row])), expected[i],
-        `Grafana panel ${actualDashboard.panels[i].title} matches PostgreSQL rows`);
+        `Grafana panel ${investigation[i].title} matches PostgreSQL rows`);
       assert.equal(values[0].length, expected[i].length);
     }
     evidence.traces.push({ case: trace.uat, result: "PASS", request, events, payments, activations });

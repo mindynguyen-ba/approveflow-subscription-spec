@@ -2,6 +2,14 @@
 
 Branch `feat/live-demo` · starting HEAD `fc4d4b60320a32703d41ce82d814328cfa043a1a` · 16 December 2026 ICT. The starting worktree had 41 modified, deleted or untracked entries, including UI, APIs, migrations, local fixtures, tests and delivery documentation. Treat those paths as pre-existing work.
 
+## Hosted Backend Integration and Journey 1 Verification · 21:45 ICT
+
+**Hosted Journey 1 PASS · review gate reached.** Run `666ccfe7` used real hosted Supabase Auth and PostgreSQL on the Free-tier ApproveFlow Demo project. An isolated production build served the approved Customer App on `127.0.0.1:3310` using the explicitly loaded hosted runtime profile, separate signing secrets, and simulated billing enabled only for that process. [Sanitized hosted preflight](evidence/hosted-j1-preflight.json) · [API and SQL run](evidence/hosted-j1-666ccfe7.json) · [Matched runtime logs](evidence/hosted-j1-666ccfe7-runtime.jsonl)
+
+- **Fixtures and authorization PASS.** Provisioned two confirmed synthetic users and six Basic workspaces, including Studio Agency and separate payment, activation, guest, member, and overdue cases. The application used the restricted runtime login. Cookie sign-in, sign-out, member permissions and foreign-tenant rejection passed.
+- **J1 and persistence PASS.** All 61 verifier HTTP checks and four process-restart readbacks passed. SQL-01–05 returned zero violations each. Four invalid writes were rejected and rolled back. After a paid activation failure, the same successful payment row was preserved with an attempt count of `1 → 1`. All verifier and restart request IDs and the internal sandbox callback matched structured backend logs.
+- **Environment closeout.** The loopback process was stopped. Temporary operator credentials and generated sign-in passwords were removed. Hosted synthetic records were retained for review. Formal browser UAT, recurring recovery, scheduled downgrade, and Vercel deployment are NOT RUN. [Day 1 evidence](test-evidence.md#day-1-hosted-backend-integration-and-journey-1)
+
 ## Stage 2 resume · 03:35 ICT
 
 **Local Journey 1 PASS · Full Day 1 PARTIAL.** Fresh run `68815627` executed at 03:33 ICT against the current production build. The prior checkpoints below record the initial attempts. [Fresh API, SQL and restart evidence](evidence/basic-to-pro-68815627.json) · [Matched runtime logs](evidence/basic-to-pro-68815627-runtime.jsonl)

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
+import { Pool } from "pg";
+import { hostedVerification } from "./hosted-billing-verification.mjs";
 import {
   accessToken,
   adminPool,
@@ -9,14 +12,18 @@ import {
   seedWorkspace,
 } from "./local-billing-fixtures.mjs";
 
-process.loadEnvFile(new URL("../.env.local", import.meta.url));
-const local = await localSupabase();
-const pool = adminPool(local);
-const app = localUrl(process.env.APPROVEFLOW_APP_ORIGIN).origin;
+const [mode, extra] = process.argv.slice(2);
+assert.ok((mode === undefined || mode === "--hosted") && extra === undefined, "Use --hosted or omit the mode for local verification.");
+const hosted = mode === "--hosted" ? await hostedVerification() : null;
+if (!hosted) process.loadEnvFile(new URL("../.env.local", import.meta.url));
+const target = hosted ?? await localSupabase();
+const pool = hosted?.pool ?? adminPool(target);
+const app = hosted?.app ?? localUrl(process.env.APPROVEFLOW_APP_ORIGIN).origin;
 const run = randomUUID().slice(0, 8);
 const evidence = {
   run,
   executed_at: new Date().toISOString(),
+  ...(hosted && { environment: "hosted-database", customer_app: "loopback" }),
   http: [],
   runs: [],
   sql: [],
@@ -41,6 +48,11 @@ async function http(
   const body = await response.json();
   const correlation = response.headers.get("x-correlation-id");
   const requestId = response.headers.get("x-request-id");
+  const observed = Object.fromEntries(
+    ["current_plan_id", "status", "result", "can_manage_billing", "can_upgrade"].flatMap((key) =>
+      ["string", "boolean"].includes(typeof body[key]) ? [[key, body[key]]] : [],
+    ),
+  );
   assert.match(requestId ?? "", /^[0-9a-f-]{36}$/, label + " request ID");
   evidence.http.push({
     check: label,
@@ -48,12 +60,13 @@ async function http(
     request_id: requestId,
     ...(correlation && { correlation_id: correlation }),
     ...(body.error_code && { error: body.error_code }),
+    ...(Object.keys(observed).length > 0 && { response: observed }),
   });
   assert.ok(
     [expected].flat().includes(response.status),
     `${label} expected HTTP ${expected}, received ${response.status} ${body.error_code ?? ""}`,
   );
-  return { body, correlation, status: response.status };
+  return { body, correlation, status: response.status, cookie: response.headers.get("set-cookie") };
 }
 
 const previewRoute = (sub) =>
@@ -93,7 +106,7 @@ function webhook(
   const timestamp = String(Math.floor(Date.now() / 1000) - (stale ? 360 : 0));
   const proof = tamper
     ? "0".repeat(64)
-    : hmac(process.env.DEMO_CALLBACK_SECRET, timestamp + "." + raw);
+    : hmac(hosted?.callbackSecret ?? process.env.DEMO_CALLBACK_SECRET, timestamp + "." + raw);
   return http(label, "/webhooks/payment-results", {
     raw,
     expected,
@@ -104,13 +117,19 @@ function webhook(
   });
 }
 
+async function verifyCallbackReplay(label, payload, original) {
+  const replay = await webhook(label, payload, 200);
+  assert.deepEqual(replay.body, { ...original.body, result: "DUPLICATE_CALLBACK" });
+  assert.equal(replay.correlation, original.correlation);
+}
+
 function expiredToken(token) {
   const draft = JSON.parse(
     Buffer.from(token.split(".")[0], "base64url").toString("utf8"),
   );
   draft.amounts.expires_at = new Date(Date.now() - 1000).toISOString();
   const payload = Buffer.from(JSON.stringify(draft)).toString("base64url");
-  return `${payload}.${hmac(process.env.APPROVEFLOW_QUOTE_SECRET, payload)}`;
+  return `${payload}.${hmac(hosted?.quoteSecret ?? process.env.APPROVEFLOW_QUOTE_SECRET, payload)}`;
 }
 const attemptId = (status) => status.payment_session_url.split("/").at(-1);
 
@@ -140,7 +159,7 @@ async function runEvidence(check, sub, result, expectedTypes) {
   );
   const { rows: activations } = await pool.query(
     `
-    select activation_id,status,failure_reason_code from public.entitlement_activation
+    select activation_id,status,failure_reason_code,started_at,completed_at from public.entitlement_activation
     where change_request_id = $1 order by completed_at
   `,
     [request],
@@ -156,6 +175,12 @@ async function runEvidence(check, sub, result, expectedTypes) {
     events.map((event) => event.event_type),
     expectedTypes,
   );
+  const { rows: outcomes } = await pool.query(
+    `select payment_attempt_id, scr_status, recorded_at
+     from public.payment_callback_outcome where payment_attempt_id = any($1::uuid[])
+     order by recorded_at`,
+    [attempts.map(({ payment_attempt_id }) => payment_attempt_id)],
+  );
   evidence.runs.push({
     scenario: check,
     workspace_id: sub.workspace_id,
@@ -164,18 +189,50 @@ async function runEvidence(check, sub, result, expectedTypes) {
     correlation_id: result.correlation,
     payment_attempts: attempts,
     activations,
+    callback_outcomes: outcomes,
     events,
   });
-  return { attempts, activations };
+  return { attempts, activations, outcomes };
+}
+
+async function subscriptionSnapshot(subscriptions) {
+  const { rows } = await pool.query(`
+    select w.slug, s.current_plan_id, s.status,
+      (select count(*)::int from public.subscription_change_request r where r.subscription_id = s.subscription_id) as changes,
+      (select count(*)::int from public.payment_attempt p join public.subscription_change_request r using (change_request_id)
+        where r.subscription_id = s.subscription_id) as payment_attempts
+    from public.subscription s join public.workspace w using (workspace_id)
+    where s.subscription_id = any($1::uuid[]) order by w.slug
+  `, [subscriptions.map(({ subscription_id }) => subscription_id)]);
+  assert.equal(rows.length, subscriptions.length);
+  return rows;
+}
+
+async function hostedSession(account, workspace) {
+  const { cookie } = await http("Customer App password sign-in", "/billing/session", {
+    data: account, headers: { origin: app },
+  });
+  assert.ok(cookie?.startsWith("approveflow_access=") &&
+    /(?:^|;\s*)HttpOnly(?:;|$)/i.test(cookie) && /(?:^|;\s*)SameSite=Strict(?:;|$)/i.test(cookie) &&
+    /(?:^|;\s*)Max-Age=[1-9]\d*(?:;|$)/i.test(cookie), "Expected a scoped browser session cookie.");
+  const headers = { cookie: cookie.split(";")[0], origin: app };
+  const sessionContext = await http("Cookie loads Basic Studio Agency context", contextRoute(workspace), { headers });
+  assert.equal(sessionContext.body.current_plan_id, "TIER_BASIC");
+  const page = await fetch(`${app}/plans`, { headers, cache: "no-store", signal: AbortSignal.timeout(15_000) });
+  assert.ok(page.ok && (await page.text()).includes("ApproveFlow"), "The Customer App Plans route must render.");
+  evidence.session = { login_http: 200, http_only: true, same_site: "Strict", plans_page_http: page.status };
+  return headers;
 }
 
 try {
-  assert.equal(localUrl(process.env.SUPABASE_URL).origin, local.api,
-    "Configured Auth and the sandbox status must identify the same gateway.");
-  const appDb = localUrl(process.env.APPROVEFLOW_DATABASE_URL);
-  assert.equal(appDb.host + appDb.pathname, local.database.host + local.database.pathname,
-    "Configured runtime and verification must identify the same database.");
-  const localAccounts = ["OWNER", "BROWSER"].map((fixture) => {
+  if (!hosted) {
+    assert.equal(localUrl(process.env.SUPABASE_URL).origin, target.api,
+      "Configured Auth and the sandbox status must identify the same gateway.");
+    const appDb = localUrl(process.env.APPROVEFLOW_DATABASE_URL);
+    assert.equal(appDb.host + appDb.pathname, target.database.host + target.database.pathname,
+      "Configured runtime and verification must identify the same database.");
+  }
+  const accounts = hosted?.accounts ?? ["OWNER", "BROWSER"].map((fixture) => {
     const email = process.env[`APPROVEFLOW_LOCAL_${fixture}_EMAIL`];
     const password = process.env[`APPROVEFLOW_LOCAL_${fixture}_PASSWORD`];
     assert.ok(email?.endsWith("@example.com") && password,
@@ -183,7 +240,7 @@ try {
     return { email, password };
   });
   const activationSlug =
-    process.env.APPROVEFLOW_DEMO_FAIL_FIRST_ACTIVATION_WORKSPACE;
+    hosted?.activationSlug ?? process.env.APPROVEFLOW_DEMO_FAIL_FIRST_ACTIVATION_WORKSPACE;
   assert.ok(
     activationSlug?.startsWith("uat-activation-"),
     "Configure an unused UAT activation failure workspace.",
@@ -192,25 +249,34 @@ try {
     `select exists(select 1 from public.workspace where slug = 'studio-agency') fixture,
             exists(select 1 from public.workspace where slug = $1) activation_already_used,
             (select count(*)::int from public.plan) plans,
-            to_regclass('public.activation_retry_key') is not null activation_retry_migrated`,
+            to_regclass('public.activation_retry_key') is not null activation_retry_migrated,
+            to_regclass('public.payment_callback_outcome') is not null callback_outcome_migrated`,
     [activationSlug],
   );
   assert.deepEqual(
     readiness.rows[0],
-    { fixture: true, activation_already_used: false, plans: 3, activation_retry_migrated: true },
-    "Expected a migrated, seeded local demo and an unused activation workspace.",
+    { fixture: true, activation_already_used: false, plans: 3, activation_retry_migrated: true, callback_outcome_migrated: true },
+    "Expected a migrated, seeded demo and an unused activation workspace.",
   );
   const [owner, reviewer] = await Promise.all(
-    localAccounts.map((account) => accessToken(local, account)),
+    accounts.map((account) => accessToken(target, account)),
   );
   assert.notEqual(owner.id, reviewer.id, "Use two distinct synthetic accounts.");
   const { token: ownerToken } = owner;
   const { token: adminToken } = reviewer;
   const ownerRole = { id: owner.id, role: "OWNER" };
   const reviewRole = (role) => ({ id: reviewer.id, role });
-  const happy = await seedWorkspace(pool, `uat-happy-${run}`, [
+  const happy = hosted && !hosted.freshHappyWorkspace ? (await pool.query(`
+    select w.slug, w.workspace_id, s.subscription_id
+    from public.workspace w join public.subscription s using (workspace_id)
+    where w.slug = 'studio-agency' and s.current_plan_id = 'TIER_BASIC'
+      and exists(select 1 from public.workspace_membership m where m.workspace_id = w.workspace_id and m.user_id = $1 and m.role = 'OWNER' and m.active)
+      and exists(select 1 from public.workspace_membership m where m.workspace_id = w.workspace_id and m.user_id = $2 and m.role = 'BILLING_ADMIN' and m.active)
+      and not exists(select 1 from public.subscription_change_request r where r.subscription_id = s.subscription_id)
+  `, [owner.id, reviewer.id])).rows[0] : await seedWorkspace(pool, `uat-happy-${run}`, [
     ownerRole, reviewRole("BILLING_ADMIN"),
   ]);
+  assert.ok(happy, "Expected a fresh Basic Studio Agency fixture for hosted Customer App verification.");
   const memberWorkspace = await seedWorkspace(pool, `uat-member-${run}`, [
     ownerRole, reviewRole("MEMBER"),
   ]);
@@ -220,6 +286,13 @@ try {
   const failure = await seedWorkspace(pool, `uat-payment-${run}`, [ownerRole]);
   const activation = await seedWorkspace(pool, activationSlug, [ownerRole]);
   const blocked = await seedWorkspace(pool, `uat-blocked-${run}`, [ownerRole]);
+  const subscriptions = [happy, memberWorkspace, guestWorkspace, failure, activation, blocked];
+  if (hosted) {
+    const initial = await subscriptionSnapshot(subscriptions);
+    assert.ok(initial.every(({ current_plan_id, status, changes, payment_attempts }) =>
+      current_plan_id === "TIER_BASIC" && status === "ACTIVE" && changes === 0 && payment_attempts === 0));
+    evidence.snapshots = { before: initial };
+  }
   await pool.query(
     `
     insert into public.invoice (subscription_id,status,amount_due,currency,grace_expires_at)
@@ -233,6 +306,13 @@ try {
   );
 
   await http("No session", contextRoute(happy), { expected: 401 });
+  const browserSession = hosted ? await hostedSession(accounts[0], happy) : null;
+  if (browserSession) {
+    const rejected = await http("Different Origin cannot issue a billing command", previewRoute(happy), {
+      headers: { ...browserSession, origin: "https://example.com" }, data: { target_plan_id: "TIER_PRO" }, expected: 403,
+    });
+    assert.equal(rejected.body.error_code, "ORIGIN_FORBIDDEN");
+  }
   const memberContext = await http("Agency member can see plan and usage", contextRoute(memberWorkspace), {
     token: adminToken,
   });
@@ -549,6 +629,18 @@ try {
   assert.equal(after.body.entitlements.QUOTA_ACTIVE_PROJECTS, null);
   assert.equal(Object.keys(after.body.entitlements).length, 19);
   assert.deepEqual(after.body.usage, before.body.usage);
+  if (browserSession) {
+    const refresh = await fetch(`${app}/plans`, { headers: browserSession, cache: "no-store", signal: AbortSignal.timeout(15_000) });
+    assert.ok(refresh.ok && (await refresh.text()).includes("ApproveFlow"));
+    const reloaded = await http("Refresh reloads persisted Studio Agency Pro context", contextRoute(happy), { headers: browserSession });
+    assert.equal(reloaded.body.current_plan_id, "TIER_PRO");
+    const signOut = await http("Customer App sign-out clears browser session", "/billing/session/end", { headers: browserSession, data: {} });
+    assert.ok(signOut.cookie?.startsWith("approveflow_access=;") && /(?:^|;\s*)Max-Age=0(?:;|$)/i.test(signOut.cookie));
+    await http("Billing is unauthenticated after clearing the session", contextRoute(happy), { expected: 401 });
+    evidence.session.refresh_page_http = refresh.status;
+    evidence.session.refresh_plan = reloaded.body.current_plan_id;
+    evidence.session.sign_out_cookie_cleared = true;
+  }
   const happyEvidence = await runEvidence("upgrade_success", happy, applied, [
     "UPGRADE_QUOTE_CREATED",
     "UPGRADE_CONFIRMED",
@@ -557,6 +649,7 @@ try {
   ]);
   assert.equal(happyEvidence.attempts.length, 1);
   assert.equal(happyEvidence.activations.length, 1);
+  assert.deepEqual(happyEvidence.outcomes.map(({ scr_status }) => scr_status), ["APPLIED"]);
 
   async function requestUpgrade(sub) {
     const quoted = await http(sub.slug + " quote", previewRoute(sub), {
@@ -596,11 +689,9 @@ try {
     ),
     422,
   );
-  await webhook(
-    "Signed payment failure accepted",
-    providerResult(failedAttempt, "FAILED", failedPayment.amount),
-    200,
-  );
+  const failedResult = providerResult(failedAttempt, "FAILED", failedPayment.amount);
+  const originalFailed = await webhook("Signed payment failure accepted", failedResult, 200);
+  assert.equal(originalFailed.body.status, "PAYMENT_FAILED");
   const failedStatus = await http(
     "Payment failure keeps Basic",
     statusRoute(failureRequest),
@@ -639,6 +730,7 @@ try {
     { token: ownerToken },
   );
   assert.equal(recovered.body.current_plan_id, "TIER_PRO");
+  await verifyCallbackReplay("Replay preserves original payment failure after recovery", failedResult, originalFailed);
   const failureEvidence = await runEvidence(
     "payment_failure_and_retry",
     failure,
@@ -656,6 +748,8 @@ try {
     failureEvidence.attempts.map(({ status }) => status),
     ["FAILED", "SUCCESSFUL"],
   );
+  assert.equal(failureEvidence.activations.length, 1);
+  assert.deepEqual(failureEvidence.outcomes.map(({ scr_status }) => scr_status), ["PAYMENT_FAILED", "APPLIED"]);
 
   const failedActivation = await requestUpgrade(activation);
   const activationRequest = failedActivation.changed.body.change_request_id;
@@ -669,10 +763,14 @@ try {
   assert.deepEqual(callbacks.map(({ body }) => body.result).sort(), [
     "ACCEPTED", "DUPLICATE_CALLBACK",
   ]);
-  assert.ok(callbacks.every(({ correlation }) => correlation === failedActivation.changed.correlation));
+  for (const { body, correlation } of callbacks) {
+    assert.equal(correlation, failedActivation.changed.correlation);
+    assert.equal(body.change_request_id, activationRequest);
+    assert.equal(body.status, "ACTIVATION_FAILED");
+  }
   evidence.concurrent_callbacks = {
     correlation_id: failedActivation.changed.correlation,
-    outcomes: callbacks.map(({ body }) => body.result),
+    outcomes: callbacks.map(({ body }) => ({ result: body.result, status: body.status })),
   };
   const activationStatus = await http(
     "Paid activation failure keeps Basic",
@@ -714,6 +812,12 @@ try {
     { token: ownerToken, data: activationRetry },
   );
   assert.deepEqual(replayActivation.body, repaired.body);
+  const originalPaid = callbacks.find(({ body }) => body.result === "ACCEPTED");
+  await verifyCallbackReplay("Replay preserves original activation failure after recovery", paidResult, originalPaid);
+  await verifyCallbackReplay("Replay with a different event ID preserves the original outcome", {
+    ...paidResult,
+    event_id: `${paidResult.event_id}:alias`,
+  }, originalPaid);
   const activationEvidence = await runEvidence(
     "activation_failure_and_retry",
     activation,
@@ -731,6 +835,10 @@ try {
     ["FAILED", "APPLIED"],
   );
   assert.deepEqual(activationEvidence.attempts, beforeActivationRetry);
+  assert.deepEqual(activationEvidence.outcomes.map(({ scr_status }) => scr_status), ["ACTIVATION_FAILED"]);
+  await deniedInsert("Original callback outcome is unique per payment attempt", "23505",
+    `insert into public.payment_callback_outcome (payment_attempt_id, scr_status)
+     values ($1, 'APPLIED')`, [paidAttempt]);
   const keyedActivation = await pool.query(
     `select status from public.entitlement_activation
      where change_request_id = $1 and idempotency_key = $2`,
@@ -753,6 +861,98 @@ try {
     same_payment_record: true,
     same_retry_response: true,
   };
+
+  if (!hosted || hosted.testInterruptedActivation) {
+    // Block only activation prerequisites. The verified-payment transaction can still commit.
+    const interrupted = await seedWorkspace(pool, `uat-interrupted-${run}`, [ownerRole]);
+    const { changed, amount } = await requestUpgrade(interrupted);
+    const request = changed.body.change_request_id;
+    const payment = attemptId(changed.body);
+    const payload = providerResult(payment, "SUCCESSFUL", amount);
+    async function pendingSnapshot() {
+      const { rows } = await pool.query(
+        `select r.status as scr_status, s.current_plan_id, p.status as payment_status,
+                a.activation_id, a.status as activation_status, a.started_at, a.completed_at,
+                o.scr_status as callback_status
+         from public.subscription_change_request r
+         join public.subscription s using (subscription_id)
+         join public.payment_attempt p using (change_request_id)
+         join public.entitlement_activation a using (change_request_id)
+         left join public.payment_callback_outcome o using (payment_attempt_id)
+         where r.change_request_id = $1`,
+        [request],
+      );
+      return rows;
+    }
+
+    const blocker = await pool.connect();
+    let pending;
+    let original;
+    try {
+      await blocker.query("begin");
+      await blocker.query("set local lock_timeout = '2s'");
+      await blocker.query("lock table public.plan_entitlement in access exclusive mode");
+      const inFlight = webhook("Verified payment survives activation lock timeout", payload, 500);
+      // Attach a handler before probing SQL so a request failure cannot hide the SQL result.
+      void inFlight.catch(() => {});
+      for (let probe = 0; probe < 30; probe++) {
+        pending = await pendingSnapshot();
+        if (pending.length) break;
+        await delay(100);
+      }
+      original = await inFlight;
+    } finally {
+      try {
+        await blocker.query("rollback");
+      } finally {
+        blocker.release();
+      }
+    }
+    assert.equal(pending.length, 1);
+    const [snapshot] = pending;
+    assert.deepEqual(snapshot, {
+      scr_status: "ACTIVATION_PENDING", current_plan_id: "TIER_BASIC", payment_status: "SUCCESSFUL",
+      activation_id: snapshot.activation_id, activation_status: "PENDING",
+      started_at: snapshot.started_at, completed_at: null, callback_status: null,
+    });
+    assert.ok(snapshot.started_at instanceof Date);
+    await deniedInsert("One PENDING activation per SCR", "23505",
+      `insert into public.entitlement_activation (change_request_id, status, completed_at)
+       values ($1, 'PENDING', null)`, [request]);
+    await deniedInsert("PENDING requires a start time", "23514",
+      `insert into public.entitlement_activation (change_request_id, status, started_at, completed_at)
+       values ($1, 'PENDING', null, null)`, [request]);
+    const unresolved = await webhook("Unfinished duplicate does not process activation", payload, 500);
+    assert.equal(unresolved.body.error_code, "PAYMENT_CALLBACK_PROCESSING_FAILED");
+    assert.deepEqual(await pendingSnapshot(), pending);
+    const retry = { idempotency_key: randomUUID() };
+    await http("Foreign tenant cannot resume interrupted activation", `${statusRoute(request)}/activation-attempts`, {
+      token: adminToken, data: retry, expected: 403,
+    });
+    const resumed = await http("Authorized retry resumes the same PENDING activation", `${statusRoute(request)}/activation-attempts`, {
+      token: ownerToken, data: retry,
+    });
+    assert.equal(resumed.body.status, "APPLIED");
+    assert.equal(resumed.body.current_plan_id, "TIER_PRO");
+    const replay = await webhook("Replay after interruption and recovery returns the durable outcome", payload, 200);
+    assert.deepEqual(replay.body, { result: "DUPLICATE_CALLBACK", status: "APPLIED", change_request_id: request });
+    assert.equal(replay.correlation, changed.correlation);
+    const recovery = await runEvidence("interrupted_activation_recovery", interrupted, resumed, [
+      "UPGRADE_QUOTE_CREATED", "UPGRADE_CONFIRMED", "PAYMENT_VERIFIED", "ENTITLEMENTS_APPLIED",
+    ]);
+    assert.equal(recovery.attempts.length, 1);
+    assert.equal(recovery.attempts[0].payment_attempt_id, payment);
+    assert.equal(recovery.activations.length, 1);
+    assert.equal(recovery.activations[0].activation_id, snapshot.activation_id);
+    assert.equal(recovery.activations[0].status, "APPLIED");
+    assert.ok(recovery.activations[0].completed_at >= snapshot.started_at);
+    assert.deepEqual(recovery.outcomes.map(({ scr_status }) => scr_status), ["APPLIED"]);
+    evidence.pending_activation_recovery = {
+      correlation_id: changed.correlation, before: snapshot,
+      interrupted_http: original.status, unresolved_duplicate_http: unresolved.status,
+      after: (await pendingSnapshot())[0], same_payment_and_activation: true,
+    };
+  }
 
   const source = await readFile(
     new URL(
@@ -788,6 +988,54 @@ try {
     check: "Event read and rewrite privileges",
     ...privilege,
   });
+  const { rows: [permissions] } = await pool.query(`
+    select (select bool_and(relrowsecurity) from pg_class
+            where oid in ('public.payment_callback_outcome'::regclass, 'public.entitlement_activation'::regclass)) rls,
+           (select bool_and(not has_table_privilege(role, 'public.payment_callback_outcome', 'SELECT')
+                        and not has_table_privilege(role, 'public.payment_callback_outcome', 'INSERT')
+                        and not has_column_privilege(role, 'public.entitlement_activation', 'status', 'UPDATE'))
+            from unnest(array['anon','authenticated']) role) public_denied,
+           has_table_privilege('approveflow_runtime','public.payment_callback_outcome','SELECT') runtime_reads,
+           has_table_privilege('approveflow_runtime','public.payment_callback_outcome','INSERT') runtime_inserts,
+           has_table_privilege('approveflow_runtime','public.payment_callback_outcome','UPDATE, DELETE') runtime_rewrites,
+           has_column_privilege('approveflow_runtime','public.entitlement_activation','status','UPDATE') runtime_finalizes,
+           has_column_privilege('approveflow_runtime','public.entitlement_activation','started_at','UPDATE') runtime_rewrites_start
+  `);
+  assert.deepEqual(permissions, { rls: true, public_denied: true, runtime_reads: true,
+    runtime_inserts: true, runtime_rewrites: false, runtime_finalizes: true, runtime_rewrites_start: false });
+  evidence.sql.push({ check: "Callback and activation RLS and runtime grants", ...permissions });
+  {
+    const connectionString = hosted?.runtimeDatabase ?? localUrl(process.env.APPROVEFLOW_DATABASE_URL).href;
+    const runtime = new Pool({ connectionString, connectionTimeoutMillis: 5000 });
+    try {
+      const db = await runtime.connect();
+      try {
+        await db.query("begin");
+        await db.query("set local role approveflow_runtime");
+        const rewrite = await db.query(`update public.entitlement_activation set completed_at = now()
+          where activation_id = $1`, [activationEvidence.activations[0].activation_id]);
+        assert.equal(rewrite.rowCount, 0);
+        evidence.sql.push({ check: "RLS denies runtime rewriting a terminal activation", terminal_rows_rewritten: 0 });
+      } finally {
+        await db.query("rollback").finally(() => db.release());
+      }
+    } finally {
+      await runtime.end();
+    }
+  }
+  if (hosted) {
+    const snapshots = await subscriptionSnapshot(subscriptions);
+    for (const [workspace, plan, changes, paymentAttempts] of [
+      [happy, "TIER_PRO", 1, 1], [failure, "TIER_PRO", 1, 2], [activation, "TIER_PRO", 1, 1],
+      [memberWorkspace, "TIER_BASIC", 0, 0], [guestWorkspace, "TIER_BASIC", 0, 0], [blocked, "TIER_BASIC", 0, 0],
+    ]) {
+      const row = snapshots.find(({ slug }) => slug === workspace.slug);
+      assert.equal(row.current_plan_id, plan);
+      assert.equal(row.changes, changes);
+      assert.equal(row.payment_attempts, paymentAttempts);
+    }
+    evidence.snapshots.after = snapshots;
+  }
   console.log(JSON.stringify(evidence, null, 2));
 } finally {
   await pool.end();
