@@ -146,10 +146,12 @@ export function DetailPanel({
   label,
   onClose,
   children,
+  editor = false,
 }: {
   label: string;
   onClose: () => void;
   children: ReactNode;
+  editor?: boolean;
 }) {
   const close = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -164,14 +166,30 @@ export function DetailPanel({
     };
   }, []);
 
-  return (
+  return (<>
+    {editor && <div className="workspace-editor-backdrop" aria-hidden="true" onClick={onClose} />}
     <aside
-      className="workspace-detail"
+      className={`workspace-detail${editor ? " workspace-editor" : ""}`}
       aria-label={label}
+      role={editor ? "dialog" : undefined}
+      aria-modal={editor || undefined}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.preventDefault();
           onClose();
+        }
+        if (!editor || event.key !== "Tab") return;
+        const controls = event.currentTarget.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)',
+        );
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
         }
       }}
     >
@@ -188,7 +206,7 @@ export function DetailPanel({
       </div>
       {children}
     </aside>
-  );
+  </>);
 }
 
 const statusTones = {

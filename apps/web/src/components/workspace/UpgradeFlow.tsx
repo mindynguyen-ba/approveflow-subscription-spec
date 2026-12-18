@@ -75,6 +75,7 @@ export function BillingSignIn() {
         <PanelHeading icon={LockKeyhole}>
           Sign in to workspace billing
         </PanelHeading>
+        <p>You’re browsing a portfolio preview. Sign in with your demo workspace account to view its protected subscription and usage.</p>
         <form onSubmit={signIn}>
           <label>
             Email

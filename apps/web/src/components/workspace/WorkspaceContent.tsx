@@ -106,7 +106,7 @@ export function ContentRows({
   if (view === "Board") return <ContentBoard rows={rows} onSelect={onSelect} />;
 
   return (
-    <div className="dashboard-table-wrap">
+    <div className="dashboard-table-wrap" role="region" aria-label="Content table" tabIndex={0}>
       <table className="dashboard-table content-table">
         <thead>
           <tr>
@@ -292,9 +292,9 @@ export function ContentCollection({
             Clear filters
           </button>
         )}
-        <span className="content-result-count" aria-live="polite">
+        {view !== "Calendar" && <span className="content-result-count" aria-live="polite">
           {filtered.length} {filtered.length === 1 ? "item" : "items"}
-        </span>
+        </span>}
       </div>
       {labels.some(
         (key) => key !== "client" && key !== "status" && filters[key],
@@ -372,7 +372,7 @@ export function ContentDetails({
 }: {
   item: ContentItem;
   onClose: () => void;
-  onCampaign: () => void;
+  onCampaign?: () => void;
   onEdit: () => void;
   onRemove: () => void;
 }) {
@@ -403,7 +403,7 @@ export function ContentDetails({
         <RemoveAction label="Delete content" stem={item.title} note="Attachments remain in workspace Files." onRemove={onRemove} />
       </div>
       <div className="dashboard-tabs" aria-label="Content detail views">
-        {["Details", "Brief", "Files", "Activity"].map((name) => (
+        {["Details", "Brief", "Files"].map((name) => (
           <button
             key={name}
             aria-pressed={section === name}
@@ -429,13 +429,8 @@ export function ContentDetails({
           <p>{item.brief}</p>
         </section>
       )}
-      {section === "Activity" && (
-        <p className="workspace-detail-footnote">
-          Content activity is unavailable in this preview.
-        </p>
-      )}
       {section === "Files" && <WorkspaceFiles target={{ id: `content:${item.id}`, label: item.title }} />}
-      <Action onClick={onCampaign}>View campaign</Action>
+      {onCampaign && <Action onClick={onCampaign}>View campaign</Action>}
     </DetailPanel>
   );
 }

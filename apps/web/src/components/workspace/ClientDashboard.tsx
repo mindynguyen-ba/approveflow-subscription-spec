@@ -58,6 +58,7 @@ type Props = {
   client: Client;
   tab: ClientTab;
   campaignName: string | null;
+  showDetails: boolean;
   content: ContentItem[];
   projects: DashboardProject[];
   plan: Plan;
@@ -76,7 +77,9 @@ type Props = {
 
 type StrategyView = "Campaign Plan" | "Strategy Document";
 
-const quarterLabel = "Oct – Dec 2026";
+const quarterLabel = new Intl.DateTimeFormat("en-US", {
+  month: "short", year: "numeric", timeZone: "UTC",
+}).formatRange(new Date(quarter.start), new Date(quarter.end));
 const humanDate = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeZone: "UTC",
@@ -367,11 +370,11 @@ function Overview({
               }}
             />
             <div>
-              <span className="client-badge sand">Q4 2026</span>
+              <span className="client-badge sand">Planning period · {quarterLabel}</span>
               <h3>{campaign.name}</h3>
               <p>{campaign.summary}</p>
               <div className="brief-period">
-                <CalendarDays size={14} /> {quarterLabel} <i />{" "}
+                <CalendarDays size={14} /> {campaignPeriod(campaign, true)} <i />{" "}
                 <span>{campaign.status}</span>
               </div>
             </div>
@@ -463,15 +466,16 @@ function CampaignTable({
                   className="dashboard-row-link"
                   onClick={() => onSelect(campaign)}
                 >
-                  {campaign.title}
+                  {campaign.name}
                 </button>
+                {campaign.title !== campaign.name && <small className="campaign-work-title">Work headline · {campaign.title}</small>}
               </td>
               <td>
                 <span className={`client-badge ${campaign.tone}`}>
                   {campaign.type}
                 </span>
               </td>
-              <td>{campaignPeriod(campaign)}, 2026</td>
+              <td>{campaignPeriod(campaign, true)}</td>
               <td>
                 <CampaignStatus status={campaign.status} />
               </td>
@@ -517,7 +521,7 @@ function Timeline({
           <div className="campaign-chart-row" key={campaign.name}>
             <button className="chart-label" onClick={() => onSelect(campaign)}>
               <i className={campaign.tone} />
-              {campaign.title}
+              {campaign.name}
             </button>
             <div className="chart-track">
               <button
@@ -529,7 +533,7 @@ function Timeline({
                   } as CSSProperties
                 }
                 onClick={() => onSelect(campaign)}
-                aria-label={`${campaign.title}, ${campaignPeriod(campaign)}`}
+                aria-label={`${campaign.name}, ${campaignPeriod(campaign)}`}
               >
                 {campaignPeriod(campaign)}
               </button>
@@ -761,7 +765,7 @@ function StrategyContext({
     <aside className="strategy-rail" aria-label="Strategy context">
       <section className="dashboard-panel rail-card">
         <PanelHeading icon={CalendarDays}>Strategy context</PanelHeading>
-        <p>Q4 2026 · {quarterLabel}</p>
+        <p>Planning period · {quarterLabel}</p>
         <Action onClick={onPlan}>
           View campaign plan <ArrowRight size={14} />
         </Action>
@@ -771,7 +775,7 @@ function StrategyContext({
         <div className="rail-actions">
           {campaigns.map((campaign) => (
             <Action key={campaign.name} onClick={() => onCampaign(campaign)}>
-              {campaign.title} <ArrowRight size={14} />
+              {campaign.name} <ArrowRight size={14} />
             </Action>
           ))}
         </div>
@@ -991,7 +995,7 @@ function CampaignRail({
         </button>
       </header>
       <div className="dashboard-tabs" aria-label="Campaign detail views">
-        {["Details", "Timeline", "Activity"].map((name) => (
+        {["Details", "Timeline"].map((name) => (
           <button
             key={name}
             aria-pressed={section === name}
@@ -1020,10 +1024,14 @@ function CampaignRail({
                 <Folder size={14} />
                 {campaign.name}
               </dd>
-              <dt>Period</dt>
+              {campaign.title !== campaign.name && <>
+                <dt>Work headline</dt>
+                <dd>{campaign.title}</dd>
+              </>}
+              <dt>Campaign schedule</dt>
               <dd>
                 <CalendarDays size={14} />
-                {campaignPeriod(campaign)}, 2026
+                {campaignPeriod(campaign, true)}
               </dd>
               <dt>Owner</dt>
               <dd>
@@ -1123,12 +1131,6 @@ function CampaignRail({
           </Action>
         </section>
       )}
-      {section === "Activity" && (
-        <section className="rail-section">
-          <h3>Campaign activity</h3>
-          <p>Campaign activity is unavailable in this preview.</p>
-        </section>
-      )}
     </aside>
   );
 }
@@ -1137,6 +1139,7 @@ export default function ClientDashboard({
   client,
   tab,
   campaignName,
+  showDetails,
   content,
   projects,
   plan,
@@ -1154,7 +1157,7 @@ export default function ClientDashboard({
 }: Props) {
   const campaigns = getCampaigns(client);
   const campaign = campaigns.find((item) => item.name === campaignName);
-  const showCampaign = campaign && (tab === "Overview" || tab === "Campaigns");
+  const showCampaign = showDetails && campaign && tab === "Campaigns";
   const strategy = tab === "Strategy & plan";
   const [strategyView, setStrategyView] =
     useState<StrategyView>("Campaign Plan");
@@ -1166,7 +1169,6 @@ export default function ClientDashboard({
         ? document.activeElement
         : null;
     onCampaign(next.name);
-    if (strategy) onTab("Campaigns");
   };
 
   return (

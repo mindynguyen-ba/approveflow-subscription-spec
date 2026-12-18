@@ -164,10 +164,17 @@ const shortDate = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-export function campaignPeriod(campaign: Campaign) {
-  return (
-    shortDate.format(new Date(campaign.start)) +
-    " – " +
-    shortDate.format(new Date(campaign.end))
-  );
+const dateWithYear = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+export function campaignPeriod(campaign: Campaign, includeYear = false) {
+  const start = new Date(campaign.start);
+  const end = new Date(campaign.end);
+  if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end < start)
+    return "Dates unavailable";
+  return (includeYear ? dateWithYear : shortDate).formatRange(start, end);
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type RefObject } from "react";
-import { Files, Folder, Search, Users } from "lucide-react";
+import { Files, Folder, Search, Users, Workflow } from "lucide-react";
+import { getCampaigns } from "../../lib/demo/client-dashboard";
 import {
   clients,
   type ClientId,
@@ -12,6 +13,7 @@ import type { DemoProject } from "../../lib/demo/workspace-demo";
 export function GlobalSearch({
   input,
   onClient,
+  onCampaign,
   onProject,
   onContent,
   items,
@@ -19,6 +21,7 @@ export function GlobalSearch({
 }: {
   input: RefObject<HTMLInputElement | null>;
   onClient: (id: ClientId) => void;
+  onCampaign: (id: ClientId, name: string) => void;
   onProject: (id: ClientId, project: DemoProject) => void;
   onContent: (item: ContentItem) => void;
   items: ContentItem[];
@@ -42,6 +45,18 @@ export function GlobalSearch({
               context: client.sector,
               select: () => onClient(client.id),
             })),
+        },
+        {
+          label: "Campaigns",
+          icon: Workflow,
+          rows: clients.flatMap((client) => getCampaigns(client)
+            .filter(({ name, title }) => matches(name, title, client.name))
+            .map(({ name }) => ({
+              key: `${client.id}:${name}`,
+              name,
+              context: client.name,
+              select: () => onCampaign(client.id, name),
+            }))),
         },
         {
           label: "Projects",

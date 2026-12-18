@@ -1,4 +1,5 @@
 import { clients, type ClientId } from "./demo/fixtures";
+import { getCampaigns } from "./demo/client-dashboard";
 import { plans, type PlanCode } from "./entitlements/catalogue";
 
 const pages = {
@@ -28,7 +29,7 @@ export type BillingView =
 export type WorkspaceRoute =
   | { page: Exclude<WorkspacePage, "Plans & usage"> }
   | { page: "Plans & usage"; billing?: BillingView }
-  | { page: "Client"; client: ClientId; tab: ClientTab };
+  | { page: "Client"; client: ClientId; tab: ClientTab; campaign?: string };
 
 export const clientTabs = Object.keys(clientSections) as ClientTab[];
 export const homeRoute = { page: "Home" } satisfies WorkspaceRoute;
@@ -41,7 +42,10 @@ export function workspacePath(route: WorkspaceRoute) {
     return `/plans/review/${route.billing.target.replace("TIER_", "").toLowerCase()}`;
   }
   if (route.page !== "Client") return pages[route.page];
-  return `/clients/${route.client}${clientSections[route.tab]}`;
+  const scope = `/clients/${route.client}${clientSections[route.tab]}`;
+  return route.tab === "Campaigns" && route.campaign
+    ? `${scope}/${encodeURIComponent(route.campaign)}`
+    : scope;
 }
 
 export function routeFromPath(path: string): WorkspaceRoute | undefined {
@@ -70,11 +74,20 @@ export function routeFromPath(path: string): WorkspaceRoute | undefined {
       billing: { kind: "review", target: target.code },
     };
 
-  const match = /^\/clients\/([^/]+)(\/[^/]+)?$/.exec(path);
+  const match = /^\/clients\/([^/]+)(\/[^/]+)?(?:\/([^/]+))?$/.exec(path);
   if (!match) return;
   const client = clients.find(({ id }) => id === match[1]);
   const tab = clientTabs.find(
     (section) => clientSections[section] === (match[2] ?? ""),
   );
-  if (client && tab) return { page: "Client", client: client.id, tab };
+  if (!client || !tab) return;
+  if (!match[3]) return { page: "Client", client: client.id, tab };
+  if (tab !== "Campaigns") return;
+  try {
+    const name = decodeURIComponent(match[3]);
+    if (getCampaigns(client).some(({ name: candidate }) => candidate === name))
+      return { page: "Client", client: client.id, tab, campaign: name };
+  } catch {
+    return;
+  }
 }

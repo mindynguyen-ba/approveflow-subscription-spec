@@ -8,15 +8,17 @@ import {
   type ReactNode,
 } from "react";
 import { ArrowRight, Headset, Plus, RotateCcw, Send, X } from "lucide-react";
+import type { BillingConnection } from "../../lib/billing-client";
 
 const suggestions = [
   "How do I upgrade my plan?",
   "What's included in my subscription?",
-  "How do I manage approvals?",
+  "What happens if my upgrade payment fails?",
 ];
 
-type Message = { role: "user" | "assistant"; text: string };
-type SupportFailure = { message: string; requestId?: string };
+type Citation = { id: string; label: string; href: string };
+type Message = { role: "user" | "assistant"; text: string; citations?: Citation[] };
+type SupportFailure = { message: string; action: "retry" | "sign-in" | "none"; requestId?: string };
 type Delivery = "idle" | "pending" | SupportFailure;
 
 const failureMessages: Record<number, string> = {
@@ -28,15 +30,27 @@ const failureMessages: Record<number, string> = {
   504: "AP Support took too long to respond. Please try again.",
 };
 
-function supportFailure(response?: Response): SupportFailure {
+function supportFailure(response?: Response, code?: string): SupportFailure {
   const requestId = response?.headers.get("X-Request-ID") ?? "";
+  const status = response?.status ?? 0;
+  const quotaMessage = code === "SUPPORT_PROVIDER_QUOTA"
+    ? "The answer service has reached its usage limit. Try again later."
+    : "You’ve reached this session’s message limit. Wait before retrying.";
   return {
-    message: failureMessages[response?.status ?? 0] ?? "AP Support is currently unavailable. Please try again later.",
+    message: status === 429 ? quotaMessage :
+      failureMessages[status] ?? "AP Support is currently unavailable. Please try again later.",
+    action: status === 401 ? "sign-in" : status === 0 || status >= 500 || status === 429 ? "retry" : "none",
     ...(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requestId) && { requestId }),
   };
 }
 
-export function SupportLayout({ children }: { children: ReactNode }) {
+export function SupportLayout({ children, billingState, editorOpen, onSignIn, onSessionExpired }: {
+  children: (launcher: ReactNode, open: boolean) => ReactNode;
+  billingState: BillingConnection["state"];
+  editorOpen: boolean;
+  onSignIn: () => void;
+  onSessionExpired: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const [overlay, setOverlay] = useState(false);
   const [draft, setDraft] = useState("");
@@ -52,7 +66,7 @@ export function SupportLayout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
-    const media = window.matchMedia("(width < 1024px)");
+    const media = window.matchMedia("(width < 1536px)");
     const sync = () => setOverlay(media.matches);
     sync();
     media.addEventListener("change", sync);
@@ -62,14 +76,27 @@ export function SupportLayout({ children }: { children: ReactNode }) {
   useEffect(() => () => request.current?.abort(), []);
 
   useEffect(() => {
+    if (editorOpen) setOpen(false);
+  }, [editorOpen]);
+
+  useEffect(() => {
+    if (billingState === "ready") return;
+    request.current?.abort();
+    request.current = null;
+    setMessages([]);
+    setDraft("");
+    setDelivery((previous) => typeof previous === "object" && previous.action === "sign-in" ? previous : "idle");
+  }, [billingState]);
+
+  useEffect(() => {
     if (open) {
       close.current?.focus({ preventScroll: true });
       shouldRestoreFocus.current = true;
     } else if (shouldRestoreFocus.current) {
-      launcher.current?.focus({ preventScroll: true });
+      if (!editorOpen) launcher.current?.focus({ preventScroll: true });
       shouldRestoreFocus.current = false;
     }
-  }, [open]);
+  }, [open, editorOpen]);
 
   useEffect(() => {
     if (open && transcript.current) {
@@ -91,7 +118,7 @@ export function SupportLayout({ children }: { children: ReactNode }) {
       }
       if (!overlay || event.key !== "Tab") return;
       const focusable = panel.current?.querySelectorAll<HTMLElement>(
-        "button:not(:disabled), textarea:not(:disabled)",
+        "button:not(:disabled), textarea:not(:disabled), a[href]",
       );
       const first = focusable?.[0];
       const last = focusable?.[focusable.length - 1];
@@ -117,7 +144,7 @@ export function SupportLayout({ children }: { children: ReactNode }) {
   }
 
   async function send(conversation: Message[]) {
-    if (request.current) return;
+    if (request.current || billingState !== "ready") return;
     const controller = new AbortController();
     request.current = controller;
     setMessages(conversation);
@@ -127,15 +154,23 @@ export function SupportLayout({ children }: { children: ReactNode }) {
       response = await fetch("/api/support", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: conversation }),
+        body: JSON.stringify({ messages: conversation.map(({ role, text }) => ({ role, text })) }),
         signal: controller.signal,
       });
-      if (!response.ok) throw new Error("Support unavailable");
-      const { reply } = await response.json();
-      if (typeof reply !== "string" || !reply.trim())
-        throw new Error("Empty reply");
+      const body = await response.json().catch(() => null);
       if (controller.signal.aborted) return;
-      setMessages([...conversation, { role: "assistant", text: reply }]);
+      if (!response.ok) {
+        setDelivery(supportFailure(response, body?.code));
+        if (response.status === 401) onSessionExpired();
+        return;
+      }
+      if (typeof body?.reply !== "string" || !body.reply.trim()) throw new Error("Empty reply");
+      const citations: Citation[] = Array.isArray(body.citations)
+        ? body.citations.filter((citation: Citation) =>
+          citation && typeof citation.id === "string" && typeof citation.label === "string" &&
+          ["/plans", "/approvals"].includes(citation.href))
+        : [];
+      setMessages([...conversation, { role: "assistant", text: body.reply, citations }]);
       setDelivery("idle");
     } catch {
       if (!controller.signal.aborted) setDelivery(supportFailure(response));
@@ -147,34 +182,37 @@ export function SupportLayout({ children }: { children: ReactNode }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = draft.trim();
-    if (!text || request.current) return;
+    if (!text || request.current || billingState !== "ready") return;
     setDraft("");
     void send([...messages, { role: "user", text }]);
   }
 
+  const accessMessage = {
+    preview: "Live answers use a verified workspace session. This portfolio preview shows the support interface.",
+    loading: "Checking workspace access…",
+    "sign-in": "Sign in with your demo workspace account to use AP Support.",
+    forbidden: "AP Support is restricted for this workspace.",
+    error: "Workspace access couldn’t be verified. Open Plans & usage to check your session.",
+    ready: "",
+  }[billingState];
+  const signIn = () => {
+    setOpen(false);
+    onSignIn();
+  };
+  const launcherButton = !open && !editorOpen && (
+    <button ref={launcher} className="icon-btn support-launcher" type="button"
+      aria-label="Open AP Support" aria-expanded={false} onClick={() => setOpen(true)}>
+      <Headset size={19} aria-hidden="true" />
+    </button>
+  );
   return (
     <div className="support-frame" data-open={open || undefined}>
-      <div
-        className="support-workspace"
-        inert={open && overlay ? true : undefined}
-      >
-        {children}
+      <div className="support-workspace" inert={open && overlay || undefined}>
+        {children(launcherButton, open)}
       </div>
-      {!open ? (
-        <button
-          ref={launcher}
-          className="support-launcher"
-          type="button"
-          aria-label="Open AP Support"
-          aria-expanded={false}
-          onClick={() => setOpen(true)}
-        >
-          <Headset size={25} aria-hidden="true" />
-          <span className="support-tooltip" aria-hidden="true">
-            AP Support
-          </span>
-        </button>
-      ) : (
+      {open && (
+        <>
+        {overlay && <div className="support-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />}
         <aside
           ref={panel}
           className="support-panel"
@@ -200,7 +238,7 @@ export function SupportLayout({ children }: { children: ReactNode }) {
               <X size={19} aria-hidden="true" />
             </button>
           </header>
-          <div className="support-tools">
+          {billingState === "ready" && <div className="support-tools">
             <button
               type="button"
               className="dashboard-action"
@@ -209,12 +247,23 @@ export function SupportLayout({ children }: { children: ReactNode }) {
               <Plus size={15} aria-hidden="true" /> New chat
             </button>
             <span className="client-badge sand">Studio Agency</span>
-          </div>
+          </div>}
           <div className="support-transcript" ref={transcript}>
-            {messages.length === 0 ? (
+            {billingState !== "ready" ? (
+              <section className="support-welcome">
+                <h3>Workspace access</h3>
+                <p>{accessMessage}</p>
+                {(billingState === "sign-in" || billingState === "error") &&
+                  !(typeof delivery === "object" && delivery.action === "sign-in") && (
+                  <button className="dashboard-action" type="button" onClick={signIn}>
+                    {billingState === "sign-in" ? "Sign in" : "Open Plans & usage"}
+                  </button>
+                )}
+              </section>
+            ) : messages.length === 0 ? (
               <section className="support-welcome">
                 <h3>How can we help?</h3>
-                <p>Get guidance on your plans, features and workspace.</p>
+                <p>Ask about your plan, upgrade, or payment recovery. Use the Approvals page to review content and make decisions.</p>
                 {suggestions.map((question) => (
                   <button
                     key={question}
@@ -235,7 +284,7 @@ export function SupportLayout({ children }: { children: ReactNode }) {
                 aria-label="Conversation"
                 aria-live="polite"
               >
-                {messages.map(({ role, text }, index) => (
+                {messages.map(({ role, text, citations }, index) => (
                   <li className={`support-message ${role}`} key={index}>
                     <strong>
                       {role === "assistant" && (
@@ -244,6 +293,11 @@ export function SupportLayout({ children }: { children: ReactNode }) {
                       {role === "user" ? "You" : "AP Support"}
                     </strong>
                     <p>{text}</p>
+                    {citations && citations.length > 0 && (
+                      <ul className="support-citations" aria-label="Sources">
+                        {citations.map(({ id, label, href }) => <li key={id}><a href={href}>{label}</a></li>)}
+                      </ul>
+                    )}
                   </li>
                 ))}
               </ol>
@@ -259,20 +313,21 @@ export function SupportLayout({ children }: { children: ReactNode }) {
                   {delivery.message}
                   {delivery.requestId && <small> Request ID {delivery.requestId}</small>}
                 </p>
-                <button
-                  type="button"
-                  className="dashboard-action"
-                  onClick={() => {
+                {delivery.action === "retry" && (
+                  <button type="button" className="dashboard-action" onClick={() => {
                     composer.current?.focus();
                     void send(messages);
-                  }}
-                >
-                  <RotateCcw size={14} aria-hidden="true" /> Retry
-                </button>
+                  }}>
+                    <RotateCcw size={14} aria-hidden="true" /> Retry
+                  </button>
+                )}
+                {delivery.action === "sign-in" && (
+                  <button type="button" className="dashboard-action" onClick={signIn}>Sign in</button>
+                )}
               </div>
             )}
           </div>
-          <footer className="support-footer">
+          {billingState === "ready" && <footer className="support-footer">
             <form className="support-composer" onSubmit={submit}>
               <textarea
                 ref={composer}
@@ -293,8 +348,9 @@ export function SupportLayout({ children }: { children: ReactNode }) {
               </button>
             </form>
             <p>AI can make mistakes. Check important details.</p>
-          </footer>
+          </footer>}
         </aside>
+        </>
       )}
     </div>
   );

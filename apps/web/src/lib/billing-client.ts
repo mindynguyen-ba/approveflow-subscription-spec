@@ -19,6 +19,8 @@ export async function billingRequest<T>(
     ...options,
   });
   const data = await response.json();
+  if (response.status === 401 && data.error_code === "AUTH_SESSION_REQUIRED" && typeof window !== "undefined")
+    window.dispatchEvent(new window.Event("approveflow:billing-session-expired"));
   if (!response.ok)
     throw new BillingResponseError(
       response.status,

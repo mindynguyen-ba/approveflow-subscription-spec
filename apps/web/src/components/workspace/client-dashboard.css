@@ -957,9 +957,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .campaign-rail {
-    border: 1px solid var(--dashboard-line);
-    border-radius: 10px;
-    margin: 0 13px 20px;
+    position: fixed;
+    z-index: 10;
+    inset: 0 0 0 auto;
+    width: min(390px, 100%);
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--dashboard-paper);
+    box-shadow: -12px 0 38px #382e2024;
   }
   .campaign-cover {
     width: min(100%, 460px);
@@ -968,6 +974,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding-top: 0;
   }
+}
+
+.campaign-work-title {
+  display: block;
+  margin-top: 3px;
+  color: var(--dashboard-muted);
 }
 
 @container workspace (max-width: 680px) {

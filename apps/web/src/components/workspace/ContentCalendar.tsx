@@ -22,7 +22,9 @@ export function ContentCalendar({
   onClear?: () => void;
 }) {
   const [mode, setMode] = useState<"Month" | "Agenda">("Month");
-  const [month, setMonth] = useState(() => new Date(Date.UTC(2026, 11, 1)));
+  const today = new Date().toISOString().slice(0, 10);
+  const todayMonth = today.slice(0, 7);
+  const [month, setMonth] = useState(() => new Date(todayMonth + "-01"));
   const year = month.getUTCFullYear();
   const index = month.getUTCMonth();
   const monthId = month.toISOString().slice(0, 7);
@@ -50,6 +52,9 @@ export function ContentCalendar({
       <div className="content-agenda-month">
         <CalendarDays size={16} aria-hidden="true" />
         <strong aria-live="polite">{monthLabel}</strong>
+        <span className="content-result-count" role="status">
+          {monthRows.length} {monthRows.length === 1 ? "item" : "items"}
+        </span>
         <div
           className="dashboard-segment"
           role="group"
@@ -61,6 +66,12 @@ export function ContentCalendar({
             onClick={() => changeMonth(-1)}
           >
             <ChevronLeft size={15} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMonth(new Date(todayMonth + "-01"))}
+          >
+            Today
           </button>
           <button
             type="button"
@@ -121,7 +132,8 @@ export function ContentCalendar({
                             : undefined
                         }
                       >
-                        <time dateTime={id} aria-label={formatContentDate(id)}>
+                        <time dateTime={id} aria-label={formatContentDate(id)}
+                          aria-current={id === today ? "date" : undefined}>
                           {date.getUTCDate()}
                         </time>
                         {itemsByDate.get(id)?.map((item) => (
@@ -146,7 +158,8 @@ export function ContentCalendar({
       {mode === "Agenda" &&
         Array.from(itemsByDate, ([day, items]) => (
           <div key={day} className="content-agenda-day">
-            <time className="content-day-stamp" dateTime={day}>
+            <time className="content-day-stamp" dateTime={day}
+              aria-current={day === today ? "date" : undefined}>
               <span>{formatContentDate(day).split(" ")[0]}</span>
               <strong>{Number(day.slice(-2))}</strong>
             </time>

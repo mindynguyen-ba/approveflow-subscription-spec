@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import { getCampaigns } from "../../lib/demo/client-dashboard";
 import { clients, statuses, type ClientId, type ContentItem, type ContentStatus } from "../../lib/demo/fixtures";
 import type { DemoProject, DemoStrategy } from "../../lib/demo/workspace-demo";
@@ -12,12 +12,50 @@ export type RecordEditor =
 
 const projectStatuses: DemoProject["status"][] = ["Not Started", "In Progress", "On Track"];
 
-export function WorkspaceRecordEditor({ editor, projects, onClose, onProject, onContent }: {
+type DraftGuard = RefObject<(() => boolean) | null>;
+
+function EditorForm({ label, onClose, onSave, guard, submitLabel, error, children }: {
+  label: string;
+  onClose: () => void;
+  onSave: (event: FormEvent<HTMLFormElement>) => void;
+  guard: DraftGuard;
+  submitLabel: string;
+  error?: string;
+  children: ReactNode;
+}) {
+  const form = useRef<HTMLFormElement>(null);
+  useLayoutEffect(() => {
+    const snapshot = () => JSON.stringify(Array.from(new FormData(form.current!).entries()));
+    const baseline = snapshot();
+    guard.current = () => snapshot() !== baseline;
+    return () => { guard.current = null; };
+  }, [guard]);
+  return (
+    <DetailPanel label={label} onClose={onClose} editor>
+      <form ref={form} className="workspace-demo-form workspace-editor-form" onSubmit={onSave}>
+        <div className="workspace-editor-fields">
+          <h2>{label}</h2>
+          {children}
+        </div>
+        <div className="workspace-editor-actions">
+          {error && <p role="alert">{error}</p>}
+          <div className="billing-actions">
+            <button className="dashboard-action filled" type="submit">{submitLabel}</button>
+            <Action onClick={onClose}>Cancel</Action>
+          </div>
+        </div>
+      </form>
+    </DetailPanel>
+  );
+}
+
+export function WorkspaceRecordEditor({ editor, projects, onClose, onProject, onContent, guard }: {
   editor: RecordEditor;
   projects: DemoProject[];
   onClose: () => void;
   onProject: (project: DemoProject) => void;
   onContent: (content: ContentItem) => void;
+  guard: DraftGuard;
 }) {
   const [client, setClient] = useState(editor.client);
   const [error, setError] = useState("");
@@ -65,21 +103,20 @@ export function WorkspaceRecordEditor({ editor, projects, onClose, onProject, on
   }
 
   return (
-    <DetailPanel label={label} onClose={onClose}>
-      <h2>{label}</h2>
-      <form className="workspace-demo-form" onSubmit={save}>
+    <EditorForm label={label} onClose={onClose} guard={guard} onSave={save} error={error}
+      submitLabel={editing ? "Save changes" : `Create ${editor.kind}`}>
         <label>{editor.kind === "project" ? "Project name" : "Content title"}
           <input name="title" defaultValue={project?.name ?? content?.title} required maxLength={120} />
         </label>
         <label>Client
-          <select value={client} disabled={editing || editor.kind === "project" || !!(editor.kind === "content" && editor.project)}
+          <select name="client" value={client} disabled={editing || editor.kind === "project" || !!(editor.kind === "content" && editor.project)}
             onChange={(event) => { setClient(event.target.value as ClientId); setProjectName(""); }}>
             {clients.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select>
         </label>
         {editor.kind === "content" && (
           <label>Project
-            <select value={projectName} onChange={(event) => setProjectName(event.target.value)}>
+            <select name="project" value={projectName} onChange={(event) => setProjectName(event.target.value)}>
               <option value="">Unassigned</option>
               {availableProjects.map(({ id, name }) => <option key={id}>{name}</option>)}
             </select>
@@ -108,20 +145,15 @@ export function WorkspaceRecordEditor({ editor, projects, onClose, onProject, on
             <label>Creative brief<textarea name="brief" rows={4} defaultValue={content?.brief} /></label>
           </>
         )}
-        {error && <p role="alert">{error}</p>}
-        <div className="billing-actions">
-          <button className="dashboard-action filled" type="submit">{editing ? "Save changes" : `Create ${editor.kind}`}</button>
-          <Action onClick={onClose}>Cancel</Action>
-        </div>
-      </form>
-    </DetailPanel>
+    </EditorForm>
   );
 }
 
-export function WorkspaceStrategyEditor({ strategy, onClose, onSave }: {
+export function WorkspaceStrategyEditor({ strategy, onClose, onSave, guard }: {
   strategy: DemoStrategy;
   onClose: () => void;
   onSave: (strategy: DemoStrategy) => void;
+  guard: DraftGuard;
 }) {
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -135,18 +167,11 @@ export function WorkspaceStrategyEditor({ strategy, onClose, onSave }: {
     });
   }
   return (
-    <DetailPanel label="Edit strategy" onClose={onClose}>
-      <h2>Edit strategy</h2>
-      <form className="workspace-demo-form" onSubmit={save}>
+    <EditorForm label="Edit strategy" onClose={onClose} guard={guard} onSave={save} submitLabel="Save strategy">
         <label>Business goal<textarea name="goal" defaultValue={strategy.goal} rows={3} /></label>
         <label>Target audience<textarea name="audience" defaultValue={strategy.audience} rows={3} /></label>
         <label>Key message<textarea name="message" defaultValue={strategy.message} rows={3} /></label>
         <label>Content pillars · one per line<textarea name="pillars" defaultValue={strategy.pillars.join("\n")} rows={4} /></label>
-        <div className="billing-actions">
-          <button className="dashboard-action filled" type="submit">Save strategy</button>
-          <Action onClick={onClose}>Cancel</Action>
-        </div>
-      </form>
-    </DetailPanel>
+    </EditorForm>
   );
 }

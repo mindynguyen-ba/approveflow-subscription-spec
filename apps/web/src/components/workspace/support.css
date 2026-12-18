@@ -1,7 +1,5 @@
 .support-frame {
-  --support-width: clamp(350px, 30vw, 420px);
-  --support-offset: 0px;
-  --support-margin: 24px;
+  --support-width: clamp(350px, 24vw, 400px);
 }
 
 .support-workspace {
@@ -10,49 +8,15 @@
 }
 
 .support-launcher {
+  color: #665347;
+  flex: none;
+}
+
+.support-backdrop {
   position: fixed;
-  z-index: 20;
-  right: max(var(--support-margin), env(safe-area-inset-right));
-  bottom: max(var(--support-margin), env(safe-area-inset-bottom));
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: #786659;
-  color: #fffdfc;
-  box-shadow: 0 4px 12px #382e2030;
-}
-
-.support-launcher:hover {
-  background: #665347;
-}
-
-.support-tooltip {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 8px);
-  padding: 5px 9px;
-  border-radius: 5px;
-  background: #252222;
-  color: white;
-  font-size: 12px;
-  white-space: nowrap;
-  visibility: hidden;
-}
-
-.support-launcher:is(:hover, :focus-visible) .support-tooltip {
-  visibility: visible;
-}
-
-body:has(dialog[open]) .support-launcher {
-  visibility: hidden;
-}
-
-.support-frame:has(.not-found-page) .support-launcher {
-  display: none;
+  inset: 0;
+  z-index: 19;
+  background: #25222255;
 }
 
 .support-panel {
@@ -244,44 +208,35 @@ body:has(dialog[open]) .support-launcher {
   background: #f5f1ed;
 }
 
-@media (width >= 1024px) {
+@media (width >= 1536px) {
   .support-frame[data-open] {
-    --support-offset: var(--support-width);
-    --support-top: 57px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--support-width);
-  }
-
-  .support-frame[data-open]:has(.strategy-shell) {
-    --support-top: 51px;
   }
 
   .support-panel {
     position: sticky;
     top: 0;
     height: 100dvh;
-    padding-top: var(--support-top);
     border-left: 1px solid var(--dashboard-line);
-    background: linear-gradient(
-      #fcfbfa 0 var(--support-top),
-      var(--dashboard-paper) var(--support-top)
-    );
-  }
-
-  .support-panel .support-header {
-    border-top: 1px solid var(--dashboard-line);
   }
 }
 
-@media (width < 1024px) {
-  body:has(.support-frame[data-open]) {
-    overflow: hidden;
-  }
-
+@media (width < 1536px) {
+  body:has(.support-frame[data-open]) { overflow: hidden; }
   .support-panel {
     position: fixed;
-    inset: 0;
+    inset: 0 0 0 auto;
+    width: min(440px, 100vw);
     height: 100dvh;
     padding-top: env(safe-area-inset-top);
   }
 }
+
+.support-transcript { grid-row: 3; }
+.support-footer { grid-row: 4; }
+.support-citations {
+  margin: 8px 0 0;
+  padding-inline-start: 18px;
+}
+.support-citations a { text-decoration: underline; }

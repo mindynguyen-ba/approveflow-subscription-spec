@@ -14,7 +14,8 @@ import {
   emptyFilters,
   type ContentView,
 } from "./WorkspaceContent";
-import { PageHeader, Portrait, Quota, StatusPill } from "./WorkspaceUI";
+import { Action, PageHeader, Quota, StatusPill } from "./WorkspaceUI";
+import { SupportLayout } from "./Support";
 import {
   getCampaigns,
   type DashboardProject,
@@ -41,7 +42,6 @@ import {
   FileText,
   Folder,
   House,
-  Search,
   Settings2,
   Sparkle,
   Target,
@@ -89,23 +89,31 @@ export default function Workspace({
   const searchInput = useRef<HTMLInputElement>(null);
   const brandButton = useRef<HTMLButtonElement>(null);
   const [workspaceMenu, setWorkspaceMenu] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const { workspace, updateWorkspace, storageError } = useDemoWorkspace();
   const { content: items, projects, guests } = workspace;
   const [billing, setBilling] = useState<BillingConnection>({
     state: billingEnabled ? "loading" : "preview",
   });
+  const billingRefresh = useRef(0);
+  const sessionExpired = useCallback(() => {
+    billingRefresh.current++;
+    setBilling({ state: "sign-in" });
+  }, []);
   const refreshBilling = useCallback(
     (signal?: AbortSignal) => {
       if (!billingEnabled) return;
+      const generation = ++billingRefresh.current;
       void billingRequest<SubscriptionContext>(
         "/workspaces/studio-agency/subscription-context",
         { signal },
       )
         .then((context) => {
-          if (!signal?.aborted) setBilling({ state: "ready", context });
+          if (!signal?.aborted && generation === billingRefresh.current)
+            setBilling({ state: "ready", context });
         })
         .catch((error) => {
-          if (signal?.aborted) return;
+          if (signal?.aborted || generation !== billingRefresh.current) return;
           const status =
             error instanceof BillingResponseError ? error.status : 0;
           setBilling({
@@ -121,23 +129,29 @@ export default function Workspace({
     [billingEnabled],
   );
   useEffect(() => {
+    if (!billingEnabled) return;
     const controller = new AbortController();
     refreshBilling(controller.signal);
-    return () => controller.abort();
-  }, [refreshBilling]);
+    const recheck = () => refreshBilling(controller.signal);
+    window.addEventListener("focus", recheck);
+    window.addEventListener("approveflow:billing-session-expired", sessionExpired);
+    return () => {
+      controller.abort();
+      window.removeEventListener("focus", recheck);
+      window.removeEventListener("approveflow:billing-session-expired", sessionExpired);
+    };
+  }, [billingEnabled, refreshBilling, sessionExpired]);
   const context = billing.state === "ready" ? billing.context : null;
   const current =
     plans.find((plan) => plan.code === context?.current_plan_id) ?? plans[1];
   const [route, setRoute] = useState<WorkspaceRoute>(initialRoute);
+  const activeRoute = useRef(initialRoute);
+  const historyIndex = useRef(0);
+  const afterHistoryRestore = useRef<(() => void) | null>(null);
   const { page } = route;
   const clientId = route.page === "Client" ? route.client : "lumi";
   const tab = route.page === "Client" ? route.tab : "Overview";
-  const [campaignName, setCampaignName] = useState<string | null>(() =>
-    initialRoute.page === "Client" && initialRoute.tab === "Overview"
-      ? getCampaigns(clients.find(({ id }) => id === initialRoute.client)!)[0]
-          .name
-      : null,
-  );
+  const campaignName = route.page === "Client" ? route.campaign ?? null : null;
   const [view, setView] = useState<ContentView>(
     initialRoute.page === "Calendar" ? "Calendar" : "Table",
   );
@@ -146,7 +160,23 @@ export default function Workspace({
   const [project, setProject] = useState<DemoProject | null>(null);
   const [editor, setEditor] = useState<RecordEditor | null>(null);
   const [editingStrategy, setEditingStrategy] = useState(false);
+  const dirtyForm = useRef<(() => boolean) | null>(null);
+  const [discardAction, setDiscardAction] = useState<(() => void) | null>(null);
+  const requestChange = useCallback((action: () => void) => {
+    if (dirtyForm.current?.()) setDiscardAction(() => action);
+    else action();
+  }, []);
+  useEffect(() => {
+    function protectDraft(event: BeforeUnloadEvent) {
+      if (!dirtyForm.current?.()) return;
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener("beforeunload", protectDraft);
+    return () => window.removeEventListener("beforeunload", protectDraft);
+  }, []);
   const applyRoute = useCallback((next: WorkspaceRoute) => {
+    activeRoute.current = next;
     setRoute(next);
     setFilters(emptyFilters);
     setView(next.page === "Calendar" ? "Calendar" : "Table");
@@ -155,20 +185,43 @@ export default function Workspace({
     setEditor(null);
     setEditingStrategy(false);
     setWorkspaceMenu(false);
-    if (next.page === "Client" && next.tab === "Overview") {
-      setCampaignName(
-        getCampaigns(clients.find(({ id }) => id === next.client)!)[0].name,
-      );
-    }
   }, []);
   useEffect(() => {
-    const restore = () => {
+    historyIndex.current = window.history.state?.approveflowIndex ?? 0;
+    window.history.replaceState({ ...window.history.state, approveflowIndex: historyIndex.current }, "");
+    const restore = (event: PopStateEvent) => {
+      if (afterHistoryRestore.current) {
+        const retry = afterHistoryRestore.current;
+        afterHistoryRestore.current = null;
+        requestChange(retry);
+        return;
+      }
       const next = routeFromPath(window.location.pathname);
-      if (next) applyRoute(next);
+      if (!next) return;
+      const index: number | undefined = event.state?.approveflowIndex;
+      if (!dirtyForm.current?.()) {
+        historyIndex.current = index ?? historyIndex.current;
+        applyRoute(next);
+        return;
+      }
+      if (index !== undefined && index !== historyIndex.current) {
+        const delta = index - historyIndex.current;
+        afterHistoryRestore.current = () => {
+          dirtyForm.current = null;
+          window.history.go(delta);
+        };
+        window.history.go(-delta);
+        return;
+      }
+      window.history.replaceState(window.history.state, "", workspacePath(activeRoute.current));
+      requestChange(() => {
+        window.history.replaceState(window.history.state, "", workspacePath(next));
+        applyRoute(next);
+      });
     };
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
-  }, [applyRoute]);
+  }, [applyRoute, requestChange]);
   useEffect(() => {
     document.documentElement.scrollTop = 0;
   }, [route]);
@@ -194,20 +247,26 @@ export default function Workspace({
   const reviewCount = items.filter(
     (item) => item.status === "In review",
   ).length;
-  const goTo = (next: WorkspaceRoute) => {
-    const path = workspacePath(next);
-    if (window.location.pathname !== path)
-      window.history.pushState(null, "", path);
-    applyRoute(next);
-  };
+  const goTo = (next: WorkspaceRoute, after?: () => void) =>
+    requestChange(() => {
+      const path = workspacePath(next);
+      if (window.location.pathname !== path)
+        window.history.pushState({ approveflowIndex: ++historyIndex.current }, "", path);
+      applyRoute(next);
+      after?.();
+    });
   const navigate = (next: Exclude<WorkspaceRoute["page"], "Client">) =>
     goTo({ page: next });
   const selectClient = (id: ClientId, next: ClientTab = "Overview") => {
-    setCampaignName(null);
     goTo({ page: "Client", client: id, tab: next });
   };
   const selectTab = (next: ClientTab) => {
     goTo({ page: "Client", client: clientId, tab: next });
+  };
+  const selectCampaign = (id: ClientId, name: string | null) => {
+    const client = clients.find(({ id: candidate }) => candidate === id);
+    if (!client || (name && !getCampaigns(client).some(({ name: candidate }) => candidate === name))) return;
+    goTo({ page: "Client", client: id, tab: "Campaigns", campaign: name ?? undefined });
   };
   const selectContent = (item: ContentItem) => {
     setProject(null);
@@ -291,11 +350,15 @@ export default function Workspace({
     { label: "Calendar", Icon: CalendarDays },
     { label: "Files", Icon: Files },
   ] as const;
+  const isEditing = Boolean(editor || editingStrategy);
   return (
+    <SupportLayout billingState={billing.state} editorOpen={isEditing} onSignIn={() => navigate("Plans & usage")}
+      onSessionExpired={sessionExpired}>
+    {(supportLauncher, supportOpen) => (
     <div
-      className={`shell workspace-shell${onClientPage ? " client-shell" : ""}${onStrategy ? " strategy-shell" : ""}`}
+      className={`shell workspace-shell${onClientPage ? " client-shell" : ""}${onStrategy ? " strategy-shell" : ""}${sidebarCollapsed ? " sidebar-collapsed" : ""}`}
     >
-      <aside className="sidebar">
+      <aside className="sidebar" data-collapsed={sidebarCollapsed || undefined} inert={isEditing || undefined}>
         <div
           className="workspace-brand-wrap"
           onBlur={(event) => {
@@ -317,6 +380,13 @@ export default function Workspace({
           </button>
           {workspaceMenu && (
             <div className="dashboard-panel workspace-brand-menu" id="workspace-brand-menu">
+              <button className="workspace-sidebar-toggle" type="button" onClick={() => {
+                setSidebarCollapsed((previous) => !previous);
+                setWorkspaceMenu(false);
+                brandButton.current?.focus();
+              }}>
+                {sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              </button>
               <button type="button" onClick={() => navigate("Settings")}><Settings2 size={16} /> Workspace settings</button>
               <button type="button" onClick={() => navigate("Plans & usage")}><CreditCard size={16} /> Plans & usage</button>
               <div>
@@ -329,24 +399,16 @@ export default function Workspace({
         <div className="workspace-name">
           <div className="avatar agency-avatar">A</div>
           <div>
-            Studio Agency<div className="sub">Agency Workspace</div>
+            Studio Agency<div className="sub">{context ? "Agency workspace" : "Portfolio preview"}</div>
           </div>
         </div>
-        {!onStrategy && (
-          <button
-            className="search sidebar-search"
-            onClick={() => searchInput.current?.focus()}
-          >
-            <Search size={14} />
-            <span>Search</span>
-            <kbd aria-hidden="true">⌘ K</kbd>
-          </button>
-        )}
         <nav className="nav-group" aria-label="Workspace navigation">
           {navs.map(({ label, Icon }) => (
             <button
               className={"nav " + (page === label ? "active" : "")}
               key={label}
+              aria-label={label}
+              title={label}
               aria-current={page === label ? "page" : undefined}
               onClick={() => navigate(label)}
             >
@@ -367,6 +429,9 @@ export default function Workspace({
                   "nav " +
                   (page === "Client" && clientId === c.id ? "active" : "")
                 }
+                aria-label={c.name}
+                title={c.name}
+                aria-current={onClientPage && clientId === c.id && tab === "Overview" ? "page" : undefined}
                 onClick={() => selectClient(c.id)}
               >
                 <span
@@ -387,50 +452,27 @@ export default function Workspace({
                   <ChevronRight className="client-nav-chevron" size={13} />
                 )}
               </button>
-              {onClientPage &&
-                clientId === c.id &&
-                (tab !== "Overview" ? (
-                  clientTabs.map((name) => {
-                    const Icon =
-                      name === "Overview"
-                        ? House
-                        : name === "Strategy & plan"
-                          ? Target
-                          : name === "Campaigns"
-                            ? Workflow
-                            : name === "Projects"
-                              ? Folder
-                              : FileText;
+              {onClientPage && clientId === c.id && !sidebarCollapsed && (
+                <div className="client-subnav" role="group" aria-label={c.name + " sections"}>
+                  {clientTabs.map((name) => {
+                    const Icon = {
+                      Overview: House,
+                      "Strategy & plan": Target,
+                      Campaigns: Workflow,
+                      Projects: Folder,
+                      Content: FileText,
+                    }[name];
                     return (
-                      <button
-                        key={name}
-                        className={`nav child${tab === name ? " active" : ""}`}
-                        onClick={() => selectTab(name)}
-                      >
+                      <button key={name} className={`nav child${tab === name ? " active" : ""}`}
+                        aria-current={tab === name ? "page" : undefined}
+                        onClick={() => selectTab(name)}>
                         <Icon size={15} />
                         {name === "Strategy & plan" ? "Strategy & Plan" : name}
                       </button>
                     );
-                  })
-                ) : (
-                  <div className="client-subnav">
-                    {getCampaigns(c)
-                      .slice(0, 2)
-                      .map((campaign) => (
-                        <button
-                          key={campaign.name}
-                          className={`nav child${campaignName === campaign.name && tab === "Overview" ? " active" : ""}`}
-                          onClick={() => {
-                            selectTab("Overview");
-                            setCampaignName(campaign.name);
-                          }}
-                        >
-                          <Folder size={15} />
-                          {campaign.name}
-                        </button>
-                      ))}
-                  </div>
-                ))}
+                  })}
+                </div>
+              )}
             </div>
           ))}
         </nav>
@@ -438,6 +480,8 @@ export default function Workspace({
           <span className="nav-label">Workspace</span>
           <button
             className={"nav " + (page === "Plans & usage" ? "active" : "")}
+            aria-label="Plans & usage"
+            title="Plans & usage"
             aria-current={page === "Plans & usage" ? "page" : undefined}
             onClick={() => navigate("Plans & usage")}
           >
@@ -486,25 +530,22 @@ export default function Workspace({
               </>
             )}
           </button>
-          <div className="sub preview-caption">
-            Portfolio preview · fictional sample data
-          </div>
+          <div className="sub preview-caption">{context ? "Fictional demo workspace" : "Portfolio preview · fictional sample data"}</div>
         </div>
       </aside>
-      <main className="main">
+      <main className="main" inert={isEditing || undefined}>
         <header className="topbar">
           <GlobalSearch
             input={searchInput}
             items={items}
             projects={projects}
             onClient={selectClient}
+            onCampaign={selectCampaign}
             onProject={(id, found) => {
-              selectClient(id, "Projects");
-              selectProject(found);
+              goTo({ page: "Client", client: id, tab: "Projects" }, () => selectProject(found));
             }}
             onContent={(item) => {
-              selectClient(item.client, "Content");
-              selectContent(item);
+              goTo({ page: "Client", client: item.client, tab: "Content" }, () => selectContent(item));
             }}
           />
           <div className="profile">
@@ -516,11 +557,17 @@ export default function Workspace({
               <Bell size={19} />
               <i />
             </button>
-            <Portrait />
-            <span className="profile-name">
-              <strong>Mai Nguyen</strong>
-              <span className="sub">Demo owner</span>
+            {supportLauncher}
+            <span className="workspace-access-status" role="status">
+              {context ? "Workspace session" :
+                billing.state === "loading" ? "Checking session…" :
+                billing.state === "error" ? "Session unverified" :
+                billing.state === "forbidden" ? "Billing restricted" : "Portfolio preview"}
             </span>
+            {billing.state === "sign-in" && page !== "Plans & usage" && (
+              <button className="dashboard-action workspace-signin" type="button"
+                onClick={() => navigate("Plans & usage")}>Sign in</button>
+            )}
           </div>
         </header>
         {storageError && <p role="alert" className="workspace-storage-error">Workspace changes could not be saved in this browser.</p>}
@@ -530,11 +577,12 @@ export default function Workspace({
             client={selectedClient}
             tab={tab}
             campaignName={campaignName}
+            showDetails={!isEditing && !supportOpen && !detail && !project}
             content={clientContent}
             projects={clientProjects.map(projectView)}
             plan={current}
             onTab={selectTab}
-            onCampaign={setCampaignName}
+            onCampaign={(name) => selectCampaign(clientId, name)}
             onContent={selectContent}
             onProject={(next) => {
               const found = clientProjects.find(({ name }) => name === next.name);
@@ -638,15 +686,16 @@ export default function Workspace({
         )}
       </main>
       {editingStrategy && <WorkspaceStrategyEditor
+        guard={dirtyForm}
         strategy={workspace.strategy?.[clientId] ?? selectedClient}
-        onClose={() => setEditingStrategy(false)}
+        onClose={() => requestChange(() => setEditingStrategy(false))}
         onSave={(strategy) => {
           updateWorkspace((previous) => ({ ...previous, strategy: { ...previous.strategy, [clientId]: strategy } }));
           setEditingStrategy(false);
         }}
       />}
-      {editor && <WorkspaceRecordEditor editor={editor} projects={projects} onClose={() => setEditor(null)} onContent={saveContent} onProject={saveProject} />}
-      {!editor && detail && (
+      {editor && <WorkspaceRecordEditor guard={dirtyForm} editor={editor} projects={projects} onClose={() => requestChange(() => setEditor(null))} onContent={saveContent} onProject={saveProject} />}
+      {!isEditing && !supportOpen && detail && (
         <ContentDetails
           key={detail.id}
           item={detail}
@@ -656,13 +705,13 @@ export default function Workspace({
             updateWorkspace((previous) => ({ ...previous, content: previous.content.filter(({ id }) => id !== detail.id) }));
             setDetail(null);
           }}
-          onCampaign={() => {
-            selectClient(detail.client, "Campaigns");
-            setCampaignName(detail.campaign);
-          }}
+          onCampaign={getCampaigns(clients.find(({ id }) => id === detail.client)!)
+            .some(({ name }) => name === detail.campaign)
+            ? () => selectCampaign(detail.client, detail.campaign)
+            : undefined}
         />
       )}
-      {!editor && project && (
+      {!isEditing && !supportOpen && project && (
         <ProjectDetails
           key={project.id}
           id={project.id}
@@ -678,6 +727,39 @@ export default function Workspace({
           }}
         />
       )}
+      {discardAction && <DiscardDialog onKeep={() => setDiscardAction(null)} onDiscard={() => {
+        setDiscardAction(null);
+        discardAction();
+      }} />}
     </div>
+    )}
+    </SupportLayout>
+  );
+}
+
+function DiscardDialog({ onKeep, onDiscard }: { onKeep: () => void; onDiscard: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    const previous = document.activeElement;
+    if (typeof element?.showModal === "function") element.showModal();
+    else element?.setAttribute("open", "");
+    keep.current?.focus();
+    return () => {
+      if (element?.open && typeof element.close === "function") element.close();
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+    };
+  }, []);
+  return (
+    <dialog ref={dialog} className="workspace-discard-dialog" aria-labelledby="discard-title"
+      onCancel={(event) => { event.preventDefault(); onKeep(); }}>
+      <h2 id="discard-title">Discard unsaved changes?</h2>
+      <p>Your edits will be lost if you leave this form.</p>
+      <div className="billing-actions">
+        <button ref={keep} type="button" className="dashboard-action filled" onClick={onKeep}>Keep editing</button>
+        <Action onClick={onDiscard}>Discard changes</Action>
+      </div>
+    </dialog>
   );
 }

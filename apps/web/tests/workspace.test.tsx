@@ -20,9 +20,6 @@ const { render, screen, fireEvent, cleanup, within, waitFor } = await import(
 const { default: Workspace } = await import(
   "../src/components/workspace/Workspace.tsx"
 );
-const { SupportLayout } = await import(
-  "../src/components/workspace/Support.tsx"
-);
 const { UpgradeProgress } = await import(
   "../src/components/workspace/UpgradeFlow.tsx"
 );
@@ -32,6 +29,7 @@ const { default: SandboxPayment } = await import(
 const { POST: supportUnavailable } = await import(
   "../src/app/api/support/route.ts"
 );
+const { routeFromPath } = await import("../src/lib/workspace-routes.ts");
 afterEach(() => {
   cleanup();
   window.history.replaceState(null, "", "/");
@@ -57,17 +55,6 @@ test("Client dashboard opens campaign details from timeline and keeps client nav
   fireEvent.click(
     within(clients).getByRole("button", { name: /Lumi Cosmetics/ }),
   );
-  const overviewRail = screen.getByRole("complementary", {
-    name: "Campaign details",
-  });
-  assert.ok(
-    within(overviewRail).getByRole("heading", { name: "Holiday Campaign" }),
-  );
-  fireEvent.click(
-    within(overviewRail).getByRole("button", {
-      name: "Close campaign details",
-    }),
-  );
   assert.equal(
     screen.queryByRole("complementary", { name: "Campaign details" }),
     null,
@@ -78,10 +65,12 @@ test("Client dashboard opens campaign details from timeline and keeps client nav
   assert.ok(screen.getByRole("heading", { name: "Campaign List" }));
   fireEvent.click(screen.getByRole("button", { name: "Timeline" }));
   fireEvent.click(
-    screen.getByRole("button", { name: /Skincare Routine Tips, Oct/ }),
+    screen.getByRole("button", { name: /Always-on Content, Oct/ }),
   );
   const rail = screen.getByRole("complementary", { name: "Campaign details" });
   assert.ok(within(rail).getByRole("heading", { name: "Always-on Content" }));
+  assert.equal(window.location.pathname, "/clients/lumi/campaigns/Always-on%20Content");
+  assert.equal(routeFromPath(window.location.pathname)?.page, "Client");
   fireEvent.click(within(rail).getByRole("button", { name: "Timeline" }));
   assert.ok(within(rail).getByText("Nov 30, 2026"));
 });
@@ -110,7 +99,8 @@ test("Content filter, board view, detail and close", () => {
     null,
   );
 });
-test("Calendar and client content use the same schedule and filters", () => {
+test("Calendar and client content use the same schedule and filters", (context) => {
+  context.mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-18T12:00:00Z") });
   render(<Workspace />);
   const workspace = screen.getByRole("navigation", {
     name: "Workspace navigation",
@@ -382,7 +372,8 @@ test("Global search opens project context and the associated content filter", ()
   );
 });
 
-test("Calendar month and agenda open the same content without resetting filters", () => {
+test("Calendar month and agenda open the same content without resetting filters", (context) => {
+  context.mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-18T12:00:00Z") });
   render(<Workspace />);
   fireEvent.click(screen.getByRole("button", { name: "Calendar" }));
   fireEvent.change(screen.getByLabelText("Filter client"), {
@@ -408,51 +399,81 @@ test("Calendar month and agenda open the same content without resetting filters"
     }),
     null,
   );
+  fireEvent.click(within(calendar).getByRole("button", { name: "Next month" }));
+  const january = screen.getByRole("region", { name: "January content schedule" });
+  assert.ok(within(january).getByText("0 items"));
+  fireEvent.click(within(january).getByRole("button", { name: "Today" }));
+  const december = screen.getByRole("region", { name: "December content schedule" });
+  fireEvent.click(within(december).getByRole("button", { name: "Month" }));
+  assert.equal(december.querySelector('[aria-current="date"]')?.getAttribute("datetime"), "2026-12-18");
+  assert.ok(within(december).getByText("2 items"));
+});
+
+test("Search distinguishes campaigns from projects and restores a campaign deep link", () => {
+  render(<Workspace />);
+  const search = screen.getByRole("searchbox", { name: "Search workspace" });
+  fireEvent.focus(search);
+  fireEvent.change(search, { target: { value: "holiday" } });
+  assert.ok(screen.getByRole("region", { name: "Projects" }));
+  const campaigns = screen.getByRole("region", { name: "Campaigns" });
+  fireEvent.click(within(campaigns).getByRole("button", { name: /Holiday Campaign/ }));
+  const path = "/clients/lumi/campaigns/Holiday%20Campaign";
+  assert.equal(window.location.pathname, path);
+  assert.ok(screen.getByRole("heading", { name: "Holiday Campaign" }));
+  assert.ok(screen.getByText("Holiday Collection Launch"));
+  assert.equal(routeFromPath("/clients/maison/campaigns/Holiday%20Campaign"), undefined);
+  cleanup();
+  render(<Workspace initialRoute={routeFromPath(path)} />);
+  assert.ok(screen.getByRole("complementary", { name: "Campaign details" }));
+  fireEvent.click(within(screen.getByRole("navigation", { name: "Client navigation" }))
+    .getByRole("button", { name: "Maison Living" }));
+  assert.equal(window.location.pathname, "/clients/maison");
+  assert.equal(screen.queryByRole("complementary", { name: "Campaign details" }), null);
 });
 
 test("AP Support keeps a draft across routes, retries the real unavailable response and restores focus", async (context) => {
   const pending: Array<() => void> = [];
   const timeoutRequestId = "ba140a86-6232-48b3-b1fc-2c91292b3835";
   let supportCalls = 0;
-  const requests = context.mock.method(
+  const requestBodies: RequestInit[] = [];
+  context.mock.method(
     globalThis,
     "fetch",
-    (_input: unknown, _init: RequestInit) =>
-      new Promise<Response>((resolve) => {
+    (path: string, init: RequestInit) => {
+      if (path !== "/api/support") return Promise.resolve(Response.json(memberContext));
+      requestBodies.push(init);
+      return new Promise<Response>((resolve) => {
         const first = ++supportCalls === 1;
         pending.push(async () => resolve(first ? Response.json({ error: "private provider detail" }, {
           status: 504, headers: { "X-Request-ID": timeoutRequestId },
         }) : await supportUnavailable(new Request("http://localhost/api/support", { method: "POST" }))));
-      }),
+      });
+    },
   );
-  render(
-    <SupportLayout>
-      <Workspace />
-    </SupportLayout>,
-  );
+  render(<Workspace billingEnabled />);
+  await screen.findByText("Workspace session");
   fireEvent.click(screen.getByRole("button", { name: "Open AP Support" }));
   assert.equal(screen.queryByRole("button", { name: "Open AP Support" }), null);
   fireEvent.click(
     screen.getByRole("button", { name: "How do I upgrade my plan?" }),
   );
-  fireEvent.click(screen.getByRole("button", { name: "Plans & usage" }));
+  fireEvent.click(within(screen.getByRole("navigation", { name: "Settings" })).getByRole("button", { name: "Plans & usage" }));
   const composer = screen.getByRole("textbox", {
     name: "Message AP Support",
   }) as HTMLTextAreaElement;
   assert.equal(composer.value, "How do I upgrade my plan?");
   fireEvent.click(screen.getByRole("button", { name: "Send message" }));
   assert.ok(screen.getByText("Sending…"));
-  assert.equal(requests.mock.callCount(), 1);
-  assert.equal(requests.mock.calls[0].arguments[0], "/api/support");
+  assert.equal(requestBodies.length, 1);
   pending.shift()?.();
   await waitFor(() => assert.match(screen.getByRole("alert").textContent ?? "", /took too long/));
   assert.ok(screen.getByText(`Request ID ${timeoutRequestId}`));
   assert.equal(screen.queryByText("private provider detail"), null);
   fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-  assert.equal(requests.mock.callCount(), 2);
+  assert.equal(requestBodies.length, 2);
   assert.deepEqual(
-    requests.mock.calls[0].arguments[1]?.body,
-    requests.mock.calls[1].arguments[1]?.body,
+    requestBodies[0].body,
+    requestBodies[1].body,
   );
   pending.shift()?.();
   await waitFor(() => assert.match(screen.getByRole("alert").textContent ?? "", /currently unavailable/));
@@ -466,4 +487,54 @@ test("AP Support keeps a draft across routes, retries the real unavailable respo
   assert.ok(screen.getByRole("list", { name: "Conversation" }));
   fireEvent.click(screen.getByRole("button", { name: "New chat" }));
   assert.ok(screen.getByRole("heading", { name: "How can we help?" }));
+});
+
+test("Content editor keeps unsaved fields, discards by confirmation and closes pristine", () => {
+  render(<Workspace initialRoute={{ page: "All content" }} />);
+  const openEditor = () => fireEvent.click(screen.getByRole("button", { name: "New content" }));
+  openEditor();
+  const title = screen.getByLabelText<HTMLInputElement>("Content title");
+  const brief = screen.getByLabelText<HTMLTextAreaElement>("Creative brief");
+  fireEvent.change(title, { target: { value: "Working title" } });
+  fireEvent.change(brief, { target: { value: "Draft brief" } });
+  fireEvent.click(screen.getByRole("button", { name: "Close new content" }));
+  assert.ok(screen.getByRole("dialog", { name: "Discard unsaved changes?" }));
+  fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+  assert.equal(title.value, "Working title");
+  assert.equal(brief.value, "Draft brief");
+  fireEvent.keyDown(brief, { key: "Escape" });
+  fireEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+  openEditor();
+  assert.equal(screen.getByLabelText<HTMLInputElement>("Content title").value, "");
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  assert.equal(screen.queryByRole("dialog"), null);
+});
+
+test("Support uses workspace access state, renders citations and clears answers on session expiry", async (context) => {
+  let expired = false;
+  let calls = 0;
+  const requestId = "ba140a86-6232-48b3-b1fc-2c91292b3835";
+  context.mock.method(globalThis, "fetch", async (path: string) => {
+    if (path !== "/api/support") return Response.json(memberContext);
+    calls++;
+    return expired
+      ? Response.json({}, { status: 401, headers: { "X-Request-ID": requestId } })
+      : Response.json({ reply: "Basic is active.", citations: [{ id: "current-plan", label: "Current plan", href: "/plans" }] });
+  });
+  render(<Workspace billingEnabled />);
+  await screen.findByText("Workspace session");
+  fireEvent.click(screen.getByRole("button", { name: "Open AP Support" }));
+  const send = () => {
+    fireEvent.change(screen.getByRole("textbox", { name: "Message AP Support" }), { target: { value: "Current plan?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+  };
+  send();
+  assert.equal((await screen.findByRole("link", { name: "Current plan" })).getAttribute("href"), "/plans");
+  expired = true;
+  send();
+  await screen.findByText(`Request ID ${requestId}`);
+  assert.equal(screen.queryByText("Basic is active."), null);
+  assert.equal(screen.queryByRole("button", { name: "Retry" }), null);
+  assert.equal(screen.queryByRole("textbox", { name: "Message AP Support" }), null);
+  assert.equal(calls, 2);
 });
