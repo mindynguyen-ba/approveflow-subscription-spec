@@ -1,6 +1,6 @@
 # Supabase database foundation
 
-The catalogue migration and `seed.sql` define three plans with 19 entitlements per plan. The Journey 1 runtime migrations add workspace billing, payments, activation records, retry idempotency, and durable callback outcomes. The hosted demo ledger has the four migrations through `20261217000100`. The latest activation and callback migration is present in the working tree and needs to be included in the release candidate. [Hosted ledger and verification](../docs/11-live-demo/j1-hosted-migration.md)
+The catalogue migration and `seed.sql` define three plans with 19 entitlements per plan. The Journey 1 runtime migrations add workspace billing, payments, activation records, retry idempotency, and durable callback outcomes. The hosted demo ledger has the four migrations through `20261217000100`. All four migrations, including the activation and callback migration, are tracked in the Release 1 candidate. [Hosted ledger and verification](../docs/11-live-demo/j1-hosted-migration.md)
 
 The application uses `approveflow_runtime` with membership checks at the API boundary. The dedicated Grafana reader has a separate five-workspace scope through reviewed views. [Hosted reader verification](../docs/11-live-demo/j1-grafana-hosted-verification.md)
 

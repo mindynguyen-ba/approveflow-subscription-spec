@@ -4,7 +4,7 @@
 >
 > Evidence status: **BASELINED — SIMULATION** / **DESIGNED — NOT EXECUTED** unless a source section states otherwise.
 
-## Live demo extension — Day 3 pre-release preparation
+## Live demo extension — Release 1 review
 
 The original BA specification below remains the baselined Confluence/Jira-derived simulation. The live demo extension is independently authored and does not change the baseline source manifest or its evidence labels.
 
@@ -16,9 +16,9 @@ The original BA specification below remains the baselined Confluence/Jira-derive
 | [Database](supabase/README.md) | Hosted demo migrations and SQL-01–05 verified with synthetic fixtures. |
 | [UAT and PO acceptance](docs/11-live-demo/test-evidence.md#human-uat--journey-1--17-december-2026-ict) | Human UAT-01–04 passed on the local app connected to hosted Supabase. |
 | [Operations](docs/11-live-demo/j1-subscription-operations.md) | Local Grafana reads scoped hosted traces. Local Loki supplies runtime diagnostics. |
-| [Release checklist](docs/11-live-demo/day-3-pre-release.md) | Release candidate, environment gates, latest evidence and known limitations. |
+| [Release 1 handoff](docs/11-live-demo/release-1-overnight-handoff.md) | Local RC2, regression evidence, protected Preview blockers and final approval checklist. |
 
-Release Approval is pending. The demo evidence uses synthetic accounts and simulated payments.
+Release remains **HOLD**. The existing protected Preview runs RC1. The demo evidence uses synthetic accounts and simulated payments.
 
 ## Role-based reading path
 
