@@ -89,7 +89,7 @@ test("Content filter, board view, detail and close", () => {
   fireEvent.click(
     within(
       screen.getByRole("navigation", { name: "Workspace navigation" }),
-    ).getByRole("button", { name: "All content" }),
+    ).getByRole("button", { name: "Content" }),
   );
   fireEvent.change(screen.getByLabelText("Filter client"), {
     target: { value: "lumi" },
@@ -151,11 +151,7 @@ test("Workspace plan comparison opens read-only billing views", () => {
   render(<Workspace />);
   fireEvent.click(screen.getByRole("button", { name: "Plans & usage" }));
   assert.ok(screen.getByRole("heading", { name: "Plans & usage" }));
-  assert.equal(
-    (screen.getByRole("button", { name: "Current plan" }) as HTMLButtonElement)
-      .disabled,
-    true,
-  );
+  assert.ok(screen.getByText("Current", { exact: true }));
   fireEvent.click(screen.getByRole("button", { name: "Review downgrade" }));
   assert.equal(window.location.pathname, "/plans/review/starter");
   assert.ok(screen.getByText(/Sample usage exceeds Starter limits/));
@@ -175,7 +171,7 @@ test("Workspace plan comparison opens read-only billing views", () => {
   );
   fireEvent.click(screen.getByRole("button", { name: "Back to plans" }));
   fireEvent.click(
-    screen.getByRole("button", { name: "View payment recovery" }),
+    screen.getByRole("button", { name: "Payment & recovery details" }),
   );
   assert.ok(
     screen.getByRole("heading", { name: "Payment status unavailable" }),
@@ -232,6 +228,7 @@ test("Project and content edits update the list and their right-side pages", () 
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
   panel = screen.getByRole("complementary", { name: "Content details" });
   assert.ok(within(panel).getByRole("heading", { name: "Final deliverable" }));
+  fireEvent.click(within(panel).getByLabelText("Content actions"));
   fireEvent.click(within(panel).getByRole("button", { name: "Delete content" }));
   fireEvent.click(within(panel).getByRole("button", { name: "Confirm removal" }));
   assert.equal(screen.queryByRole("complementary", { name: "Content details" }), null);
@@ -416,6 +413,9 @@ test("Calendar month and agenda open the same content without resetting filters"
   const december = screen.getByRole("region", { name: "December content schedule" });
   fireEvent.click(within(december).getByRole("button", { name: "Month" }));
   assert.equal(december.querySelector('[aria-current="date"]')?.getAttribute("datetime"), "2026-12-18");
+  fireEvent.click(within(december).getByRole("button", { name: "Select Dec 21" }));
+  assert.equal(within(december).getByRole("button", { name: "Select Dec 21" }).getAttribute("aria-pressed"), "true");
+  assert.equal(december.querySelector('[aria-current="date"]')?.getAttribute("datetime"), "2026-12-18");
   assert.ok(within(december).getByText("2 items"));
   context.mock.timers.setTime(Date.parse("2027-01-01T00:00:00Z"));
   fireEvent.click(within(december).getByRole("button", { name: "Today" }));
@@ -580,4 +580,31 @@ test("Support uses workspace access state, renders citations and clears answers 
   assert.equal(screen.queryByRole("button", { name: "Retry" }), null);
   assert.equal(screen.queryByRole("textbox", { name: "Message AP Support" }), null);
   assert.equal(calls, 2);
+});
+
+
+test("Subscription summary uses authenticated status, singular membership and same-request recovery", async (context) => {
+  const requestId = "00000000-0000-0000-0000-000000000035";
+  const change = {
+    change_request_id: requestId,
+    source_plan_id: "TIER_BASIC",
+    target_plan_id: "TIER_PRO",
+    current_plan_id: "TIER_BASIC",
+    status: "ACTIVATION_FAILED",
+    payment_session_url: null,
+  };
+  const request = context.mock.method(globalThis, "fetch", async (url: string) =>
+    url.includes("/change-requests/")
+      ? Response.json(change)
+      : Response.json({ ...memberContext, billable_members: 1, can_manage_billing: true, open_change: change }),
+  );
+  render(<Workspace billingEnabled initialRoute={{ page: "Plans & usage" }} />);
+  await screen.findByRole("heading", { name: "Current subscription" });
+  assert.ok(screen.getByText("1 active paid member"));
+  assert.ok(screen.getByText("Excl. VAT"));
+  assert.equal(screen.queryByRole("button", { name: "Retry payment" }), null);
+  fireEvent.click(screen.getByRole("button", { name: "Review activation recovery" }));
+  await screen.findByRole("button", { name: "Retry activation" });
+  assert.equal(window.location.pathname, "/plans/status/" + requestId);
+  assert.ok(request.mock.calls.some(({ arguments: [url] }) => url === "/api/change-requests/" + requestId));
 });

@@ -76,7 +76,7 @@ export function WorkspaceFiles({ target }: { target?: AttachmentTarget }) {
 
   return (
     <div className={target ? "workspace-file-box" : "workspace-stack"}>
-      {!target && <PageHeader icon={Files} title="Files" description="Browse documents and attachments saved in this browser." />}
+      {!target && <PageHeader title="Files" description="Browse documents and attachments saved in this browser." />}
       <section className="dashboard-panel workspace-section">
         <div className="workspace-demo-toolbar">
           <span className="muted">{target ? "Attachments · stored in this browser" : `${visible.length} files · local demo`}</span>

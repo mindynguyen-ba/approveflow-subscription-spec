@@ -13,7 +13,7 @@ import {
   type SandboxPaymentMethod,
 } from "../../lib/billing-types";
 import { vnd } from "../../lib/entitlements/catalogue";
-import { Action, PanelHeading } from "./WorkspaceUI";
+import { Action } from "./WorkspaceUI";
 
 const methods = {
   BANK_TRANSFER: ["Bank transfer", "Simulate a transfer confirmation.", Landmark],
@@ -70,10 +70,10 @@ export default function SandboxPayment({ attemptId }: { attemptId: string }) {
     <main className="workspace-shell sandbox-payment">
       <header className="sandbox-header">
         <CreditCard size={20} /> Demo payment processor{" "}
-        <span className="client-badge sand">Sandbox only</span>
+        <span className="client-badge">Sandbox only</span>
       </header>
       <section className="dashboard-panel workspace-section">
-        <PanelHeading icon={CreditCard}>Payment checkout</PanelHeading>
+        <h1 className="sandbox-title">Demo checkout</h1>
         <p>Choose a test payment method. No real payment details are needed.</p>
         {checkout ? (
           <>
@@ -81,6 +81,7 @@ export default function SandboxPayment({ attemptId }: { attemptId: string }) {
               <span>Amount due</span>
               <strong>{vnd(checkout.amount)}</strong>
             </div>
+            {!checkout.pending && <p role="status" className="sandbox-closed">This attempt is closed. Open the upgrade status to see its result.</p>}
             {checkout.pending && (
               <>
                 <fieldset className="sandbox-methods" disabled={busy}>
@@ -96,6 +97,7 @@ export default function SandboxPayment({ attemptId }: { attemptId: string }) {
                     );
                   })}
                 </fieldset>
+                {error && <p className="form-error" role="alert">{error}</p>}
                 <div className="billing-actions">
                   <Action primary disabled={busy || !method} onClick={() => void complete("SUCCESSFUL")}>
                     {busy ? "Processing…" : "Confirm demo payment"}
@@ -116,7 +118,7 @@ export default function SandboxPayment({ attemptId }: { attemptId: string }) {
         ) : (
           !error && <p role="status">Loading demo checkout…</p>
         )}
-        {error && <p role="alert">{error}</p>}
+        {error && !checkout?.pending && <p className="form-error" role="alert">{error}</p>}
         {!checkout && (
           <a className="dashboard-action" href="/plans">
             Back to plans

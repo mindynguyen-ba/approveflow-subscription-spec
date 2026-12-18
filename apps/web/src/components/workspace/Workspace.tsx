@@ -14,7 +14,7 @@ import {
   emptyFilters,
   type ContentView,
 } from "./WorkspaceContent";
-import { Action, PageHeader, Quota, StatusPill } from "./WorkspaceUI";
+import { Action, PageHeader, StatusPill } from "./WorkspaceUI";
 import { SupportLayout } from "./Support";
 import {
   getCampaigns,
@@ -30,14 +30,11 @@ import {
   type WorkspaceRoute,
 } from "../../lib/workspace-routes";
 import {
-  ArrowUpRight,
-  Bell,
   CalendarDays,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   CreditCard,
-  Crown,
   Files,
   FileText,
   Folder,
@@ -56,24 +53,20 @@ import {
 import type { SubscriptionContext } from "../../lib/billing-types";
 import {
   clients,
-  usage,
   type ContentItem,
   type ClientId,
 } from "../../lib/demo/fixtures";
 
 const contentPages = {
   "All content": {
-    icon: Files,
     title: "Content library",
     description: "Browse content across clients, campaigns and projects.",
   },
   Approvals: {
-    icon: CheckCircle2,
     title: "Review queue",
     description: "Review content statuses and open briefs across your clients.",
   },
   Calendar: {
-    icon: CalendarDays,
     title: "Content schedule",
     description: "Track upcoming content deadlines across the workspace.",
   },
@@ -222,9 +215,10 @@ export default function Workspace({
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, [applyRoute, requestChange]);
+  const viewPath = route.page === "Client" ? workspacePath({ ...route, campaign: undefined }) : workspacePath(route);
   useEffect(() => {
     document.documentElement.scrollTop = 0;
-  }, [route]);
+  }, [viewPath]);
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -238,15 +232,8 @@ export default function Workspace({
   const selectedClient = clients.find((c) => c.id === clientId)!;
   const onClientPage = page === "Client";
   const onStrategy = onClientPage && tab === "Strategy & plan";
-  const showUpgradeCard =
-    onClientPage &&
-    !onStrategy &&
-    (billingEnabled ? Boolean(context?.can_upgrade) : current.code !== "TIER_PRO");
   const isContentPage =
     page === "All content" || page === "Approvals" || page === "Calendar";
-  const reviewCount = items.filter(
-    (item) => item.status === "In review",
-  ).length;
   const goTo = (next: WorkspaceRoute, after?: () => void) =>
     requestChange(() => {
       const path = workspacePath(next);
@@ -344,11 +331,10 @@ export default function Workspace({
     },
   };
   const navs = [
-    { label: "Home", Icon: House },
-    { label: "All content", Icon: Files },
-    { label: "Approvals", Icon: CheckCircle2 },
-    { label: "Calendar", Icon: CalendarDays },
-    { label: "Files", Icon: Files },
+    { page: "Home", label: "Overview", Icon: House },
+    { page: "Approvals", label: "Approvals", Icon: CheckCircle2 },
+    { page: "All content", label: "Content", Icon: FileText },
+    { page: "Calendar", label: "Calendar", Icon: CalendarDays },
   ] as const;
   const isEditing = Boolean(editor || editingStrategy);
   return (
@@ -403,19 +389,20 @@ export default function Workspace({
           </div>
         </div>
         <nav className="nav-group" aria-label="Workspace navigation">
-          {navs.map(({ label, Icon }) => (
+          <span className="nav-label">Work</span>
+          {navs.map(({ page: destination, label, Icon }) => (
             <button
-              className={"nav " + (page === label ? "active" : "")}
+              className={"nav " + (page === destination ? "active" : "")}
               key={label}
               aria-label={label}
               title={label}
-              aria-current={page === label ? "page" : undefined}
-              onClick={() => navigate(label)}
+              aria-current={page === destination ? "page" : undefined}
+              onClick={() => navigate(destination)}
             >
               <Icon size={17} />
               {label}
               {label === "Approvals" && (
-                <span className="count">{reviewCount}</span>
+                <span className="count">{queue.length}</span>
               )}
             </button>
           ))}
@@ -440,7 +427,6 @@ export default function Workspace({
                     width: 21,
                     height: 21,
                     fontSize: 9,
-                    background: c.color + "66",
                   }}
                 >
                   {c.initials}
@@ -478,6 +464,9 @@ export default function Workspace({
         </nav>
         <nav className="nav-group" aria-label="Settings">
           <span className="nav-label">Workspace</span>
+          <button type="button" className={"nav " + (page === "Files" ? "active" : "")}
+            aria-label="Files" title="Files" aria-current={page === "Files" ? "page" : undefined}
+            onClick={() => navigate("Files")}><Files size={17} aria-hidden="true" /> Files</button>
           <button
             className={"nav " + (page === "Plans & usage" ? "active" : "")}
             aria-label="Plans & usage"
@@ -489,49 +478,6 @@ export default function Workspace({
             Plans & usage
           </button>
         </nav>
-        <div className="sidebar-bottom">
-          <button
-            className={`plan-link${showUpgradeCard ? " upgrade-card" : ""}`}
-            onClick={() => navigate("Plans & usage")}
-          >
-            {showUpgradeCard ? (
-              <>
-                <strong>Upgrade to Pro</strong>
-                <span>
-                  Unlock advanced features
-                  <br />
-                  for your agency.
-                </span>
-                <span className="upgrade-card-action">
-                  View plans <ArrowUpRight size={13} />
-                </span>
-              </>
-            ) : (
-              <>
-                <div className="spread">
-                  <strong>
-                    <Crown size={15} /> {current.name} Plan
-                  </strong>
-                  <ArrowUpRight size={15} />
-                </div>
-                <p className="small muted">
-                  {context
-                    ? "Workspace · active projects"
-                    : "Sample workspace · active projects"}
-                </p>
-                {context && !context.usage ? (
-                  <span className="small muted">Usage unavailable</span>
-                ) : (
-                  <Quota
-                    used={context?.usage?.projects ?? usage.projects}
-                    limit={current.projects}
-                  />
-                )}
-              </>
-            )}
-          </button>
-          <div className="sub preview-caption">{context ? "Fictional demo workspace" : "Portfolio preview · fictional sample data"}</div>
-        </div>
       </aside>
       <main className="main" inert={isEditing || undefined}>
         <header className="topbar">
@@ -549,14 +495,6 @@ export default function Workspace({
             }}
           />
           <div className="profile">
-            <button
-              className="icon-btn notification-button"
-              aria-label="Open approvals"
-              onClick={() => navigate("Approvals")}
-            >
-              <Bell size={19} />
-              <i />
-            </button>
             {supportLauncher}
             <span className="workspace-access-status" role="status">
               {context ? "Workspace session" :
@@ -606,13 +544,9 @@ export default function Workspace({
         ) : (
           <div className="workspace-body">
             {page === "Home" && (
-              <AgencyHome
-                onClient={selectClient}
-                onContent={selectContent}
-                onNavigate={navigate}
-                plan={current}
-                items={items}
-              />
+              <AgencyHome onClient={selectClient} onContent={selectContent}
+                onApprovals={() => navigate("Approvals")} items={items} reviewItems={queue}
+                projectCount={projects.length} />
             )}
             {page === "Files" && <WorkspaceFiles />}
             {page === "Settings" && (
@@ -625,13 +559,12 @@ export default function Workspace({
             {isContentPage && (
               <div className="workspace-stack">
                 <PageHeader
-                  icon={contentPages[page].icon}
-                  title={page}
+                  title={page === "All content" ? "Content" : page}
                   description={contentPages[page].description}
                 >
                   {page === "Approvals" && (
                     <StatusPill tone="amber">
-                      {reviewCount} in review
+                      {queue.length} in queue
                     </StatusPill>
                   )}
                 </PageHeader>

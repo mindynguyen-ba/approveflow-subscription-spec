@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Check,
   CheckCircle2,
@@ -67,7 +68,6 @@ export function BillingSignIn() {
   return (
     <div className="workspace-stack">
       <PageHeader
-        icon={CreditCard}
         title="Plans & usage"
         description="Manage your workspace subscription."
       />
@@ -220,7 +220,6 @@ export function UpgradeQuote({
   return (
     <div className="workspace-stack">
       <PageHeader
-        icon={ArrowUpRight}
         title="Upgrade to Pro"
         description="Review pricing before you confirm."
       />
@@ -260,7 +259,7 @@ export function UpgradeQuote({
           <div className="billing-review-grid">
             <section className="dashboard-panel workspace-section">
               <PanelHeading icon={ArrowUpRight}>Upgrade preview</PanelHeading>
-              <h3>Basic → Pro</h3>
+              <p className="quote-transition"><strong>Basic</strong><ArrowRight size={14} aria-hidden="true" /><strong>Pro</strong></p>
               <dl className="billing-facts">
                 <div>
                   <dt>Current price per paid member</dt>
@@ -493,7 +492,6 @@ export function UpgradeProgress({
   return (
     <div className="workspace-stack">
       <PageHeader
-        icon={ArrowUpRight}
         title="Upgrade status"
         description="Basic → Pro"
       />
@@ -523,7 +521,7 @@ export function UpgradeProgress({
               <StatusPill tone={copy[2]}>{copy[0]}</StatusPill>
             </div>
             <div className="upgrade-status-message">
-              <h3>{current?.name} is active</h3>
+              <h3>{current ? `${current.name} is active` : "Current plan unavailable"}</h3>
               <p>{copy[1]}</p>
             </div>
             <div className="upgrade-status-actions">
@@ -539,7 +537,7 @@ export function UpgradeProgress({
               )}
               {(activationFailed || change.status === "ACTIVATION_PENDING") && (
                 <Action primary disabled={busy} onClick={() => void retry("activation-attempts")}>
-                  Retry activation
+                  {activationFailed ? "Retry activation" : "Resume activation"}
                 </Action>
               )}
               {applied && <Action primary onClick={onHome}>Go to workspace</Action>}

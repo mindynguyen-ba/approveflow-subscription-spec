@@ -105,6 +105,8 @@ export function WorkspaceRecordEditor({ editor, projects, onClose, onProject, on
   return (
     <EditorForm label={label} onClose={onClose} guard={guard} onSave={save} error={error}
       submitLabel={editing ? "Save changes" : `Create ${editor.kind}`}>
+      <fieldset className="editor-section">
+        <legend>Identity</legend>
         <label>{editor.kind === "project" ? "Project name" : "Content title"}
           <input name="title" defaultValue={project?.name ?? content?.title} required maxLength={120} />
         </label>
@@ -135,16 +137,24 @@ export function WorkspaceRecordEditor({ editor, projects, onClose, onProject, on
             {(editor.kind === "project" ? projectStatuses : statuses).map((status) => <option key={status}>{status}</option>)}
           </select>
         </label>
+        {editor.kind === "content" && <label>Channel<input name="channel" defaultValue={content?.channel} maxLength={80} required /></label>}
+      </fieldset>
+      <fieldset className="editor-section">
+        <legend>{editor.kind === "project" ? "Schedule" : "Schedule and ownership"}</legend>
         {editor.kind === "project" ? (
           <label>Timeline<input name="period" defaultValue={project?.period} placeholder="Dec 1 – Dec 20" maxLength={100} /></label>
         ) : (
           <>
-            <label>Channel<input name="channel" defaultValue={content?.channel} maxLength={80} required /></label>
             <label>Due date<input name="due" type="date" defaultValue={content?.due ?? new Date().toISOString().slice(0, 10)} required /></label>
             <label>Owner initials<input name="owner" defaultValue={content?.owner ?? "MN"} maxLength={5} required /></label>
-            <label>Creative brief<textarea name="brief" rows={4} defaultValue={content?.brief} /></label>
           </>
         )}
+      </fieldset>
+      {editor.kind === "content" && <fieldset className="editor-section">
+        <legend>Creative brief</legend>
+        <label className="visually-hidden" htmlFor="creative-brief">Creative brief</label>
+        <textarea id="creative-brief" name="brief" rows={4} defaultValue={content?.brief} />
+      </fieldset>}
     </EditorForm>
   );
 }

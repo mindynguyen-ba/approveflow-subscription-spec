@@ -236,18 +236,14 @@ function Projects({
 function Overview({
   client,
   projects,
-  plan,
   content,
   onTab,
-  onPlans,
   onProject,
 }: {
   client: Client;
   projects: DashboardProject[];
-  plan: Plan;
   content: ContentItem[];
   onTab: Props["onTab"];
-  onPlans: Props["onPlans"];
   onProject: (project: DashboardProject) => void;
 }) {
   const [briefTab, setBriefTab] = useState("Strategy");
@@ -304,23 +300,6 @@ function Overview({
             ))}
           </div>
         </section>
-        <section className="dashboard-panel overview-card billing-card">
-          <header className="overview-card-title">
-            <h2>Workspace Plan</h2>
-            <span className="client-badge sand">{plan.name}</span>
-          </header>
-          <div className="workspace-price">
-            <strong>{vnd(plan.price)}</strong>
-            <span> / active paid member / month</span>
-          </div>
-          <p>Catalogue rate · excludes VAT</p>
-          <button
-            className="dashboard-text-button billing-link"
-            onClick={onPlans}
-          >
-            View details <ArrowRight size={14} />
-          </button>
-        </section>
         <section className="dashboard-panel overview-card strategy-glance">
           <div>
             <header className="overview-card-title">
@@ -335,7 +314,7 @@ function Overview({
               View strategy <ArrowRight size={13} />
             </Action>
           </div>
-          <div className="glance-image" aria-hidden="true" />
+
         </section>
       </div>
       <section className="dashboard-panel brief-panel">
@@ -358,13 +337,6 @@ function Overview({
         </div>
         <div className="brief-content">
           <div className="brief-cover">
-            <div
-              className="brief-photo"
-              aria-hidden="true"
-              style={{
-                backgroundImage: `url("${clientArtwork[client.id]}")`,
-              }}
-            />
             <div>
               <span className="client-badge sand">Planning period · {quarterLabel}</span>
               <h3>Campaign plan</h3>
@@ -528,12 +500,12 @@ function Timeline({
         {campaigns.map((campaign) => (
           <div className="campaign-chart-row" key={campaign.name}>
             <button className="chart-label" onClick={() => onSelect(campaign)}>
-              <i className={campaign.tone} />
+              <i data-status={campaign.status} />
               {campaign.name}
             </button>
             <div className="chart-track">
               <button
-                className={`chart-bar ${campaign.tone}`}
+                className="chart-bar" data-status={campaign.status}
                 style={
                   {
                     "--start": `${timePoint(campaign.start)}%`,
@@ -1200,14 +1172,7 @@ export default function ClientDashboard({
         )}
         <header className="dashboard-hero">
           <div className="dashboard-client-logo" aria-hidden="true">
-            {client.id === "lumi" ? (
-              <>
-                <span>LUMI</span>
-                <small>COSMETICS</small>
-              </>
-            ) : (
-              client.initials
-            )}
+            {client.initials}
           </div>
           <div className="dashboard-client-intro">
             <div className="dashboard-client-name">
@@ -1253,10 +1218,8 @@ export default function ClientDashboard({
           <Overview
             client={client}
             projects={projects}
-            plan={plan}
             content={content}
             onTab={onTab}
-            onPlans={onPlans}
             onProject={onProject}
           />
         )}

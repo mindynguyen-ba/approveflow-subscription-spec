@@ -38,7 +38,7 @@ export function WorkspacePeople({ guests, onSave, onRemove }: {
 
   return (
     <div className="workspace-stack">
-      <PageHeader icon={Settings2} title="Workspace settings" description="Manage people in the Studio Agency demo." />
+      <PageHeader title="Workspace settings" description="Manage people in the Studio Agency demo." />
       <section className="dashboard-panel workspace-section">
         <div className="workspace-demo-toolbar">
           <PanelHeading icon={Users}>Guest approvers</PanelHeading>

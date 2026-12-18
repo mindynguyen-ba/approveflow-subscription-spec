@@ -19,7 +19,7 @@ export function StatusPill({
   tone,
   children,
 }: {
-  tone: "green" | "amber" | "gray" | "rose";
+  tone: "green" | "amber" | "gray" | "rose" | "purple";
   children: ReactNode;
 }) {
   return (
@@ -81,31 +81,26 @@ export function PanelHeading({
 }) {
   return (
     <h2 className="dashboard-heading">
-      <Icon size={17} />
+      <Icon size={16} aria-hidden="true" />
       {children}
     </h2>
   );
 }
 
 export function PageHeader({
-  icon: Icon,
   title,
   description,
   children,
 }: {
-  icon: LucideIcon;
   title: string;
-  description: string;
+  description?: string;
   children?: ReactNode;
 }) {
   return (
     <header className="workspace-page-header">
-      <span className="workspace-page-icon">
-        <Icon size={23} />
-      </span>
       <div>
         <h1>{title}</h1>
-        <p>{description}</p>
+        {description && <p>{description}</p>}
       </div>
       {children && <div className="workspace-page-meta">{children}</div>}
     </header>
@@ -160,9 +155,9 @@ export function DetailPanel({
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
-    close.current?.focus();
+    close.current?.focus({ preventScroll: true });
     return () => {
-      if (returnFocus.current?.isConnected) returnFocus.current.focus();
+      if (returnFocus.current?.isConnected) returnFocus.current.focus({ preventScroll: true });
     };
   }, []);
 
@@ -212,7 +207,7 @@ export function DetailPanel({
 const statusTones = {
   Draft: "gray",
   "In review": "amber",
-  "Changes requested": "rose",
+  "Changes requested": "purple",
   Approved: "green",
 } as const satisfies Record<ContentStatus, string>;
 

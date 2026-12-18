@@ -8,7 +8,7 @@
 }
 
 .support-launcher {
-  color: #665347;
+  color: var(--secondary);
   flex: none;
 }
 
@@ -16,20 +16,15 @@
   position: fixed;
   inset: 0;
   z-index: 19;
-  background: #25222255;
+  background: #25252555;
 }
 
 .support-panel {
-  --dashboard-line: #eae6e2;
-  --dashboard-muted: #656269;
-  --dashboard-paper: #fffdfc;
-  --dashboard-tint: #f8f5f2;
-  --dashboard-dark: #252222;
   z-index: 21;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   min-width: 0;
-  color: #171719;
+  color: var(--ink);
   background: var(--dashboard-paper);
 }
 

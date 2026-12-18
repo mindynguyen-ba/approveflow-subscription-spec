@@ -8,6 +8,7 @@ import {
   FileText,
   Folder,
   List,
+  MoreHorizontal,
   Plus,
   SlidersHorizontal,
 } from "lucide-react";
@@ -27,7 +28,6 @@ import {
   Thumbnail,
 } from "./WorkspaceUI";
 import { WorkspaceFiles } from "./WorkspaceFiles";
-import { campaignArtwork } from "../../lib/demo/client-dashboard";
 
 export type ContentView = "Table" | "Board" | "Calendar";
 type RowsProps = {
@@ -44,7 +44,7 @@ export const byDueDate = (a: ContentItem, b: ContentItem) =>
 
 function ContentBoard({ rows, onSelect }: RowsProps) {
   return (
-    <div className="content-board" aria-label="Content board">
+    <div className="content-board" role="region" aria-label="Content board" tabIndex={0}>
       {statuses.map((status) => {
         const lane = rows.filter((row) => row.status === status);
         return (
@@ -66,7 +66,7 @@ function ContentBoard({ rows, onSelect }: RowsProps) {
                     {clientName(item.client)} · {item.format}
                   </small>
                 </span>
-                <time dateTime={item.due}>{formatContentDate(item.due)}</time>
+                <span className="content-tile-meta"><time dateTime={item.due}>{formatContentDate(item.due)}</time><span>{item.owner}</span></span>
               </button>
             ))}
           </section>
@@ -205,7 +205,10 @@ export function ContentCollection({
   onAdd?: () => void;
 }) {
   const [draft, setDraft] = useState<Filters | null>(null);
+  const [sort, setSort] = useState("default");
   const filtered = filterContent(rows, filters);
+  if (sort === "soonest") filtered.sort(byDueDate);
+  if (sort === "latest") filtered.sort((a, b) => byDueDate(b, a));
   const active = Object.values(filters).some(Boolean);
   const clientOptions = clients.map(({ id, name }) => ({
     value: id,
@@ -273,6 +276,13 @@ export function ContentCollection({
         {onAdd && <Action primary onClick={onAdd}><Plus size={15} /> New content</Action>}
         {!clientScoped && selectFilter("client", filters, onFilters)}
         {selectFilter("status", filters, onFilters)}
+        {view !== "Calendar" && (
+          <select aria-label="Sort content" value={sort} onChange={(event) => setSort(event.target.value)}>
+            <option value="default">Sort by workspace order</option>
+            <option value="soonest">Due date · soonest</option>
+            <option value="latest">Due date · latest</option>
+          </select>
+        )}
         <button
           className="dashboard-action"
           type="button"
@@ -388,19 +398,18 @@ export function ContentDetails({
   ];
   return (
     <DetailPanel label="Content details" onClose={onClose}>
-      <img
-        className="workspace-detail-cover"
-        src={campaignArtwork(item.client, item.campaign)}
-        alt=""
-      />
       <div className="workspace-detail-title">
-        <Thumbnail item={item} />
         <h2>{item.title}</h2>
       </div>
       <ContentStatusPill status={item.status} />
       <div className="workspace-demo-toolbar">
-        <Action onClick={onEdit}>Edit content</Action>
-        <RemoveAction label="Delete content" stem={item.title} note="Attachments remain in workspace Files." onRemove={onRemove} />
+        <Action primary onClick={onEdit}>Edit content</Action>
+        <details className="workspace-detail-menu">
+          <summary className="dashboard-action" aria-label="Content actions"><MoreHorizontal size={16} aria-hidden="true" /></summary>
+          <div className="dashboard-panel workspace-detail-menu-items">
+            <RemoveAction label="Delete content" stem={item.title} note="Attachments remain in workspace Files." onRemove={onRemove} />
+          </div>
+        </details>
       </div>
       <div className="dashboard-tabs" aria-label="Content detail views">
         {["Details", "Brief", "Files"].map((name) => (

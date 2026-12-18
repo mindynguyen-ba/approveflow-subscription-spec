@@ -2,16 +2,15 @@
 import {
   ArrowDownRight,
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
-  CircleAlert,
-  CreditCard,
   Crown,
+  CircleAlert,
   Folder,
   HardDrive,
   Layers3,
   ShieldCheck,
   Users,
-  Zap,
   Check,
 } from "lucide-react";
 import {
@@ -39,6 +38,72 @@ import {
   UpgradeQuote,
 } from "./UpgradeFlow";
 import type { SubscriptionContext } from "../../lib/billing-types";
+
+const billingDate = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+
+const changeLink = {
+  PAYMENT_PENDING: "View payment status",
+  PAYMENT_FAILED: "Review payment recovery",
+  ACTIVATION_PENDING: "View activation progress",
+  ACTIVATION_FAILED: "Review activation recovery",
+  APPLIED: "View upgrade status",
+} as const;
+
+function CurrentSubscription({ plan, context, onView }: {
+  plan: Plan;
+  context: SubscriptionContext | null;
+  onView: (view?: BillingView) => void;
+}) {
+  const status = context?.status;
+  const cycle = context?.cycle_ends_at ? Date.parse(context.cycle_ends_at) : NaN;
+  const members = context?.billable_members;
+  const change = context?.open_change;
+  const canReviewRecovery = !context || context.can_manage_billing;
+  return (
+    <section className="dashboard-panel workspace-section billing-summary">
+      <div className="billing-summary-heading">
+        <h2>{context ? "Current subscription" : "Sample workspace plan"}</h2>
+        {status && <StatusPill tone={status === "ACTIVE" ? "green" : "amber"}>
+          {status === "ACTIVE" ? "Active" : status === "PAST_DUE" ? "Payment overdue" : "Restricted"}
+        </StatusPill>}
+      </div>
+      <div className="billing-summary-identity">
+        <div>
+          <strong className="billing-current-plan">{plan.name}</strong>
+          <p className="muted">{context ? "Current plan" : "Portfolio preview"}</p>
+        </div>
+        <div className="workspace-plan-price">
+          <strong>{vnd(plan.price)}</strong>
+          <span>Per paid member / month</span>
+          <span>Excl. VAT</span>
+        </div>
+      </div>
+      {context && <dl className="billing-summary-metadata">
+        <div>
+          <dt>Billing cycle ends</dt>
+          <dd>{Number.isFinite(cycle) ? billingDate.format(cycle) : "Unavailable"}</dd>
+        </div>
+        <div>
+          <dt>Paid membership</dt>
+          <dd>{typeof members === "number" ? `${members} active paid ${members === 1 ? "member" : "members"}` : "Unavailable"}</dd>
+        </div>
+      </dl>}
+      {canReviewRecovery && <div className="billing-summary-footer">
+        {change ? (
+          <Action primary={change.status === "PAYMENT_FAILED" || change.status === "ACTIVATION_FAILED"}
+            onClick={() => onView({ kind: "status", request: change.change_request_id })}>
+            {changeLink[change.status]}
+          </Action>
+        ) : (
+          <button className="dashboard-text-button billing-details-link" type="button"
+            onClick={() => onView({ kind: "recovery" })}>
+            Payment &amp; recovery details <ArrowRight size={15} aria-hidden="true" />
+          </button>
+        )}
+      </div>}
+    </section>
+  );
+}
 
 const features: { label: string; value: (p: Plan) => string }[] = [
   { label: "Active projects", value: (p) => limitLabel(p.projects) },
@@ -105,7 +170,6 @@ export function PlanPage({
     return (
       <div className="workspace-stack">
         <PageHeader
-          icon={CreditCard}
           title="Plans & usage"
           description="Manage your workspace subscription."
         />
@@ -157,13 +221,12 @@ export function PlanPage({
     return (
       <div className="workspace-stack">
         <PageHeader
-          icon={CreditCard}
           title="Payment recovery"
           description="Manage overdue workspace payments."
         />
         <BillingUnavailable
           title="Payment status unavailable"
-          detail="Recurring invoice status and payment recovery are unavailable in this preview."
+          detail="Recurring invoice status and payment recovery are outside the current demo. For an upgrade in progress, use its payment or activation status."
           onBack={back}
         />
       </div>
@@ -178,7 +241,6 @@ export function PlanPage({
       return (
         <div className="workspace-stack">
           <PageHeader
-            icon={ArrowUpRight}
             title={`Upgrade to ${target.name}`}
             description="Review pricing before you confirm."
           />
@@ -203,7 +265,6 @@ export function PlanPage({
     return (
       <div className="workspace-stack">
         <PageHeader
-          icon={CreditCard}
           title="Review plan"
           description="Compare available workspace plans."
         />
@@ -240,73 +301,11 @@ export function PlanPage({
         },
       ]
     : [];
-  const planIcons = [Layers3, Crown, Zap];
-  const descriptions = [
-    "Small teams getting started.",
-    "Growing teams with multiple projects.",
-    "Advanced automation and governance.",
-  ];
-
   return (
-    <div className="workspace-stack">
-      <PageHeader
-        icon={CreditCard}
-        title="Plans & usage"
-        description="View workspace limits and compare subscription plans."
-      >
-        <StatusPill
-          tone={
-            context?.status === "ACTIVE" ? "green" : context ? "amber" : "gray"
-          }
-        >
-          {context?.status === "ACTIVE"
-            ? "Active"
-            : context?.status === "PAST_DUE"
-              ? "Payment overdue"
-              : context
-                ? "Restricted"
-                : "Billing disconnected"}
-        </StatusPill>
-      </PageHeader>
-      {context?.open_change && (
-        <div className="workspace-notice">
-          <CircleAlert size={17} />
-          <p>An upgrade is in progress.</p>
-          <Action
-            onClick={() =>
-              onView({
-                kind: "status",
-                request: context.open_change!.change_request_id,
-              })
-            }
-          >
-            View upgrade status
-          </Action>
-        </div>
-      )}
-      <section className="dashboard-panel workspace-section billing-summary">
-        <div>
-          <PanelHeading icon={CreditCard}>
-            {context ? "Current subscription" : "Sample workspace plan"}
-          </PanelHeading>
-          <span className="client-badge sand">{current.name}</span>
-        </div>
-        <div className="workspace-plan-price">
-          <strong>{vnd(current.price)}</strong>
-          <span>per active paid member / month · excl. VAT</span>
-        </div>
-        <p className="muted">
-          {context
-            ? `Current cycle ends ${new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(context.cycle_ends_at))}`
-            : "Catalogue pricing and sample usage are available for review."}
-        </p>
-        {context && <p>{context.billable_members} active paid members</p>}
-        {(!context || context.can_manage_billing) && (
-          <Action onClick={() => onView({ kind: "recovery" })}>
-            View payment recovery
-          </Action>
-        )}
-      </section>
+    <div className="workspace-stack plans-page">
+      <PageHeader title="Plans & usage"
+        description={context ? "Manage your subscription and review workspace limits." : "Explore catalogue pricing and sample workspace usage."} />
+      <CurrentSubscription plan={current} context={context} onView={onView} />
       <section className="dashboard-panel workspace-section">
         <div className="dashboard-panel-head">
           <PanelHeading icon={Layers3}>Workspace usage</PanelHeading>
@@ -333,7 +332,7 @@ export function PlanPage({
           <span className="small muted">Monthly · VND · excludes VAT</span>
         </div>
         <div className="workspace-plan-grid">
-          {plans.map((plan, index) => {
+          {plans.map((plan) => {
             const selected = plan.code === current.code;
             const upgrade = plan.rank > current.rank;
             const blocked =
@@ -341,19 +340,13 @@ export function PlanPage({
               (upgrade
                 ? !context.can_upgrade
                 : context.status !== "ACTIVE" || !!context.open_change);
-            const Icon = planIcons[index];
             return (
               <article
                 className={`workspace-plan ${selected ? "is-current" : ""}`}
                 key={plan.code}
               >
                 <div className="spread workspace-plan-name">
-                  <h3>
-                    <span className="workspace-metric-icon">
-                      <Icon size={18} />
-                    </span>
-                    {plan.name}
-                  </h3>
+                  <h3>{plan.name}</h3>
                   {selected && (
                     <span className="client-badge sand">Current</span>
                   )}
@@ -362,9 +355,6 @@ export function PlanPage({
                   <strong>{vnd(plan.price)}</strong>
                   <span>per active paid member / month</span>
                 </div>
-                <p className="workspace-plan-description">
-                  {descriptions[index]}
-                </p>
                 <ul className="workspace-plan-features">
                   <li>
                     <Check size={14} />
@@ -385,19 +375,15 @@ export function PlanPage({
                       : "List, board and calendar views"}
                   </li>
                 </ul>
-                {(!context || context.can_manage_billing || selected) && (
+                {!selected && (!context || context.can_manage_billing) && (
                   <Action
                     primary={upgrade}
-                    disabled={selected || blocked}
+                    disabled={blocked}
                     onClick={() => onView({ kind: "review", target: plan.code })}
                   >
-                    {selected
-                      ? "Current plan"
-                      : blocked
-                        ? (upgrade ? "Upgrade unavailable" : "Downgrade unavailable")
-                        : upgrade
-                          ? "Review upgrade"
-                          : "Review downgrade"}
+                    {upgrade
+                      ? blocked ? "Upgrade unavailable" : "Review upgrade"
+                      : blocked ? "Downgrade unavailable" : "Review downgrade"}
                     {!selected &&
                       (upgrade ? (
                         <ArrowUpRight size={14} />
@@ -532,7 +518,6 @@ function DowngradePreview({
   return (
     <div className="workspace-stack">
       <PageHeader
-        icon={ArrowDownRight}
         title="Review downgrade"
         description={`${current.name} → ${target.name} · ${sample ? "sample usage" : "workspace usage"}`}
       />

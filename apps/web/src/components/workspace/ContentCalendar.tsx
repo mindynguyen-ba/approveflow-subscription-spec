@@ -23,6 +23,7 @@ export function ContentCalendar({
   onClear?: () => void;
 }) {
   const [mode, setMode] = useState<"Month" | "Agenda">("Month");
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const today = new Date().toISOString().slice(0, 10);
   const [month, setMonth] = useState(() => monthStart(new Date()));
   const year = month.getUTCFullYear();
@@ -41,8 +42,12 @@ export function ContentCalendar({
   const firstDay = (month.getUTCDay() + 6) % 7;
   const totalDays = new Date(Date.UTC(year, index + 1, 0)).getUTCDate();
   const cellCount = Math.ceil((firstDay + totalDays) / 7) * 7;
+  const moveToMonth = (next: Date) => {
+    setMonth(next);
+    setSelectedDate(null);
+  };
   const changeMonth = (step: number) =>
-    setMonth(new Date(Date.UTC(year, index + step, 1)));
+    moveToMonth(new Date(Date.UTC(year, index + step, 1)));
 
   return (
     <section
@@ -69,7 +74,7 @@ export function ContentCalendar({
           </button>
           <button
             type="button"
-            onClick={() => setMonth(monthStart(new Date()))}
+            onClick={() => moveToMonth(monthStart(new Date()))}
           >
             Today
           </button>
@@ -98,6 +103,13 @@ export function ContentCalendar({
           ))}
         </div>
       </div>
+      {mode === "Month" && selectedDate && (
+        <div className="calendar-selection" role="status">
+          <strong>{formatContentDate(selectedDate)}</strong>
+          <span>{itemsByDate.get(selectedDate)?.length ?? 0} scheduled</span>
+          <button type="button" className="dashboard-text-button" onClick={() => setSelectedDate(null)}>Clear date</button>
+        </div>
+      )}
       {mode === "Month" && (
         <div
           className="calendar-scroll"
@@ -132,13 +144,16 @@ export function ContentCalendar({
                             : undefined
                         }
                       >
-                        <time dateTime={id} aria-label={formatContentDate(id)}
-                          aria-current={id === today ? "date" : undefined}>
-                          {date.getUTCDate()}
-                        </time>
+                        {date.getUTCMonth() === index ? (
+                          <button type="button" className="calendar-date" aria-label={`Select ${formatContentDate(id)}`}
+                            aria-pressed={id === selectedDate} onClick={() => setSelectedDate(id)}>
+                            <time dateTime={id} aria-current={id === today ? "date" : undefined}>{date.getUTCDate()}</time>
+                          </button>
+                        ) : <time dateTime={id}>{date.getUTCDate()}</time>}
                         {itemsByDate.get(id)?.map((item) => (
                           <button
                             type="button"
+                            className="calendar-event"
                             key={item.id}
                             onClick={() => onSelect(item)}
                           >

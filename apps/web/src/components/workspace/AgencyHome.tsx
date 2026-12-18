@@ -1,182 +1,85 @@
 "use client";
 
-import {
-  ArrowRight,
-  Building2,
-  CalendarDays,
-  CircleCheck,
-  Crown,
-  Files,
-  Folder,
-  House,
-  Zap,
-} from "lucide-react";
+import { ArrowRight, Building2, CalendarDays, CircleCheck } from "lucide-react";
 import { getCampaigns } from "../../lib/demo/client-dashboard";
-import {
-  clients,
-  usage,
-  type ClientId,
-  type ContentItem,
-} from "../../lib/demo/fixtures";
-import { formatContentDate } from "../../lib/demo/fixtures";
-import type { Plan } from "../../lib/entitlements/catalogue";
-import { byDueDate, ContentRows } from "./WorkspaceContent";
-import { Action, PageHeader, PanelHeading, Quota } from "./WorkspaceUI";
-
-type HomeDestination =
-  | "All content"
-  | "Approvals"
-  | "Calendar"
-  | "Plans & usage";
+import { clients, formatContentDate, type ClientId, type ContentItem } from "../../lib/demo/fixtures";
+import { byDueDate, clientName, ContentRows } from "./WorkspaceContent";
+import { Action, PageHeader, PanelHeading } from "./WorkspaceUI";
 
 export default function AgencyHome({
   onClient,
   onContent,
-  onNavigate,
-  plan,
+  onApprovals,
   items,
+  reviewItems,
+  projectCount,
 }: {
   onClient: (id: ClientId) => void;
   onContent: (item: ContentItem) => void;
-  onNavigate: (page: HomeDestination) => void;
-  plan: Plan;
+  onApprovals: () => void;
   items: ContentItem[];
+  reviewItems: ContentItem[];
+  projectCount: number;
 }) {
-  const reviewing = items.filter((item) => item.status === "In review");
+  const today = new Date().toISOString().slice(0, 10);
+  const deadlines = items.filter(({ due }) => due >= today).sort(byDueDate).slice(0, 5);
   const metrics = [
-    { label: "Clients", value: clients.length, icon: Building2 },
-    { label: "Active projects", value: usage.projects, icon: Folder },
-    { label: "In review", value: reviewing.length, icon: CircleCheck },
-    { label: "Content shown", value: items.length, icon: Files },
-  ];
-  const actions = [
-    { label: "View content", destination: "All content", icon: Files },
-    { label: "View approvals", destination: "Approvals", icon: CircleCheck },
-    { label: "View calendar", destination: "Calendar", icon: CalendarDays },
-    { label: "View plans", destination: "Plans & usage", icon: Crown },
+    ["Client workspaces", clients.length],
+    ["Projects", projectCount],
+    ["In review queue", reviewItems.length],
+    ["Content items", items.length],
   ] as const;
-  const schedule = [...items].sort(byDueDate).slice(0, 3);
+
   return (
-    <div className="workspace-stack">
-      <PageHeader
-        icon={House}
-        title="Agency overview"
-        description="Track client work, content reviews and upcoming deadlines."
-      />
-      <div className="agency-layout">
-        <div className="workspace-stack">
-          <header className="dashboard-panel agency-banner">
-            <div className="agency-banner-copy">
-              <span className="agency-name">
-                <House size={15} /> Studio Agency
-              </span>
-              <h2>Your client work at a glance</h2>
-              <p>
-                Plan campaigns, coordinate projects and find the next action.
-              </p>
-            </div>
-            <button className="agency-feature" onClick={() => onClient("lumi")}>
-              <span>
-                <small>Featured client</small>
-                <strong>Lumi Cosmetics</strong>
-              </span>
-              <ArrowRight size={17} />
-            </button>
-          </header>
-          <div className="workspace-metrics">
-            {metrics.map(({ label, value, icon: Icon }) => (
-              <article className="dashboard-panel workspace-metric" key={label}>
-                <span className="workspace-metric-icon">
-                  <Icon size={19} />
-                </span>
-                <div>
-                  <p>{label}</p>
-                  <strong>{value}</strong>
-                </div>
-              </article>
-            ))}
+    <div className="workspace-stack agency-overview">
+      <PageHeader title="Agency overview" description="Upcoming work across Studio Agency." />
+      <dl className="workspace-metrics">
+        {metrics.map(([label, value]) => (
+          <div className="dashboard-panel workspace-metric" key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
           </div>
-          <section className="dashboard-panel workspace-section">
-            <div className="dashboard-panel-head">
-              <PanelHeading icon={Building2}>Client workspaces</PanelHeading>
-            </div>
-            <div className="agency-clients">
-              {clients.map((client) => (
-                <button
-                  className={`agency-client ${client.id}`}
-                  key={client.id}
-                  onClick={() => onClient(client.id)}
-                >
-                  <span className="agency-client-logo">{client.initials}</span>
-                  <span>
-                    <strong>{client.name}</strong>
-                    <small>
-                      {client.sector} · {getCampaigns(client).length} campaigns
-                    </small>
-                  </span>
-                  <ArrowRight size={15} />
-                </button>
-              ))}
-            </div>
-          </section>
-          <section className="dashboard-panel workspace-section">
-            <div className="dashboard-panel-head">
-              <PanelHeading icon={CircleCheck}>
-                Content awaiting review
-              </PanelHeading>
-              <Action onClick={() => onNavigate("Approvals")}>
-                Review queue <ArrowRight size={13} />
-              </Action>
-            </div>
-            <ContentRows rows={reviewing} onSelect={onContent} view="Table" />
-          </section>
+        ))}
+      </dl>
+      <section className="dashboard-panel workspace-section">
+        <div className="dashboard-panel-head">
+          <PanelHeading icon={CircleCheck}>Content awaiting review</PanelHeading>
+          <Action onClick={onApprovals}>Review queue <ArrowRight size={14} aria-hidden="true" /></Action>
         </div>
-        <aside className="agency-rail" aria-label="Workspace resources">
-          <section className="dashboard-panel rail-card">
-            <PanelHeading icon={Zap}>Quick Actions</PanelHeading>
-            <div className="rail-actions">
-              {actions.map(({ label, destination, icon: Icon }) => (
-                <Action
-                  key={destination}
-                  onClick={() => onNavigate(destination)}
-                >
-                  <Icon size={15} />
-                  {label}
-                </Action>
-              ))}
-            </div>
-          </section>
-          <section className="dashboard-panel rail-card">
-            <PanelHeading icon={CalendarDays}>Upcoming deadlines</PanelHeading>
+        {reviewItems.length > 0
+          ? <ContentRows rows={reviewItems} onSelect={onContent} view="Table" />
+          : <p className="dashboard-empty">There’s no content waiting for review.</p>}
+      </section>
+      <div className="agency-overview-lists">
+        <section className="dashboard-panel workspace-section">
+          <div className="dashboard-panel-head"><PanelHeading icon={CalendarDays}>Upcoming deadlines</PanelHeading></div>
+          {deadlines.length > 0 ? (
             <ul className="agency-deadlines">
-              {schedule.map((item) => (
+              {deadlines.map((item) => (
                 <li key={item.id}>
-                  <button onClick={() => onContent(item)}>
-                    <time dateTime={item.due}>
-                      {formatContentDate(item.due)}
-                    </time>
-                    <span>
-                      <strong>{item.title}</strong>
-                      <small>
-                        {clients.find(({ id }) => id === item.client)?.name}
-                      </small>
-                    </span>
-                    <ArrowRight size={13} />
+                  <button type="button" onClick={() => onContent(item)}>
+                    <span><strong>{item.title}</strong><small>{clientName(item.client)}</small></span>
+                    <time dateTime={item.due}>{formatContentDate(item.due)}</time>
                   </button>
                 </li>
               ))}
             </ul>
-          </section>
-          <section className="dashboard-panel rail-card">
-            <PanelHeading icon={Crown}>Workspace plan</PanelHeading>
-            <p>
-              <span className="client-badge sand">
-                {plan.name} · sample plan
-              </span>
-            </p>
-            <Quota used={usage.projects} limit={plan.projects} />
-          </section>
-        </aside>
+          ) : <p className="dashboard-empty">No deadlines are scheduled.</p>}
+        </section>
+        <section className="dashboard-panel workspace-section">
+          <div className="dashboard-panel-head"><PanelHeading icon={Building2}>Client workspaces</PanelHeading></div>
+          <ul className="agency-client-list">
+            {clients.map((client) => (
+              <li key={client.id}>
+                <button className="agency-client" type="button" onClick={() => onClient(client.id)}>
+                  <span className="avatar" aria-hidden="true">{client.initials}</span>
+                  <span><strong>{client.name}</strong><small>{client.sector} · {getCampaigns(client).length} campaigns</small></span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   );
