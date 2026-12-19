@@ -229,3 +229,22 @@ test("AP Support aborts a stalled provider call at the configured deadline", { t
     clearTimeout(keepAlive);
   }
 });
+
+test("AP Support is disabled on Vercel production even when a provider key is configured", async (t) => {
+  const previous = process.env.VERCEL;
+  const previousEnv = process.env.VERCEL_ENV;
+  t.after(() => {
+    if (previous === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = previous;
+    if (previousEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previousEnv;
+  });
+  process.env.VERCEL = "1";
+  process.env.VERCEL_ENV = "production";
+  const fetches = t.mock.method(globalThis, "fetch", async () => Response.json({}));
+  const read = t.mock.fn(async () => member);
+  const result = await createSupportHandler(read)(request());
+  assert.equal(result.status, 503);
+  assert.equal(fetches.mock.callCount(), 0);
+  assert.equal(read.mock.callCount(), 0);
+});

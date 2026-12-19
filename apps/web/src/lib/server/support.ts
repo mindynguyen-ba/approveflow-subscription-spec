@@ -3,7 +3,6 @@ import { plans } from "../entitlements/catalogue";
 import {
   authenticate,
   BillingError,
-  dedicatedBillingWorkspace,
   invalidInput,
   objectBody,
   readBody,
@@ -106,10 +105,15 @@ export function createSupportHandler(getContext = subscriptionContext) {
     if (!apiKey) return response({ error: unavailableMessage }, 503, "configuration");
 
     try {
-      verifyOrigin(request);
+      const { appOrigin, workspace } = verifyOrigin(request);
+      const isLoopback = ["127.0.0.1", "localhost", "[::1]"].includes(new URL(appOrigin).hostname);
+      const isPreview = process.env.VERCEL_ENV === "preview";
+      if (!isPreview && (!isLoopback || process.env.VERCEL === "1")) {
+        return response({ error: unavailableMessage }, 503, "configuration");
+      }
       const user = await authenticate(request);
       const questions = conversation(objectBody(await readBody(request, 64 * 1024)));
-      const context = await getContext(user, dedicatedBillingWorkspace() ?? "studio-agency");
+      const context = await getContext(user, workspace ?? "studio-agency");
       const plan = plans.find(({ code }) => code === context.current_plan_id);
       const { QUOTA_ACTIVE_PROJECTS: projects, QUOTA_GUEST_APPROVERS: guests,
         QUOTA_STORAGE: storage, FEAT_APPROVAL_FLOWS: approval } = context.entitlements;

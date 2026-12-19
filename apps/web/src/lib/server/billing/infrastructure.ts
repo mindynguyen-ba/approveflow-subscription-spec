@@ -205,6 +205,7 @@ export function verifyOrigin(request: Request) {
       "Open the workspace to continue.",
     );
   }
+  return config;
 }
 
 const sessionRequired = () =>
