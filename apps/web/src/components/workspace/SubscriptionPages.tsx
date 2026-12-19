@@ -63,31 +63,44 @@ function CurrentSubscription({ plan, context, onView }: {
     <section className="dashboard-panel workspace-section billing-summary">
       <div className="billing-summary-heading">
         <h2>{context ? "Current subscription" : "Sample workspace plan"}</h2>
-        {status && <StatusPill tone={status === "ACTIVE" ? "green" : "amber"}>
-          {status === "ACTIVE" ? "Active" : status === "PAST_DUE" ? "Payment overdue" : "Restricted"}
-        </StatusPill>}
+        {status && (
+          <span className="billing-summary-status">
+            {status === "ACTIVE" ? "Active" : status === "PAST_DUE" ? "Payment overdue" : "Restricted"}
+          </span>
+        )}
       </div>
-      <div className="billing-summary-identity">
+      <dl className="billing-summary-facts" data-sample={!context || undefined}>
         <div>
-          <strong className="billing-current-plan">{plan.name}</strong>
-          <p className="muted">{context ? "Current plan" : "Portfolio preview"}</p>
-        </div>
-        <div className="workspace-plan-price">
-          <strong>{vnd(plan.price)}</strong>
-          <span>Per billable member / month</span>
-          <span>Excl. VAT</span>
-        </div>
-      </div>
-      {context && <dl className="billing-summary-metadata">
-        <div>
-          <dt>Billing cycle ends</dt>
-          <dd>{Number.isFinite(cycle) ? billingDate.format(cycle) : "Unavailable"}</dd>
+          <dt>Current plan</dt>
+          <dd><span className="billing-summary-highlight">{plan.name}</span></dd>
         </div>
         <div>
-          <dt>Billable members</dt>
-          <dd>{typeof members === "number" ? `${members} billable ${members === 1 ? "member" : "members"}` : "Unavailable"}</dd>
+          <dt>Unit price</dt>
+          <dd>
+            <span className="billing-summary-highlight">{vnd(plan.price)}</span>
+            <span className="billing-summary-price-note">
+              <span>Per billable member per month</span>
+              <span>Excludes VAT</span>
+            </span>
+          </dd>
         </div>
-      </dl>}
+        {context && (
+          <>
+            <div>
+              <dt>Billable members</dt>
+              <dd>{typeof members === "number" ? `${members} ${members === 1 ? "member" : "members"}` : "Unavailable"}</dd>
+            </div>
+            <div>
+              <dt>Billing cycle ends</dt>
+              <dd>
+                {Number.isFinite(cycle) ? (
+                  <time dateTime={context.cycle_ends_at}>{billingDate.format(cycle)}</time>
+                ) : "Unavailable"}
+              </dd>
+            </div>
+          </>
+        )}
+      </dl>
       {canReviewRecovery && <div className="billing-summary-footer">
         {change ? (
           <Action primary={change.status === "PAYMENT_FAILED" || change.status === "ACTIVATION_FAILED"}
@@ -95,7 +108,7 @@ function CurrentSubscription({ plan, context, onView }: {
             {changeLink[change.status]}
           </Action>
         ) : (
-          <button className="dashboard-text-button billing-details-link" type="button"
+          <button className="dashboard-text-button" type="button"
             onClick={() => onView({ kind: "recovery" })}>
             Payment &amp; recovery details <ArrowRight size={15} aria-hidden="true" />
           </button>

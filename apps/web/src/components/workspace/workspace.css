@@ -1227,47 +1227,117 @@ html:has(.workspace-mobile-navigation[open]) { overflow: hidden; }
   width: min(100%, 1120px);
 }
 .billing-summary {
-  padding: 18px 22px;
   display: grid;
-  gap: 16px;
+  gap: 12px;
+  padding: 16px;
+  background: var(--canvas);
 }
 .billing-summary-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px 12px;
 }
-.billing-summary-heading h2 { font-size: 17px; font-weight: 600; margin: 0; }
-.billing-summary-identity,
-.billing-summary-metadata {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 16px;
-}
-.billing-current-plan {
-  display: block;
-  overflow-wrap: anywhere;
-  font-size: 30px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.billing-summary-identity > .workspace-plan-price { text-align: end; }
-.billing-summary-metadata {
+.billing-summary-heading h2 {
   margin: 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  font-size: 17px;
+  font-weight: 600;
 }
-.billing-summary-metadata dt { color: var(--secondary); font-size: 13px; }
-.billing-summary-metadata dd { margin: 4px 0 0; font-weight: 600; }
-.billing-summary-footer { padding-top: 10px; border-top: 1px solid var(--line); }
-.billing-details-link {
-  display: flex;
-  width: 100%;
-  gap: 16px;
-  justify-content: space-between;
-  min-height: 36px;
+.billing-summary-status {
+  padding: 3px 8px;
+  border-radius: var(--radius);
+  background: var(--surface);
   color: var(--secondary);
+  font-size: 12px;
+  font-weight: 550;
+}
+.billing-summary-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--line);
+}
+.billing-summary-facts[data-sample] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.billing-summary-facts > div {
+  min-width: 0;
+  padding: 12px;
+  background: var(--surface);
+}
+.billing-summary-facts dt {
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: 550;
+}
+.billing-summary-facts dd {
+  min-width: 0;
+  margin: 5px 0 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.billing-summary-highlight {
+  font-size: 21px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.billing-summary-price-note {
+  display: block;
+  margin-top: 4px;
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.billing-summary-price-note > span {
+  display: block;
+}
+.billing-summary-footer {
+  display: flex;
+  justify-content: flex-start;
+}
+.billing-summary-footer > button {
+  min-height: 36px;
+}
+@container workspace (max-width: 1120px) {
+  .billing-summary-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container workspace (max-width: 560px) {
+  .billing-summary {
+    gap: 10px;
+    padding: 14px;
+  }
+  .billing-summary-facts,
+  .billing-summary-facts[data-sample] {
+    grid-template-columns: 1fr;
+  }
+  .billing-summary-facts > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+    align-items: baseline;
+    gap: 8px;
+    padding: 10px 11px;
+  }
+  .billing-summary-facts dd {
+    margin: 0;
+    text-align: end;
+  }
+  .billing-summary-highlight {
+    font-size: 19px;
+  }
+  .billing-summary-footer > button {
+    min-height: 44px;
+  }
 }
 .billing-unavailable {
   width: min(620px, 100%);
@@ -1287,12 +1357,6 @@ html:has(.workspace-mobile-navigation[open]) { overflow: hidden; }
 .billing-warning p { margin: 3px 0 0; }
 .detail-preview + .dashboard-action { margin-top: 12px; }
 @container workspace (max-width: 560px) {
-  .billing-summary { padding-inline: 14px; }
-  .billing-summary-identity,
-  .billing-summary-metadata { gap: 10px; }
-  .billing-summary-identity .workspace-plan-price strong { font-size: 18px; }
-  .billing-current-plan { font-size: 25px; }
-  .billing-details-link { min-height: 44px; }
   .workspace-detail { z-index: 12; }
   .approvals-metrics .workspace-metric { padding: 9px; }
 }

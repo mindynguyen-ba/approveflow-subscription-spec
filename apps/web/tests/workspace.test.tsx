@@ -323,7 +323,7 @@ test("An agency member can view live plan context with billing actions hidden", 
     Response.json(memberContext),
   );
   render(<Workspace billingEnabled initialRoute={{ page: "Plans & usage" }} />);
-  await screen.findByText("2 billable members");
+  await screen.findByText("2 members");
   assert.equal(screen.queryByRole("button", { name: /review upgrade|review downgrade|payment recovery/i }), null);
   assert.equal(request.mock.callCount(), 1);
 });
@@ -343,7 +343,7 @@ test("Plans & Usage Retry sends a fresh context request and restores the plan", 
   assert.equal(screen.queryByText("2 active paid members"), null);
   fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
-  await screen.findByText("2 billable members");
+  await screen.findByText("2 members");
   assert.equal(screen.queryByRole("heading", { name: "Unable to load plans" }), null);
   assert.deepEqual(requests.map(({ url, method }) => [new URL(url).pathname, method]), [
     ["/api/workspaces/studio-agency/subscription-context", "GET"],
@@ -633,8 +633,12 @@ test("Subscription summary uses authenticated status, singular membership and sa
   );
   render(<Workspace billingEnabled initialRoute={{ page: "Plans & usage" }} />);
   await screen.findByRole("heading", { name: "Current subscription" });
-  assert.ok(screen.getByText("1 billable member"));
-  assert.ok(screen.getByText("Excl. VAT"));
+  assert.equal(screen.getByText("Billable members", { exact: true }).nextElementSibling?.textContent, "1 member");
+  assert.ok(screen.getByText("Per billable member per month"));
+  assert.ok(screen.getByText("Excludes VAT"));
+  const cycle = screen.getByText("Billing cycle ends").nextElementSibling?.querySelector("time");
+  assert.equal(cycle?.dateTime, memberContext.cycle_ends_at);
+  assert.ok(screen.getByRole("button", { name: "Review activation recovery" }).classList.contains("filled"));
   assert.equal(screen.queryByRole("button", { name: "Retry payment" }), null);
   fireEvent.click(screen.getByRole("button", { name: "Review activation recovery" }));
   await screen.findByRole("button", { name: "Retry activation" });
