@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Workspace from "../../../components/workspace/Workspace";
+import { dedicatedBillingWorkspace } from "../../../lib/server/billing/infrastructure";
 import { routeFromPath } from "../../../lib/workspace-routes";
 
 export default async function Page({
@@ -13,6 +14,7 @@ export default async function Page({
   return (
     <Workspace
       initialRoute={route}
+      billingWorkspace={dedicatedBillingWorkspace() ?? undefined}
       billingEnabled={process.env.APPROVEFLOW_DEMO_BILLING === "1"}
     />
   );

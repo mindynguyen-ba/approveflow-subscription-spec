@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHmac, randomBytes } from "node:crypto";
 import { test } from "node:test";
+import { billingConfig } from "../src/lib/server/billing/infrastructure";
 import { GET, POST } from "../src/app/api/[...billing]/route";
 
 const callbackSecret = randomBytes(32).toString("hex");
@@ -78,4 +79,44 @@ test("Webhook verifies the original body bytes and validates signed payloads", a
     "PAYMENT_CALLBACK_SIGNATURE_INVALID",
   );
   await expectError(await callback(malformed, now, proof), 400, "INVALID_REQUEST");
+});
+
+test("Preview billing requires a dedicated fixture and certificate-verified runtime role", (t) => {
+  const project = "abcdefghijklmnopqrst";
+  const database = `postgresql://approveflow_hosted_api.${project}:test-only@aws-0-test-1.pooler.supabase.com:5432/postgres`;
+  const ca = "-----BEGIN CERTIFICATE-----\ntest-only\n-----END CERTIFICATE-----";
+  const slug = "uat-r1-rc2-basic-po-review-01";
+  const values = {
+    VERCEL_ENV: "preview",
+    SUPABASE_URL: `https://${project}.supabase.co`,
+    APPROVEFLOW_APP_ORIGIN: "https://preview.example.com",
+    APPROVEFLOW_DATABASE_URL: database,
+    APPROVEFLOW_PREVIEW_DB_CA: ca,
+    APPROVEFLOW_DEMO_WORKSPACE_SLUG: slug,
+  };
+  const previous = Object.fromEntries(Object.keys(values).map((key) => [key, process.env[key]]));
+  t.after(() => {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  Object.assign(process.env, values);
+  assert.equal(billingConfig().workspace, slug);
+  assert.deepEqual(billingConfig().ssl, { ca, rejectUnauthorized: true });
+
+  for (const [key, value] of [
+    ["APPROVEFLOW_DEMO_WORKSPACE_SLUG", undefined],
+    ["APPROVEFLOW_DEMO_WORKSPACE_SLUG", "studio-agency"],
+    ["APPROVEFLOW_PREVIEW_DB_CA", undefined],
+    ["APPROVEFLOW_DATABASE_URL", database + "?sslmode=no-verify"],
+    ["APPROVEFLOW_DATABASE_URL", database.replace("approveflow_hosted_api.", "postgres.")],
+    ["APPROVEFLOW_DATABASE_URL", database.replace(project, "aaaaaaaaaaaaaaaaaaaa")],
+    ["APPROVEFLOW_APP_ORIGIN", "http://preview.example.com"],
+  ] as const) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+    assert.throws(billingConfig, { status: 503 });
+    process.env[key] = values[key];
+  }
 });

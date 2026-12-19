@@ -249,7 +249,7 @@ async function simulatePayment(
   if (!checkout.pending) {
     return { data: { change_request_id: checkout.change_request_id } };
   }
-  const { callbackSecret, appOrigin } = billingConfig();
+  const { callbackSecret, appOrigin, workspace } = billingConfig();
   const now = new Date();
   const data: PaymentResult = {
     event_id: `sandbox:${attempt}`,
@@ -263,7 +263,7 @@ async function simulatePayment(
   };
   const raw = JSON.stringify(data);
   const timestamp = String(Math.floor(now.getTime() / 1000));
-  const response = await fetch(
+  const callback = new Request(
     new URL("/api/webhooks/payment-results", appOrigin),
     {
       method: "POST",
@@ -277,6 +277,11 @@ async function simulatePayment(
       signal: AbortSignal.timeout(10_000),
     },
   );
+  // A protected Preview blocks the sandbox processor from calling through the edge.
+  // Dispatch the signed request through the same verified webhook route.
+  const response = workspace
+    ? await handle(callback, { params: Promise.resolve({ billing: ["webhooks", "payment-results"] }) })
+    : await fetch(callback);
   if (!response.ok) {
     throw new BillingError(
       502,

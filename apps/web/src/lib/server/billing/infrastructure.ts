@@ -24,6 +24,14 @@ export const unavailable = () =>
     "Workspace billing is not connected.",
   );
 
+export function dedicatedBillingWorkspace() {
+  const slug = process.env.APPROVEFLOW_DEMO_WORKSPACE_SLUG;
+  if (!slug && process.env.VERCEL_ENV !== "preview") return null;
+  if (!slug || !/^uat-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 63)
+    throw unavailable();
+  return slug;
+}
+
 export function billingConfig() {
   const database = process.env.APPROVEFLOW_DATABASE_URL;
   const authUrl = process.env.SUPABASE_URL;
@@ -45,11 +53,37 @@ export function billingConfig() {
   ) {
     throw unavailable();
   }
+  const workspace = dedicatedBillingWorkspace();
+  const authOrigin = new URL(authUrl);
+  const origin = new URL(appOrigin);
+  let ssl: { ca: string; rejectUnauthorized: true } | undefined;
+  if (process.env.VERCEL_ENV === "preview") {
+    const project = /^([a-z0-9]{20})\.supabase\.co$/.exec(authOrigin.hostname)?.[1];
+    const target = new URL(database);
+    const ca = process.env.APPROVEFLOW_PREVIEW_DB_CA?.trim();
+    if (
+      !project ||
+      authOrigin.protocol !== "https:" ||
+      origin.protocol !== "https:" ||
+      target.protocol !== "postgresql:" ||
+      !/^aws-\d+-[a-z0-9-]+\.pooler\.supabase\.com$/.test(target.hostname) ||
+      target.port !== "5432" ||
+      target.pathname !== "/postgres" ||
+      target.username !== `approveflow_hosted_api.${project}` ||
+      !target.password ||
+      target.search ||
+      !ca?.startsWith("-----BEGIN CERTIFICATE-----")
+    ) throw unavailable();
+    // URI SSL options can replace node-postgres's explicit trust settings.
+    ssl = { ca, rejectUnauthorized: true };
+  }
   return {
     database,
-    authUrl: new URL(authUrl).origin,
+    ssl,
+    workspace,
+    authUrl: authOrigin.origin,
     authKey,
-    appOrigin: new URL(appOrigin).origin,
+    appOrigin: origin.origin,
     quoteSecret,
     callbackSecret,
   };
@@ -59,11 +93,15 @@ let pool: Pool | undefined;
 export async function billingTransaction<T>(
   work: (db: PoolClient) => Promise<T>,
 ): Promise<T> {
-  pool ??= new Pool({
-    connectionString: billingConfig().database,
-    max: 5,
-    connectionTimeoutMillis: 3000,
-  });
+  if (!pool) {
+    const { database, ssl } = billingConfig();
+    pool = new Pool({
+      connectionString: database,
+      ...(ssl && { ssl }),
+      max: 5,
+      connectionTimeoutMillis: 3000,
+    });
+  }
   const db = await pool.connect();
   try {
     await db.query("begin");

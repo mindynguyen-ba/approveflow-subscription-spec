@@ -77,9 +77,11 @@ const contentPages = {
 export default function Workspace({
   initialRoute = homeRoute,
   billingEnabled = false,
+  billingWorkspace = "studio-agency",
 }: {
   initialRoute?: WorkspaceRoute;
   billingEnabled?: boolean;
+  billingWorkspace?: string;
 }) {
   const searchInput = useRef<HTMLInputElement>(null);
   const brandButton = useRef<HTMLButtonElement>(null);
@@ -106,7 +108,7 @@ export default function Workspace({
       if (!billingEnabled) return;
       const generation = ++billingRefresh.current;
       void billingRequest<SubscriptionContext>(
-        "/workspaces/studio-agency/subscription-context",
+        `/workspaces/${billingWorkspace}/subscription-context`,
         { signal },
       )
         .then((context) => {
@@ -127,7 +129,7 @@ export default function Workspace({
           });
         });
     },
-    [billingEnabled],
+    [billingEnabled, billingWorkspace],
   );
   useEffect(() => {
     if (!billingEnabled) return;

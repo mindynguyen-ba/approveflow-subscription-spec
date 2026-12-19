@@ -3,6 +3,7 @@ import { plans } from "../entitlements/catalogue";
 import {
   authenticate,
   BillingError,
+  dedicatedBillingWorkspace,
   invalidInput,
   objectBody,
   readBody,
@@ -12,7 +13,6 @@ import { subscriptionContext } from "./billing/upgrades";
 import { supportSources } from "./support-sources";
 
 const model = "gemini-3.5-flash-lite";
-const workspace = "studio-agency";
 const provider = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 const unavailableMessage = "AP Support is currently unavailable. Please try again later.";
 const sourceIds = Object.keys(supportSources) as Array<keyof typeof supportSources>;
@@ -109,7 +109,7 @@ export function createSupportHandler(getContext = subscriptionContext) {
       verifyOrigin(request);
       const user = await authenticate(request);
       const questions = conversation(objectBody(await readBody(request, 64 * 1024)));
-      const context = await getContext(user, workspace);
+      const context = await getContext(user, dedicatedBillingWorkspace() ?? "studio-agency");
       const plan = plans.find(({ code }) => code === context.current_plan_id);
       const { QUOTA_ACTIVE_PROJECTS: projects, QUOTA_GUEST_APPROVERS: guests,
         QUOTA_STORAGE: storage, FEAT_APPROVAL_FLOWS: approval } = context.entitlements;

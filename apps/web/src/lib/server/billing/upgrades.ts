@@ -15,7 +15,7 @@ import {
   unsealQuote,
   type PricingInputs,
 } from "./demo-billing";
-import { BillingError, billingTransaction, digest } from "./infrastructure";
+import { BillingError, billingTransaction, dedicatedBillingWorkspace, digest } from "./infrastructure";
 
 type Subscription = {
   subscription_id: string;
@@ -146,6 +146,7 @@ async function scope(
     left join public.workspace_membership actor
       on actor.workspace_id = w.workspace_id and actor.user_id = $2 and actor.active
     where ${lookup}
+    and ($4::text is null or w.slug = $4)
     and ($2::uuid is null or actor.role in ('OWNER','BILLING_ADMIN')
          or ($3::boolean and actor.role = 'MEMBER'))
     ${write ? "for update of s" : "for share of s"}
@@ -154,6 +155,7 @@ async function scope(
       "workspace" in target ? target.workspace : target.subscription,
       user,
       allowMemberContext,
+      dedicatedBillingWorkspace(),
     ],
   );
   const subscription = result.rows[0];
