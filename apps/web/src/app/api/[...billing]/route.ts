@@ -13,6 +13,7 @@ import {
   signature,
   startSession,
   uuidField,
+  unavailable,
   verifyOrigin,
 } from "../../../lib/server/billing/infrastructure";
 import {
@@ -26,6 +27,8 @@ import {
   subscriptionContext,
   type PaymentResult,
 } from "../../../lib/server/billing/upgrades";
+
+import { isPublicShowcase } from "../../../lib/server/showcase";
 
 export const runtime = "nodejs";
 
@@ -89,6 +92,7 @@ async function handle(request: Request, context: RouteContext) {
   });
 
   try {
+    if (isPublicShowcase()) throw unavailable();
     const result = await execute(
       operation,
       pattern.exec(path)?.[1] ?? "",

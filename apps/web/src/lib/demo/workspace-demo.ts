@@ -49,10 +49,11 @@ const initialWorkspace: DemoWorkspace = {
 
 const storageKey = "approveflow:studio-agency:workspace-demo:v1";
 
-export function useDemoWorkspace() {
+export function useDemoWorkspace(readOnly: boolean) {
   const [updated, setWorkspace] = useState<DemoWorkspace | null>(null);
   const [storageError, setStorageError] = useState(false);
   useEffect(() => {
+    if (readOnly) return;
     try {
       const stored = window.localStorage.getItem(storageKey);
       if (stored) {
@@ -63,20 +64,21 @@ export function useDemoWorkspace() {
     } catch {
       setStorageError(true);
     }
-  }, []);
+  }, [readOnly]);
   useEffect(() => {
-    if (!updated) return;
+    if (readOnly || !updated) return;
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(updated));
     } catch {
       setStorageError(true);
     }
-  }, [updated]);
+  }, [readOnly, updated]);
 
   return {
-    workspace: updated ?? initialWorkspace,
-    updateWorkspace: (update: (workspace: DemoWorkspace) => DemoWorkspace) =>
-      setWorkspace((previous) => update(previous ?? initialWorkspace)),
-    storageError,
+    workspace: readOnly ? initialWorkspace : updated ?? initialWorkspace,
+    updateWorkspace: (update: (workspace: DemoWorkspace) => DemoWorkspace) => {
+      if (!readOnly) setWorkspace((previous) => update(previous ?? initialWorkspace));
+    },
+    storageError: !readOnly && storageError,
   };
 }

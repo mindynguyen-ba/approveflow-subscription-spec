@@ -9,6 +9,7 @@ import {
   verifyOrigin,
 } from "./billing/infrastructure";
 import { subscriptionContext } from "./billing/upgrades";
+import { isPublicShowcase } from "./showcase";
 import { supportSources } from "./support-sources";
 
 const model = "gemini-3.5-flash-lite";
@@ -101,7 +102,7 @@ export function createSupportHandler(getContext = subscriptionContext) {
       } });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    const apiKey = isPublicShowcase() ? undefined : process.env.GEMINI_API_KEY?.trim();
     if (!apiKey) return response({ error: unavailableMessage }, 503, "configuration");
 
     try {

@@ -49,8 +49,9 @@ const changeLink = {
   APPLIED: "View upgrade status",
 } as const;
 
-function CurrentSubscription({ plan, context, onView }: {
+function CurrentSubscription({ plan, context, onView, readOnly }: {
   plan: Plan;
+  readOnly: boolean;
   context: SubscriptionContext | null;
   onView: (view?: BillingView) => void;
 }) {
@@ -58,7 +59,7 @@ function CurrentSubscription({ plan, context, onView }: {
   const cycle = context?.cycle_ends_at ? Date.parse(context.cycle_ends_at) : NaN;
   const members = context?.billable_members;
   const change = context?.open_change;
-  const canReviewRecovery = !context || context.can_manage_billing;
+  const canReviewRecovery = !readOnly && (!context || context.can_manage_billing);
   return (
     <section className="dashboard-panel workspace-section billing-summary">
       <div className="billing-summary-heading">
@@ -163,10 +164,12 @@ export function PlanPage({
   onRefresh,
   onHome,
   onGuests,
+  readOnly = false,
 }: {
   current: Plan;
   billing: BillingConnection;
   view?: BillingView;
+  readOnly?: boolean;
   onView: (value?: BillingView) => void;
   onRefresh: () => void;
   onHome: () => void;
@@ -318,7 +321,7 @@ export function PlanPage({
     <div className="workspace-stack plans-page">
       <PageHeader title="Plans & usage"
         description={context ? "Manage your subscription and review workspace limits." : "Explore catalogue pricing and sample workspace usage."} />
-      <CurrentSubscription plan={current} context={context} onView={onView} />
+      <CurrentSubscription plan={current} context={context} onView={onView} readOnly={readOnly} />
       <section className="dashboard-panel workspace-section">
         <div className="dashboard-panel-head">
           <PanelHeading icon={Layers3}>Workspace usage</PanelHeading>
@@ -388,7 +391,7 @@ export function PlanPage({
                       : "List, board and calendar views"}
                   </li>
                 </ul>
-                {!selected && (!context || context.can_manage_billing) && (
+                {!readOnly && !selected && (!context || context.can_manage_billing) && (
                   <Action
                     primary={upgrade}
                     disabled={blocked}

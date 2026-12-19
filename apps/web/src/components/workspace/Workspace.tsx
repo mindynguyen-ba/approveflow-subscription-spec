@@ -77,10 +77,12 @@ const contentPages = {
 export default function Workspace({
   initialRoute = homeRoute,
   billingEnabled = false,
+  readOnly = false,
   billingWorkspace = "studio-agency",
 }: {
   initialRoute?: WorkspaceRoute;
   billingEnabled?: boolean;
+  readOnly?: boolean;
   billingWorkspace?: string;
 }) {
   const searchInput = useRef<HTMLInputElement>(null);
@@ -93,7 +95,7 @@ export default function Workspace({
     setMobileNavOpen(false);
     setWorkspaceMenu(false);
   }, []);
-  const { workspace, updateWorkspace, storageError } = useDemoWorkspace();
+  const { workspace, updateWorkspace, storageError } = useDemoWorkspace(readOnly);
   const { content: items, projects, guests } = workspace;
   const [billing, setBilling] = useState<BillingConnection>({
     state: billingEnabled ? "loading" : "preview",
@@ -485,10 +487,11 @@ export default function Workspace({
     </>
   );
   return (
-    <SupportLayout billingState={billing.state} editorOpen={isEditing} onSignIn={() => navigate("Plans & usage")}
+    <SupportLayout disabled={readOnly} billingState={billing.state} editorOpen={isEditing} onSignIn={() => navigate("Plans & usage")}
       onSessionExpired={sessionExpired}>
     {(supportLauncher, supportOpen) => (
     <div
+      data-showcase={readOnly || undefined}
       className={`shell workspace-shell${onClientPage ? " client-shell" : ""}${onStrategy ? " strategy-shell" : ""}${sidebarCollapsed ? " sidebar-collapsed" : ""}`}
     >
       {mobileNavOpen ? (
@@ -533,7 +536,8 @@ export default function Workspace({
               {context ? "Workspace session" :
                 billing.state === "loading" ? "Checking session…" :
                 billing.state === "error" ? "Session unverified" :
-                billing.state === "forbidden" ? "Billing restricted" : "Portfolio preview"}
+                billing.state === "forbidden" ? "Billing restricted" :
+                  readOnly ? "Read-only showcase" : "Portfolio preview"}
             </span>
             {billing.state === "sign-in" && page !== "Plans & usage" && (
               <button className="dashboard-action workspace-signin" type="button"
@@ -559,9 +563,9 @@ export default function Workspace({
               const found = clientProjects.find(({ name }) => name === next.name);
               if (found) selectProject(found);
             }}
-            onAddProject={() => setEditor({ kind: "project", client: clientId })}
+            onAddProject={readOnly ? undefined : () => setEditor({ kind: "project", client: clientId })}
             strategyFields={workspace.strategy?.[clientId]}
-            onEditStrategy={() => setEditingStrategy(true)}
+            onEditStrategy={readOnly ? undefined : () => setEditingStrategy(true)}
             onPlans={() => navigate("Plans & usage")}
             onCalendar={() => navigate("Calendar")}
             onBack={() => navigate("Home")}
@@ -570,7 +574,7 @@ export default function Workspace({
               title="Client content plan"
               rows={clientContent}
               clientScoped
-              onAdd={() => setEditor({ kind: "content", client: clientId })}
+              onAdd={readOnly ? undefined : () => setEditor({ kind: "content", client: clientId })}
               {...collectionProps}
             />
           </ClientDashboard>
@@ -581,9 +585,9 @@ export default function Workspace({
                 onApprovals={() => navigate("Approvals")} items={items} reviewItems={queue}
                 projectCount={projects.length} />
             )}
-            {page === "Files" && <WorkspaceFiles />}
+            {page === "Files" && <WorkspaceFiles readOnly={readOnly} />}
             {page === "Settings" && (
-              <WorkspacePeople guests={guests} onSave={saveGuest} onRemove={(id) =>
+              <WorkspacePeople readOnly={readOnly} guests={guests} onSave={saveGuest} onRemove={(id) =>
                 updateWorkspace((previous) => ({
                   ...previous, guests: previous.guests.filter((guest) => guest.id !== id),
                 }))
@@ -633,7 +637,7 @@ export default function Workspace({
                         : "content"
                   }
                   {...collectionProps}
-                  onAdd={page === "All content" ? () => setEditor({ kind: "content", client: clientId }) : undefined}
+                  onAdd={!readOnly && page === "All content" ? () => setEditor({ kind: "content", client: clientId }) : undefined}
                 />
               </div>
             )}
@@ -641,7 +645,8 @@ export default function Workspace({
               <PlanPage
                 current={current}
                 billing={billing}
-                view={route.billing}
+                view={readOnly ? undefined : route.billing}
+                readOnly={readOnly}
                 onView={(billing) => goTo({ page: "Plans & usage", billing })}
                 onRefresh={refreshBilling}
                 onHome={() => navigate("Home")}
@@ -651,7 +656,7 @@ export default function Workspace({
           </div>
         )}
       </main>
-      {editingStrategy && <WorkspaceStrategyEditor
+      {!readOnly && editingStrategy && <WorkspaceStrategyEditor
         guard={dirtyForm}
         strategy={workspace.strategy?.[clientId] ?? selectedClient}
         onClose={() => requestChange(() => setEditingStrategy(false))}
@@ -660,11 +665,12 @@ export default function Workspace({
           setEditingStrategy(false);
         }}
       />}
-      {editor && <WorkspaceRecordEditor guard={dirtyForm} editor={editor} projects={projects} onClose={() => requestChange(() => setEditor(null))} onContent={saveContent} onProject={saveProject} />}
+      {!readOnly && editor && <WorkspaceRecordEditor guard={dirtyForm} editor={editor} projects={projects} onClose={() => requestChange(() => setEditor(null))} onContent={saveContent} onProject={saveProject} />}
       {!isEditing && !supportOpen && detail && (
         <ContentDetails
           key={detail.id}
           item={detail}
+          readOnly={readOnly}
           onClose={() => setDetail(null)}
           onEdit={() => setEditor({ kind: "content", client: detail.client, record: detail })}
           onRemove={() => {
@@ -682,6 +688,7 @@ export default function Workspace({
           key={project.id}
           id={project.id}
           project={projectView(project)}
+          readOnly={readOnly}
           client={selectedClient}
           onClose={() => setProject(null)}
           onEdit={() => setEditor({ kind: "project", client: project.client, record: project })}

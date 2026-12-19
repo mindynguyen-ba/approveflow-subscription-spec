@@ -46,7 +46,22 @@ function download(file: File) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function WorkspaceFiles({ target }: { target?: AttachmentTarget }) {
+export function WorkspaceFiles({ target, readOnly = false }: {
+  target?: AttachmentTarget;
+  readOnly?: boolean;
+}) {
+  if (!readOnly) return <BrowserWorkspaceFiles target={target} />;
+  return (
+    <div className={target ? "workspace-file-box" : "workspace-stack"}>
+      {!target && <PageHeader title="Files" description="Browse sample workspace files." />}
+      <section className="dashboard-panel workspace-section">
+        <p className="muted">{target ? "No sample attachments." : "No sample files."}</p>
+      </section>
+    </div>
+  );
+}
+
+function BrowserWorkspaceFiles({ target }: { target?: AttachmentTarget }) {
   const [rows, setRows] = useState<Attachment[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

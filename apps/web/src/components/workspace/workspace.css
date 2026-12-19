@@ -1639,6 +1639,7 @@ html:has(.workspace-mobile-navigation[open]) { overflow: hidden; }
 
 
 @container workspace (min-width: 681px) {
+  [data-showcase] .workspace-access-status { max-width: none; }
   .workspace-shell.sidebar-collapsed { --workspace-sidebar-width: 64px; }
   .sidebar-collapsed .sidebar > :is(.workspace-name, .sidebar-bottom),
   .sidebar-collapsed .sidebar :is(.nav-label, .count, .client-nav-chevron),

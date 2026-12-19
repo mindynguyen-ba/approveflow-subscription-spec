@@ -942,6 +942,9 @@
     background: var(--dashboard-paper);
     box-shadow: -12px 0 38px #25252520;
   }
+  [data-showcase] .campaign-rail {
+    z-index: 12;
+  }
   .campaign-cover {
     width: min(100%, 460px);
   }

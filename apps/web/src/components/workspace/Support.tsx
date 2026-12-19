@@ -44,9 +44,10 @@ function supportFailure(response?: Response, code?: string): SupportFailure {
   };
 }
 
-export function SupportLayout({ children, billingState, editorOpen, onSignIn, onSessionExpired }: {
+export function SupportLayout({ children, billingState, disabled = false, editorOpen, onSignIn, onSessionExpired }: {
   children: (launcher: ReactNode, open: boolean) => ReactNode;
   billingState: BillingConnection["state"];
+  disabled?: boolean;
   editorOpen: boolean;
   onSignIn: () => void;
   onSessionExpired: () => void;
@@ -217,7 +218,7 @@ export function SupportLayout({ children, billingState, editorOpen, onSignIn, on
     setOpen(false);
     onSignIn();
   };
-  const launcherButton = !open && !editorOpen && (
+  const launcherButton = !disabled && !open && !editorOpen && (
     <button ref={launcher} className="icon-btn support-launcher" type="button"
       aria-label="Open AP Support" aria-expanded={false} onClick={() => setOpen(true)}>
       <Headset size={19} aria-hidden="true" />

@@ -679,3 +679,77 @@ test("Upgrade review displays the Billing System amounts and the existing cycle"
   assert.ok(screen.getByText("Upgrading keeps your existing billing cycle."));
   assert.equal(screen.queryByText(/estimated next/i), null);
 });
+
+test("Public showcase ignores local changes and preserves navigation, search and record inspection", (t) => {
+  const storageKey = "approveflow:studio-agency:workspace-demo:v1";
+  const saved = JSON.stringify({ content: [], projects: [], guests: [], strategy: { lumi: { goal: "Private local draft" } } });
+  window.localStorage.setItem(storageKey, saved);
+  const storage = window.Storage.prototype;
+  const read = t.mock.method(storage, "getItem", storage.getItem);
+  const write = t.mock.method(storage, "setItem", storage.setItem);
+  const api = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 500 }));
+  Object.defineProperty(globalThis, "indexedDB", {
+    configurable: true,
+    get() { throw new Error("Showcase must not open browser attachments"); },
+  });
+  t.after(() => Reflect.deleteProperty(globalThis, "indexedDB"));
+
+  render(<Workspace readOnly />);
+  assert.ok(screen.getByText("Read-only showcase"));
+  assert.equal(screen.queryByRole("button", { name: "Open AP Support" }), null);
+
+  const search = screen.getByRole("searchbox", { name: "Search workspace" });
+  fireEvent.focus(search);
+  fireEvent.change(search, { target: { value: "Holiday Collection" } });
+  fireEvent.click(within(screen.getByRole("region", { name: "Projects" }))
+    .getByRole("button", { name: /Holiday Collection/ }));
+  const project = within(screen.getByRole("complementary", { name: "Project details" }));
+  for (const name of ["Edit project", "Delete project", "New content"]) {
+    assert.equal(project.queryByRole("button", { name }), null);
+  }
+  assert.equal(screen.queryByRole("button", { name: "New project" }), null);
+  fireEvent.click(project.getByRole("button", { name: "Files" }));
+  assert.ok(project.getByText("No sample attachments."));
+  fireEvent.click(project.getByRole("button", { name: "Details" }));
+  fireEvent.click(project.getByRole("button", { name: /View project content/ }));
+
+  fireEvent.click(screen.getByRole("button", { name: "Holiday collection teaser" }));
+  const content = within(screen.getByRole("complementary", { name: "Content details" }));
+  assert.equal(content.queryByRole("button", { name: "Edit content" }), null);
+  assert.equal(content.queryByLabelText("Content actions"), null);
+  fireEvent.click(content.getByRole("button", { name: "Files" }));
+  assert.ok(content.getByText("No sample attachments."));
+  fireEvent.click(content.getByRole("button", { name: "Close content details" }));
+  fireEvent.click(within(screen.getByRole("navigation", { name: "Client sections" }))
+    .getByRole("button", { name: "Strategy & Plan" }));
+  fireEvent.click(screen.getByRole("button", { name: "Strategy Document" }));
+  assert.ok(screen.getByText("Increase brand awareness and product trial"));
+  assert.equal(screen.queryByText("Private local draft"), null);
+  assert.equal(screen.queryByRole("button", { name: "Edit strategy" }), null);
+
+  const nav = within(screen.getByRole("navigation", { name: "Workspace navigation" }));
+  fireEvent.click(nav.getByRole("button", { name: "Content" }));
+  fireEvent.change(screen.getByLabelText("Filter client"), { target: { value: "lumi" } });
+  assert.ok(screen.getByText("2 items"));
+  assert.equal(screen.queryByRole("button", { name: "New content" }), null);
+  fireEvent.click(nav.getByRole("button", { name: "Calendar" }));
+  assert.ok(screen.getByRole("heading", { name: "Calendar" }));
+  const settings = within(screen.getByRole("navigation", { name: "Settings" }));
+  fireEvent.click(settings.getByRole("button", { name: "Files" }));
+  assert.ok(screen.getByText("No sample files."));
+  assert.equal(screen.queryByLabelText("Upload files"), null);
+  fireEvent.click(settings.getByRole("button", { name: "Plans & usage" }));
+  assert.ok(screen.getByText("Full entitlement matrix"));
+  for (const name of [/review upgrade/i, /review downgrade/i, /payment.*recovery/i, /sign in/i]) {
+    assert.equal(screen.queryByRole("button", { name }), null);
+  }
+  fireEvent.click(screen.getByRole("button", { name: "View guest approvers" }));
+  assert.ok(screen.getByText("Emma Carter"));
+  assert.equal(screen.queryByRole("combobox", { name: /Permission for/ }), null);
+  assert.equal(screen.queryByRole("button", { name: /Add guest|Remove guest/ }), null);
+
+  assert.equal(read.mock.callCount(), 0);
+  assert.equal(write.mock.callCount(), 0);
+  assert.equal(api.mock.callCount(), 0);
+  assert.equal(window.localStorage.getItem(storageKey), saved);
+});

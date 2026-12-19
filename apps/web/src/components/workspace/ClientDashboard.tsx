@@ -67,9 +67,9 @@ type Props = {
   onCampaign: (name: string | null) => void;
   onContent: (item: ContentItem) => void;
   onProject: (project: DashboardProject) => void;
-  onAddProject: () => void;
+  onAddProject?: () => void;
   strategyFields?: DemoStrategy;
-  onEditStrategy: () => void;
+  onEditStrategy?: () => void;
   onPlans: () => void;
   onCalendar: () => void;
   onBack: () => void;
@@ -623,7 +623,7 @@ function Strategy({
   section: StrategyView;
   setSection: (value: StrategyView) => void;
   fields?: DemoStrategy;
-  onEdit: () => void;
+  onEdit?: () => void;
 }) {
   const [timeline, setTimeline] = useState(true);
   const isLumi = client.id === "lumi";
@@ -773,7 +773,7 @@ function Strategy({
         <section className="dashboard-panel strategy-document">
           <div className="workspace-demo-toolbar">
             <PanelHeading icon={FileText}>Marketing Strategy &amp; Plan</PanelHeading>
-            <Action onClick={onEdit}>Edit strategy</Action>
+            {onEdit && <Action onClick={onEdit}>Edit strategy</Action>}
           </div>
           <h3>Business Goal</h3>
           <p>{strategy.goal || "No goal set."}</p>
@@ -1297,7 +1297,7 @@ export default function ClientDashboard({
           <div className="overview-content">
             <div className="workspace-demo-toolbar record-toolbar">
               <p className="muted">Project changes are saved in this browser.</p>
-              <Action primary onClick={onAddProject}><Plus size={15} /> New project</Action>
+              {onAddProject && <Action primary onClick={onAddProject}><Plus size={15} /> New project</Action>}
             </div>
             <Projects
               clientId={client.id}
@@ -1349,12 +1349,14 @@ export function ProjectDetails({
   onAddContent,
   onEdit,
   onRemove,
+  readOnly = false,
 }: {
   id: string;
   project: DashboardProject;
   client: Client;
   onClose: () => void;
   onContent: () => void;
+  readOnly?: boolean;
   onAddContent: () => void;
   onEdit: () => void;
   onRemove: () => void;
@@ -1369,17 +1371,17 @@ export function ProjectDetails({
         alt=""
       />
       <CampaignStatus status={project.status} />
-      <div className="workspace-demo-toolbar">
+      {!readOnly && <div className="workspace-demo-toolbar">
         <Action onClick={onEdit}>Edit project</Action>
         <RemoveAction label="Delete project" stem={project.name} note="Linked content and files stay in the workspace." onRemove={onRemove} />
-      </div>
+      </div>}
       <div className="dashboard-tabs" aria-label="Project detail views">
         {(["Details", "Files"] as const).map((name) => (
           <button key={name} aria-pressed={section === name} onClick={() => setSection(name)}>{name}</button>
         ))}
       </div>
       {section === "Files" ? (
-        <WorkspaceFiles target={{ id: `project:${id}`, label: project.name }} />
+        <WorkspaceFiles readOnly={readOnly} target={{ id: `project:${id}`, label: project.name }} />
       ) : <>
       <dl className="workspace-detail-properties">
         <div>
@@ -1408,7 +1410,7 @@ export function ProjectDetails({
       </section>
       <div className="billing-actions">
         <Action onClick={onContent}>View project content <ArrowRight size={14} /></Action>
-        <Action onClick={onAddContent}>New content</Action>
+        {!readOnly && <Action onClick={onAddContent}>New content</Action>}
       </div>
       </>}
     </DetailPanel>

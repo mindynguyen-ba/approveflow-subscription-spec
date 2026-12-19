@@ -6,8 +6,9 @@ import { clients } from "../../lib/demo/fixtures";
 import type { DemoGuest } from "../../lib/demo/workspace-demo";
 import { Action, PageHeader, PanelHeading, RemoveAction } from "./WorkspaceUI";
 
-export function WorkspacePeople({ guests, onSave, onRemove }: {
+export function WorkspacePeople({ guests, onSave, onRemove, readOnly = false }: {
   guests: DemoGuest[];
+  readOnly?: boolean;
   onSave: (guest: DemoGuest) => void;
   onRemove: (id: string) => void;
 }) {
@@ -38,14 +39,14 @@ export function WorkspacePeople({ guests, onSave, onRemove }: {
 
   return (
     <div className="workspace-stack">
-      <PageHeader title="Workspace settings" description="Manage people in the Studio Agency demo." />
+      <PageHeader title="Workspace settings" description={readOnly ? "Browse sample people in the Studio Agency showcase." : "Manage people in the Studio Agency demo."} />
       <section className="dashboard-panel workspace-section">
         <div className="workspace-demo-toolbar">
           <PanelHeading icon={Users}>Guest approvers</PanelHeading>
-          {!adding && <Action primary onClick={() => setAdding(true)}><UserPlus size={16} /> Add guest</Action>}
+          {!readOnly && !adding && <Action primary onClick={() => setAdding(true)}><UserPlus size={16} /> Add guest</Action>}
         </div>
-        <p className="muted">Guests are non-billable. These demo permissions are saved in this browser.</p>
-        {adding && (
+        <p className="muted">Guests are non-billable. {readOnly ? "Access levels below are samples." : "These demo permissions are saved in this browser."}</p>
+        {!readOnly && adding && (
           <form className="workspace-demo-form guest-form" onSubmit={addGuest}>
             <label>Name<input name="name" autoComplete="off" required maxLength={100} /></label>
             <label>Sample email<input name="email" type="email" placeholder="guest@example.com" autoComplete="off" required /></label>
@@ -71,6 +72,7 @@ export function WorkspacePeople({ guests, onSave, onRemove }: {
                 <strong>{guest.name}</strong>
                 <small>{guest.email} · {clients.find(({ id }) => id === guest.client)?.name}</small>
               </div>
+              {readOnly ? <span>{guest.access}</span> : <>
               <select
                 className="workspace-demo-select"
                 aria-label={`Permission for ${guest.name}`}
@@ -81,6 +83,7 @@ export function WorkspacePeople({ guests, onSave, onRemove }: {
                 <option>View only</option>
               </select>
               <RemoveAction label="Remove guest" stem={guest.name} onRemove={() => onRemove(guest.id)} />
+              </>}
             </li>
           ))}
         </ul>

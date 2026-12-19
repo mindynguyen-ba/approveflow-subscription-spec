@@ -379,10 +379,12 @@ export function ContentDetails({
   onCampaign,
   onEdit,
   onRemove,
+  readOnly = false,
 }: {
   item: ContentItem;
   onClose: () => void;
   onCampaign?: () => void;
+  readOnly?: boolean;
   onEdit: () => void;
   onRemove: () => void;
 }) {
@@ -402,7 +404,7 @@ export function ContentDetails({
         <h2>{item.title}</h2>
       </div>
       <ContentStatusPill status={item.status} />
-      <div className="workspace-demo-toolbar">
+      {!readOnly && <div className="workspace-demo-toolbar">
         <Action primary onClick={onEdit}>Edit content</Action>
         <details className="workspace-detail-menu">
           <summary className="dashboard-action" aria-label="Content actions"><MoreHorizontal size={16} aria-hidden="true" /></summary>
@@ -410,7 +412,7 @@ export function ContentDetails({
             <RemoveAction label="Delete content" stem={item.title} note="Attachments remain in workspace Files." onRemove={onRemove} />
           </div>
         </details>
-      </div>
+      </div>}
       <div className="dashboard-tabs" aria-label="Content detail views">
         {["Details", "Brief", "Files"].map((name) => (
           <button
@@ -438,7 +440,7 @@ export function ContentDetails({
           <p>{item.brief}</p>
         </section>
       )}
-      {section === "Files" && <WorkspaceFiles target={{ id: `content:${item.id}`, label: item.title }} />}
+      {section === "Files" && <WorkspaceFiles readOnly={readOnly} target={{ id: `content:${item.id}`, label: item.title }} />}
       {onCampaign && <Action onClick={onCampaign}>View campaign</Action>}
     </DetailPanel>
   );
