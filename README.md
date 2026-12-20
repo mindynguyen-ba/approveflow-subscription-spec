@@ -4,9 +4,15 @@
 >
 > Evidence status: **BASELINED — SIMULATION** / **DESIGNED — NOT EXECUTED** unless a source section states otherwise.
 
-## Live demo extension — Release 1 review
+## Release 1 · Live portfolio
 
-The original BA specification below remains the baselined Confluence/Jira-derived simulation. The live demo extension is independently authored and does not change the baseline source manifest or its evidence labels.
+[**Open the live ApproveFlow showcase**](https://approveflow-subscription-spec-web.vercel.app/plans) · [**Read the Journey 1 spec**](spec-cards/US-03-confirm-pay-activate.md) · [**Review the demo evidence**](docs/11-live-demo/browser-uat-journey-1.md)
+
+ApproveFlow is an IT Business Analysis portfolio project that traces a B2B subscription upgrade from business rules and acceptance criteria through a working application. The public showcase lets readers explore the fictional workspace and compare plans in read-only mode.
+
+Release 1 was accepted and frozen after **9/9 Final Human UAT checks passed**. The deployed public showcase is based on commit `e41a1ad`. In the protected Basic → Pro demo, the checkout simulates payment, the application persists the upgrade, and a paid activation failure can be retried on the same request. The recovery evidence shows **one successful payment and two activation attempts** before Pro becomes active.
+
+The original BA specification below retains the Confluence/Jira baseline and its evidence labels.
 
 | New area | Purpose / evidence status |
 | --- | --- |
@@ -14,11 +20,9 @@ The original BA specification below remains the baselined Confluence/Jira-derive
 | [Implementation](docs/10-implementation/implementation-scope.md) | Journey 1 Basic → Pro has demo acceptance. Journeys 2 and 3 remain in the product roadmap. |
 | [Web application](apps/web/README.md) | Customer App with simulated checkout, persisted upgrade status and authenticated AP Support. |
 | [Database](supabase/README.md) | Hosted demo migrations and SQL-01–05 verified with synthetic fixtures. |
-| [UAT and PO acceptance](docs/11-live-demo/test-evidence.md#human-uat--journey-1--17-december-2026-ict) | Human UAT-01–04 passed on the local app connected to hosted Supabase. |
+| [Journey 1 test evidence](docs/11-live-demo/test-evidence.md#human-uat--journey-1--17-december-2026-ict) | Earlier local and hosted checks cover the quote, checkout, activation and recovery. |
 | [Operations](docs/11-live-demo/j1-subscription-operations.md) | Local Grafana reads scoped hosted traces. Local Loki supplies runtime diagnostics. |
-| [Release 1 handoff](docs/11-live-demo/release-1-overnight-handoff.md) | Local RC2, regression evidence, protected Preview blockers and final approval checklist. |
-
-Release remains **HOLD**. The existing protected Preview runs RC1. The demo evidence uses synthetic accounts and simulated payments.
+| [Release 1 preparation archive](docs/11-live-demo/release-1-overnight-handoff.md) | RC2 regression evidence and the pre-approval handoff. |
 
 ## Role-based reading path
 
