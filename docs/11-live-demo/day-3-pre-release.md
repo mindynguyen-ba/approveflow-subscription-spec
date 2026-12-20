@@ -1,5 +1,7 @@
 # Day 3 · Pre-release Preparation
 
+> **Historical.** Readiness checklist from before Release 1 approval. [Release 1 portfolio status](../../README.md#release-1--live-portfolio)
+
 **18/12/2026 ICT · HOLD.** Human UAT-01–04 và nghiệm thu nghiệp vụ Journey 1 cho môi trường demo vẫn có hiệu lực. Ngày 3 rà soát một bản phát hành **demo Journey 1 Basic → Pro**, với Supabase demo, thanh toán mô phỏng, Grafana local và AP Support. Release Approval và kiểm chứng trên URL Vercel còn thiếu. [Human UAT và quyết định PO](test-evidence.md#human-uat--journey-1--17-december-2026-ict)
 
 ## 1) Goal

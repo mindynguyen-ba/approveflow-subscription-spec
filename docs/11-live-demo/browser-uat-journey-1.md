@@ -1,5 +1,7 @@
 # Browser UAT Review Gate · Journey 1
 
+> **Historical.** Browser observations and defect findings from an earlier test run. [Release 1 portfolio status](../../README.md#release-1--live-portfolio)
+
 16 December 2026 ICT · ApproveFlow Demo Free tier · hosted Supabase Auth and PostgreSQL · isolated Customer App on loopback.
 
 17 December follow-up: DEF-01 passed remediation regression on desktop and mobile. This report preserves the original Browser UAT observations. [Current defect closure and human UAT readiness](j1-defect-remediation.md)

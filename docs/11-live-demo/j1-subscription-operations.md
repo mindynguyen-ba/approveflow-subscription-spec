@@ -8,6 +8,8 @@ Review Journey 1 upgrade operations and explain the US-03 payment-to-activation 
 
 The [approved Grafana JSON](baselines/j1-subscription-operations.json) captures the dashboard saved as version 15 in Grafana 13.4.0. It retains all 27 panels and five section rows, including the five pastel lanes and Transaction Summary in panel 17. Both viewing modes use dashboard UID `approveflow-j1-hosted` and refresh every five seconds.
 
+**Historical · Pre-release baseline decision.**
+
 The Product Owner froze this baseline and accepted the five-second polling limit, including brief states that can fall between polls. The freeze covers the JSON, restore guide, existing evidence and reader permissions. Include them in the final Git synchronization and verify the JSON from the clean candidate checkout. Release remains **HOLD**.
 
 | View | Use | Open |

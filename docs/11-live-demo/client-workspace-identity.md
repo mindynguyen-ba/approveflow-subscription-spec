@@ -1,5 +1,7 @@
 # Client Workspace identity · PO review
 
+> **Historical.** Client identity review from before Release 1 approval. [Release 1 portfolio status](../../README.md#release-1--live-portfolio)
+
 ## 1) Goal
 
 Restore Lumi Cosmetics, Maison Living and The Daily’s visual identity and campaign context within the approved neutral ApproveFlow shell.

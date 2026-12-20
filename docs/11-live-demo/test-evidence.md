@@ -1,5 +1,7 @@
 # Task 1 validation evidence — 2026-12-15
 
+> **Historical.** Chronological validation log with interim statuses from the implementation period. [Release 1 portfolio status](../../README.md#release-1--live-portfolio)
+
 For current verification see the [Customer App UI review](customer-ui-review.md) and [Basic → Pro runtime evidence](basic-to-pro-verification.md). The examples below record the earlier foundation.
 
 Integrated the foundation into a clean checkout on `feat/live-demo` from `main` at `5a68162c5f379082f53a46da6094ea5b31f7aa82`. Tested with Node v26.5.0, npm 11.17.0, and Python 3.14.4.
@@ -42,7 +44,7 @@ The first npm install attempt failed under sandbox DNS restrictions. The authori
 - Reviewed at 1536 × 1024 and checked narrow layouts at a 390 px viewport. Wide tables, boards and the client timeline scroll within their own regions.
 - Confirmed the review queue, filters, view switches, content panel keyboard dismissal and downgrade quota message. The production build, typecheck, 12 catalogue tests, 6 UI tests and 23 baseline tests passed.
 
-Task 1 account-level preflight is pending for all three providers. [Provider preflight](deployment-guide.md#task-1-provider-preflight)
+Task 1 account-level preflight is pending for all three providers. [Provider preflight](deployment-guide.md#historical-task-1-provider-preflight)
 
 ## Day 1 overnight verification — 2026-12-16 ICT
 

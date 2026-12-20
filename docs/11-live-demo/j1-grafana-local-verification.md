@@ -1,5 +1,7 @@
 # Journey 1 · Grafana OSS Local Review
 
+> **Historical.** Local Grafana verification from before hosted monitoring and Release 1 approval. [Release 1 portfolio status](../../README.md#release-1--live-portfolio)
+
 17 December 2026 ICT · **Local implementation and verification PASS. Hosted permission changes and hosted Grafana verification NOT RUN.**
 
 [Open local Grafana](http://127.0.0.1:3003/d/approveflow-j1) · [Launch procedure](../../observability/grafana/README.md) · [Sanitized evidence](evidence/j1-grafana-local/local-verification.json) · [UAT-04 dashboard screenshot](evidence/j1-grafana-local/grafana-uat-04.png)

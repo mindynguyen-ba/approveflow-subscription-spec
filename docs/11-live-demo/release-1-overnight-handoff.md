@@ -1,5 +1,7 @@
 # ApproveFlow Release 1 · Overnight handoff
 
+> **Historical.** Candidate handoff material and regression evidence from before Release 1 approval. [Release 1 portfolio status](../../README.md#release-1--live-portfolio)
+
 18 December 2026 ICT · **Release HOLD** · Journey 1 Basic → Pro
 
 ## 1) Goal

@@ -1,5 +1,7 @@
 # J1 defect remediation and Local Migration & Regression Review Gate
 
+> **Historical.** Defect remediation and local regression checkpoint from before the hosted review. [Release 1 portfolio status](../../README.md#release-1--live-portfolio)
+
 17 December 2026 ICT · Follow-up to [Browser UAT `f463444a`](browser-uat-journey-1.md). **DEF-01, GAP-01 and GAP-02 PASS locally.** Hosted migration, hosted regression and Human UAT are **NOT RUN**. This gate is waiting for hosted migration approval.
 
 ## Root cause and impact

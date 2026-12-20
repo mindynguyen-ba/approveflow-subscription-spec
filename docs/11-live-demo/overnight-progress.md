@@ -1,5 +1,7 @@
 # Day 1 overnight progress
 
+> **Historical.** Development and verification log from before Release 1 approval. [Release 1 portfolio status](../../README.md#release-1--live-portfolio)
+
 Branch `feat/live-demo` · starting HEAD `fc4d4b60320a32703d41ce82d814328cfa043a1a` · 16 December 2026 ICT. The starting worktree had 41 modified, deleted or untracked entries, including UI, APIs, migrations, local fixtures, tests and delivery documentation. Treat those paths as pre-existing work.
 
 ## Hosted Backend Integration and Journey 1 Verification · 21:45 ICT

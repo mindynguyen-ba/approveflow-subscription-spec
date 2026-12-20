@@ -1,5 +1,7 @@
 # Basic → Pro runtime verification
 
+> **Historical.** Local runtime verification from the development phase. [Release 1 portfolio status](../../README.md#release-1--live-portfolio)
+
 16 December 2026 ICT · `feat/live-demo` · working tree based on `fc4d4b6`
 
 For the later hosted PostgreSQL and Auth verification, see [Day 1 Hosted Backend Integration and Journey 1](test-evidence.md#day-1-hosted-backend-integration-and-journey-1). This runbook records the local Supabase execution.

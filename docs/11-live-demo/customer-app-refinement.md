@@ -1,5 +1,7 @@
 # Customer App UI/UX · PO review
 
+> **Historical.** Customer App design review from before Release 1 approval. [Release 1 portfolio status](../../README.md#release-1--live-portfolio)
+
 ## 1) Goal
 
 Make ApproveFlow easier to use from the workspace through Basic → Pro. The local candidate is ready for PO UI/UX review. Release is **HOLD**.

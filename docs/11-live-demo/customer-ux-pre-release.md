@@ -1,5 +1,7 @@
 # Customer App UI/UX · Pre-release
 
+> **Historical.** Customer App usability review from before Release 1 approval. [Release 1 portfolio status](../../README.md#release-1--live-portfolio)
+
 ## 1) Goal
 
 Close the audited Customer App usability issues and verify the resulting local candidate against the Journey 1 baseline. Release remains on hold.

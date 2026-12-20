@@ -1,5 +1,7 @@
 # Release 1 · Local candidate and pricing decision
 
+> **Historical.** Local candidate results and pricing decisions recorded before Release 1 approval. [Release 1 portfolio status](../../README.md#release-1--live-portfolio)
+
 ## 1) Goal
 
 Prepare the Basic → Pro demo for explicit Release Approval. The Product Owner accepted the implemented prorated upgrade and existing billing-cycle policy, including the reconciled UAT-02 payment of 98,623 VND. Release remains **HOLD**.

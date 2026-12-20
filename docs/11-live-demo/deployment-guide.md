@@ -1,6 +1,8 @@
 # Local run and deployment preflight
 
-## Current release status · 18 December 2026 ICT
+## Historical release status · 18 December 2026 ICT
+
+> **Historical · Pre-release snapshot.** The deployment gates below record the preparation stage. [Release 1 portfolio status](../../README.md#release-1--live-portfolio)
 
 Journey 1 passed Human UAT-01–04 on the local Customer App connected to hosted Supabase. The demo migration and Grafana reader are verified on the existing hosted project. Gemini passed the separate six-question local evaluation. Use the Day 3 checklist for the release candidate, target environment, and approval gates. [Day 3 checklist](day-3-pre-release.md) · [Human UAT and PO decision](test-evidence.md#human-uat--journey-1--17-december-2026-ict) · [AP Support evaluation](ap-support-runtime.md)
 
