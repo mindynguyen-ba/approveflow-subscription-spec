@@ -1,0 +1,385 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "check": "Target and TLS, billing ledger, protected source tables and original workspace fixtures",
+      "result": "PASS",
+      "workspaces": 5,
+      "poolerBackendUsesTls": false,
+      "migrationVersions": [
+        "20261215000100",
+        "20261216000100",
+        "20261216000200",
+        "20261217000100"
+      ]
+    },
+    {
+      "check": "Isolated role and five SELECT-only projections",
+      "result": "PASS",
+      "loginAlreadyEnabled": false
+    },
+    {
+      "check": "Reader TLS, directly visible workspace scope, raw event denial and Grafana health",
+      "result": "PASS"
+    }
+  ],
+  "access": [
+    {
+      "check": "Reader workspace enumeration",
+      "result": "PASS",
+      "workspaces": 5
+    },
+    {
+      "check": "No write privileges on observation views",
+      "result": "PASS",
+      "count": 0
+    },
+    {
+      "check": "Cross-workspace isolation in j1_timeline",
+      "result": "PASS"
+    },
+    {
+      "check": "Cross-workspace isolation in j1_requests",
+      "result": "PASS"
+    },
+    {
+      "check": "Cross-workspace isolation in j1_payments",
+      "result": "PASS"
+    },
+    {
+      "check": "Cross-workspace isolation in j1_activations",
+      "result": "PASS"
+    },
+    {
+      "check": "Read raw event table",
+      "result": "PASS",
+      "sqlstate": "42501"
+    },
+    {
+      "check": "Read workspace allowlist table",
+      "result": "PASS",
+      "sqlstate": "42501"
+    },
+    {
+      "check": "Read raw callback receipts",
+      "result": "PASS",
+      "sqlstate": "42501"
+    },
+    {
+      "check": "Write to workspace allowlist",
+      "result": "PASS",
+      "sqlstate": "42501"
+    },
+    {
+      "check": "Insert into event table",
+      "result": "PASS",
+      "sqlstate": "42501"
+    },
+    {
+      "check": "Update SCR",
+      "result": "PASS",
+      "sqlstate": "42501"
+    },
+    {
+      "check": "Update payment attempt",
+      "result": "PASS",
+      "sqlstate": "42501"
+    },
+    {
+      "check": "Update activation",
+      "result": "PASS",
+      "sqlstate": "42501"
+    },
+    {
+      "check": "Write through an observation view",
+      "result": "PASS",
+      "sqlstate": "55000"
+    },
+    {
+      "check": "Assume billing runtime role",
+      "result": "PASS",
+      "sqlstate": "42501"
+    },
+    {
+      "check": "Assume view owner role",
+      "result": "PASS",
+      "sqlstate": "42501"
+    },
+    {
+      "check": "Create object in observability schema",
+      "result": "PASS",
+      "sqlstate": "42501"
+    },
+    {
+      "check": "Anonymous hosted Grafana dashboard API",
+      "result": "PASS",
+      "http_status": 401
+    },
+    {
+      "check": "Grafana dropdown contains exactly five approved workspaces",
+      "result": "PASS"
+    }
+  ],
+  "traces": [
+    {
+      "case": "UAT-02",
+      "result": "PASS",
+      "request": {
+        "slug": "uat-browser-f463444a-human-happy",
+        "correlation_id": "388b142e-c0cb-45a3-90b8-54b88fe8dae2",
+        "change_request_id": "c998ec18-3e98-4797-be63-7e1c8ab29d58",
+        "status": "APPLIED",
+        "source_plan_id": "TIER_BASIC",
+        "target_plan_id": "TIER_PRO",
+        "current_plan_id": "TIER_PRO",
+        "completed": "17/12/2026 17:16:30"
+      },
+      "events": [
+        {
+          "event_id": "93",
+          "occurred": "17/12/2026 17:16:09",
+          "event_type": "UPGRADE_QUOTE_CREATED",
+          "previous_state": null,
+          "new_state": null,
+          "correlation_id": "388b142e-c0cb-45a3-90b8-54b88fe8dae2",
+          "change_request_id": null
+        },
+        {
+          "event_id": "94",
+          "occurred": "17/12/2026 17:16:18",
+          "event_type": "UPGRADE_CONFIRMED",
+          "previous_state": null,
+          "new_state": "PAYMENT_PENDING",
+          "correlation_id": "388b142e-c0cb-45a3-90b8-54b88fe8dae2",
+          "change_request_id": "c998ec18-3e98-4797-be63-7e1c8ab29d58"
+        },
+        {
+          "event_id": "95",
+          "occurred": "17/12/2026 17:16:28",
+          "event_type": "PAYMENT_VERIFIED",
+          "previous_state": "PAYMENT_PENDING",
+          "new_state": "ACTIVATION_PENDING",
+          "correlation_id": "388b142e-c0cb-45a3-90b8-54b88fe8dae2",
+          "change_request_id": "c998ec18-3e98-4797-be63-7e1c8ab29d58"
+        },
+        {
+          "event_id": "96",
+          "occurred": "17/12/2026 17:16:30",
+          "event_type": "ENTITLEMENTS_APPLIED",
+          "previous_state": "ACTIVATION_PENDING",
+          "new_state": "APPLIED",
+          "correlation_id": "388b142e-c0cb-45a3-90b8-54b88fe8dae2",
+          "change_request_id": "c998ec18-3e98-4797-be63-7e1c8ab29d58"
+        }
+      ],
+      "payments": [
+        {
+          "payment_attempt_id": "ca65428c-6530-4682-8ac0-d95ddd4105c1",
+          "status": "SUCCESSFUL",
+          "amount": 98623,
+          "currency": "VND",
+          "created": "17/12/2026 17:16:18",
+          "confirmed": "17/12/2026 17:16:28"
+        }
+      ],
+      "activations": [
+        {
+          "activation_id": "3f0513ec-ad9b-42b6-b4ab-228350e3b6a5",
+          "status": "APPLIED",
+          "failure_reason_code": null,
+          "started": "17/12/2026 17:16:28",
+          "completed": "17/12/2026 17:16:32"
+        }
+      ]
+    },
+    {
+      "case": "UAT-03",
+      "result": "PASS",
+      "request": {
+        "slug": "uat-browser-f463444a-human-payment",
+        "correlation_id": "7043ab17-0bc9-4e05-a0ff-9bbb20c3f8e4",
+        "change_request_id": "56f4da91-2c30-4b19-ac31-38df6be6b8ce",
+        "status": "APPLIED",
+        "source_plan_id": "TIER_BASIC",
+        "target_plan_id": "TIER_PRO",
+        "current_plan_id": "TIER_PRO",
+        "completed": "17/12/2026 19:32:13"
+      },
+      "events": [
+        {
+          "event_id": "109",
+          "occurred": "17/12/2026 19:28:59",
+          "event_type": "UPGRADE_QUOTE_CREATED",
+          "previous_state": null,
+          "new_state": null,
+          "correlation_id": "7043ab17-0bc9-4e05-a0ff-9bbb20c3f8e4",
+          "change_request_id": null
+        },
+        {
+          "event_id": "110",
+          "occurred": "17/12/2026 19:29:52",
+          "event_type": "UPGRADE_CONFIRMED",
+          "previous_state": null,
+          "new_state": "PAYMENT_PENDING",
+          "correlation_id": "7043ab17-0bc9-4e05-a0ff-9bbb20c3f8e4",
+          "change_request_id": "56f4da91-2c30-4b19-ac31-38df6be6b8ce"
+        },
+        {
+          "event_id": "111",
+          "occurred": "17/12/2026 19:30:32",
+          "event_type": "PAYMENT_FAILED",
+          "previous_state": "PAYMENT_PENDING",
+          "new_state": "PAYMENT_FAILED",
+          "correlation_id": "7043ab17-0bc9-4e05-a0ff-9bbb20c3f8e4",
+          "change_request_id": "56f4da91-2c30-4b19-ac31-38df6be6b8ce"
+        },
+        {
+          "event_id": "112",
+          "occurred": "17/12/2026 19:31:10",
+          "event_type": "PAYMENT_RETRIED",
+          "previous_state": "PAYMENT_FAILED",
+          "new_state": "PAYMENT_PENDING",
+          "correlation_id": "7043ab17-0bc9-4e05-a0ff-9bbb20c3f8e4",
+          "change_request_id": "56f4da91-2c30-4b19-ac31-38df6be6b8ce"
+        },
+        {
+          "event_id": "113",
+          "occurred": "17/12/2026 19:32:10",
+          "event_type": "PAYMENT_VERIFIED",
+          "previous_state": "PAYMENT_PENDING",
+          "new_state": "ACTIVATION_PENDING",
+          "correlation_id": "7043ab17-0bc9-4e05-a0ff-9bbb20c3f8e4",
+          "change_request_id": "56f4da91-2c30-4b19-ac31-38df6be6b8ce"
+        },
+        {
+          "event_id": "114",
+          "occurred": "17/12/2026 19:32:13",
+          "event_type": "ENTITLEMENTS_APPLIED",
+          "previous_state": "ACTIVATION_PENDING",
+          "new_state": "APPLIED",
+          "correlation_id": "7043ab17-0bc9-4e05-a0ff-9bbb20c3f8e4",
+          "change_request_id": "56f4da91-2c30-4b19-ac31-38df6be6b8ce"
+        }
+      ],
+      "payments": [
+        {
+          "payment_attempt_id": "8cb26f42-3e59-43ad-ac78-f1afba6ba579",
+          "status": "FAILED",
+          "amount": 98150,
+          "currency": "VND",
+          "created": "17/12/2026 19:29:52",
+          "confirmed": "17/12/2026 19:30:32"
+        },
+        {
+          "payment_attempt_id": "e08021ff-9461-4e48-beb3-53ff10d4d6c5",
+          "status": "SUCCESSFUL",
+          "amount": 98150,
+          "currency": "VND",
+          "created": "17/12/2026 19:31:10",
+          "confirmed": "17/12/2026 19:32:10"
+        }
+      ],
+      "activations": [
+        {
+          "activation_id": "2a61abbe-ad36-4630-baeb-09a81bb2a0fa",
+          "status": "APPLIED",
+          "failure_reason_code": null,
+          "started": "17/12/2026 19:32:10",
+          "completed": "17/12/2026 19:32:14"
+        }
+      ]
+    },
+    {
+      "case": "UAT-04",
+      "result": "PASS",
+      "request": {
+        "slug": "uat-browser-f463444a-human-activation",
+        "correlation_id": "300c0792-529f-4355-a367-521b382e859f",
+        "change_request_id": "c47cce8b-3001-4944-a6a1-9e46084fa46a",
+        "status": "APPLIED",
+        "source_plan_id": "TIER_BASIC",
+        "target_plan_id": "TIER_PRO",
+        "current_plan_id": "TIER_PRO",
+        "completed": "17/12/2026 19:44:18"
+      },
+      "events": [
+        {
+          "event_id": "115",
+          "occurred": "17/12/2026 19:38:17",
+          "event_type": "UPGRADE_QUOTE_CREATED",
+          "previous_state": null,
+          "new_state": null,
+          "correlation_id": "300c0792-529f-4355-a367-521b382e859f",
+          "change_request_id": null
+        },
+        {
+          "event_id": "116",
+          "occurred": "17/12/2026 19:38:49",
+          "event_type": "UPGRADE_CONFIRMED",
+          "previous_state": null,
+          "new_state": "PAYMENT_PENDING",
+          "correlation_id": "300c0792-529f-4355-a367-521b382e859f",
+          "change_request_id": "c47cce8b-3001-4944-a6a1-9e46084fa46a"
+        },
+        {
+          "event_id": "117",
+          "occurred": "17/12/2026 19:43:36",
+          "event_type": "PAYMENT_VERIFIED",
+          "previous_state": "PAYMENT_PENDING",
+          "new_state": "ACTIVATION_PENDING",
+          "correlation_id": "300c0792-529f-4355-a367-521b382e859f",
+          "change_request_id": "c47cce8b-3001-4944-a6a1-9e46084fa46a"
+        },
+        {
+          "event_id": "118",
+          "occurred": "17/12/2026 19:43:39",
+          "event_type": "ACTIVATION_FAILED",
+          "previous_state": "ACTIVATION_PENDING",
+          "new_state": "ACTIVATION_FAILED",
+          "correlation_id": "300c0792-529f-4355-a367-521b382e859f",
+          "change_request_id": "c47cce8b-3001-4944-a6a1-9e46084fa46a"
+        },
+        {
+          "event_id": "119",
+          "occurred": "17/12/2026 19:44:18",
+          "event_type": "ENTITLEMENTS_APPLIED",
+          "previous_state": "ACTIVATION_FAILED",
+          "new_state": "APPLIED",
+          "correlation_id": "300c0792-529f-4355-a367-521b382e859f",
+          "change_request_id": "c47cce8b-3001-4944-a6a1-9e46084fa46a"
+        }
+      ],
+      "payments": [
+        {
+          "payment_attempt_id": "5e789895-0609-4ecc-8009-d4310d6232b7",
+          "status": "SUCCESSFUL",
+          "amount": 98117,
+          "currency": "VND",
+          "created": "17/12/2026 19:38:49",
+          "confirmed": "17/12/2026 19:43:36"
+        }
+      ],
+      "activations": [
+        {
+          "activation_id": "acc29553-0a6d-476f-a54f-48d43373114c",
+          "status": "FAILED",
+          "failure_reason_code": "DEMO_ADAPTER_FAILURE",
+          "started": "17/12/2026 19:43:36",
+          "completed": "17/12/2026 19:43:40"
+        },
+        {
+          "activation_id": "5b7587e3-5a13-4b2c-94b6-df80b8c76fc6",
+          "status": "APPLIED",
+          "failure_reason_code": null,
+          "started": "17/12/2026 19:44:18",
+          "completed": "17/12/2026 19:44:19"
+        }
+      ]
+    }
+  ],
+  "grafana": {
+    "datasource": "approveflow-j1-hosted-postgres",
+    "dashboard": "approveflow-j1-hosted",
+    "sslmode": "verify-full"
+  }
+}

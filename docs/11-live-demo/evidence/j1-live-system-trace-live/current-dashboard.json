@@ -1,0 +1,107 @@
+{
+  "status": "PASS",
+  "dashboardVersion": 15,
+  "grafanaVersion": "13.4.0",
+  "canvasPlugin": "13.4.1",
+  "originalItemsPreserved": 31,
+  "readerWorkspaceCount": 5,
+  "callbackOutcomeRawAccess": "denied",
+  "refresh": "5s",
+  "pastelCanvas": "1088 × 612",
+  "cases": [
+    {
+      "scenario": "UAT-02",
+      "viewport": "1920 × 1080",
+      "mode": "normal",
+      "successfulPayments": 1,
+      "activationFailures": 0,
+      "activationAttempts": 1,
+      "currentPlan": "Pro",
+      "completedMotion": "transparent",
+      "fullyVisible": true
+    },
+    {
+      "scenario": "UAT-02",
+      "viewport": "1920 × 1080",
+      "mode": "kiosk",
+      "successfulPayments": 1,
+      "activationFailures": 0,
+      "activationAttempts": 1,
+      "currentPlan": "Pro",
+      "completedMotion": "transparent",
+      "fullyVisible": true
+    },
+    {
+      "scenario": "UAT-02",
+      "viewport": "1536 × 960",
+      "mode": "normal",
+      "successfulPayments": 1,
+      "activationFailures": 0,
+      "activationAttempts": 1,
+      "currentPlan": "Pro",
+      "completedMotion": "transparent",
+      "fullyVisible": true
+    },
+    {
+      "scenario": "UAT-02",
+      "viewport": "1536 × 960",
+      "mode": "kiosk",
+      "successfulPayments": 1,
+      "activationFailures": 0,
+      "activationAttempts": 1,
+      "currentPlan": "Pro",
+      "completedMotion": "transparent",
+      "fullyVisible": true
+    },
+    {
+      "scenario": "UAT-04",
+      "viewport": "1920 × 1080",
+      "mode": "normal",
+      "successfulPayments": 1,
+      "activationFailures": 1,
+      "activationAttempts": 2,
+      "currentPlan": "Pro",
+      "completedMotion": "transparent",
+      "fullyVisible": true
+    },
+    {
+      "scenario": "UAT-04",
+      "viewport": "1920 × 1080",
+      "mode": "kiosk",
+      "successfulPayments": 1,
+      "activationFailures": 1,
+      "activationAttempts": 2,
+      "currentPlan": "Pro",
+      "completedMotion": "transparent",
+      "fullyVisible": true
+    },
+    {
+      "scenario": "UAT-04",
+      "viewport": "1536 × 960",
+      "mode": "normal",
+      "successfulPayments": 1,
+      "activationFailures": 1,
+      "activationAttempts": 2,
+      "currentPlan": "Pro",
+      "completedMotion": "transparent",
+      "fullyVisible": true
+    },
+    {
+      "scenario": "UAT-04",
+      "viewport": "1536 × 960",
+      "mode": "kiosk",
+      "successfulPayments": 1,
+      "activationFailures": 1,
+      "activationAttempts": 2,
+      "currentPlan": "Pro",
+      "completedMotion": "transparent",
+      "fullyVisible": true
+    }
+  ],
+  "missingData": [
+    {
+      "unmatchedCorrelation": "blank counts and plan",
+      "motion": "transparent"
+    }
+  ]
+}

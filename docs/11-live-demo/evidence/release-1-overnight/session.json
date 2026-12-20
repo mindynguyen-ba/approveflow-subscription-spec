@@ -1,0 +1,17 @@
+{
+  "result": "PASS",
+  "cases": [
+    {
+      "browser_cookie_expiry": "bounded browser test with valid local session",
+      "billing_before": 200,
+      "billing_after": 401,
+      "support_without_key": 503,
+      "support_answered": false
+    },
+    {
+      "logout_http": 200,
+      "billing_after": 401,
+      "reload": "Sign in to workspace billing"
+    }
+  ]
+}

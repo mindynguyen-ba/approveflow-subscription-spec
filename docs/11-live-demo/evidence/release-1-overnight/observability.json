@@ -1,0 +1,32 @@
+{
+  "result": "PASS",
+  "path": "existing allowlist spool → Alloy → Loki",
+  "rows": [
+    {
+      "event": "support.http",
+      "request_id": "75c499c2-92a1-4eb2-9b77-dff39a17ed70",
+      "status": 503,
+      "result": "PASS",
+      "error_category": "configuration",
+      "allowlisted_fields": true
+    },
+    {
+      "event": "billing.http",
+      "request_id": "8fffd631-69c8-4e5f-98fd-fe2a0cbda6c3",
+      "status": 200,
+      "operation": "context",
+      "result": "PASS",
+      "allowlisted_fields": true
+    },
+    {
+      "event": "billing.http",
+      "request_id": "df8043a4-6a4c-464b-a140-344b2d30d1fc",
+      "status": 200,
+      "correlation_id": "518ae776-6710-451f-84d4-f8fae1c2ecac",
+      "operation": "retry-activation",
+      "result": "PASS",
+      "allowlisted_fields": true
+    }
+  ],
+  "dashboard_configuration": "unchanged"
+}

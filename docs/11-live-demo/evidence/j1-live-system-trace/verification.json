@@ -1,0 +1,172 @@
+{
+  "result": "PASS",
+  "dashboardUid": "approveflow-j1-hosted",
+  "panelId": 17,
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "scenarios": [
+    {
+      "key": "UAT-02",
+      "correlationId": "388b142e-c0cb-45a3-90b8-54b88fe8dae2",
+      "changeRequestId": "c998ec18-3e98-4797-be63-7e1c8ab29d58",
+      "successfulPayments": 1,
+      "failedActivationAttempts": 0,
+      "retriesAfterFailure": 0,
+      "successfulActivationAttempts": 1,
+      "totalActivationAttempts": 1,
+      "storedEvents": [
+        {
+          "event_id": "93",
+          "event_type": "UPGRADE_QUOTE_CREATED",
+          "previous_state": null,
+          "new_state": null,
+          "occurred_at": "2026-12-17T10:16:09.211Z"
+        },
+        {
+          "event_id": "94",
+          "event_type": "UPGRADE_CONFIRMED",
+          "previous_state": null,
+          "new_state": "PAYMENT_PENDING",
+          "occurred_at": "2026-12-17T10:16:18.340Z"
+        },
+        {
+          "event_id": "95",
+          "event_type": "PAYMENT_VERIFIED",
+          "previous_state": "PAYMENT_PENDING",
+          "new_state": "ACTIVATION_PENDING",
+          "occurred_at": "2026-12-17T10:16:28.145Z"
+        },
+        {
+          "event_id": "96",
+          "event_type": "ENTITLEMENTS_APPLIED",
+          "previous_state": "ACTIVATION_PENDING",
+          "new_state": "APPLIED",
+          "occurred_at": "2026-12-17T10:16:30.748Z"
+        }
+      ],
+      "storedActivationAttempts": [
+        {
+          "activation_id": "3f0513ec-ad9b-42b6-b4ab-228350e3b6a5",
+          "change_request_id": "c998ec18-3e98-4797-be63-7e1c8ab29d58",
+          "status": "APPLIED",
+          "started_at": "2026-12-17T10:16:28.145Z",
+          "completed_at": "2026-12-17T10:16:32.229Z",
+          "failure_reason_code": null
+        }
+      ],
+      "visibleMetricColors": {
+        "Confirmations": "rgb(128, 185, 255)",
+        "Verified payments": "rgb(98, 223, 164)",
+        "Failed attempts": "rgb(130, 149, 173)",
+        "Retry attempts": "rgb(130, 149, 173)",
+        "Applied attempts": "rgb(98, 223, 164)"
+      },
+      "screenshot": "happy-path.png",
+      "canvasResolution": {
+        "width": 1440,
+        "height": 810
+      }
+    },
+    {
+      "key": "UAT-04",
+      "correlationId": "300c0792-529f-4355-a367-521b382e859f",
+      "changeRequestId": "c47cce8b-3001-4944-a6a1-9e46084fa46a",
+      "successfulPayments": 1,
+      "failedActivationAttempts": 1,
+      "retriesAfterFailure": 1,
+      "successfulActivationAttempts": 1,
+      "totalActivationAttempts": 2,
+      "storedEvents": [
+        {
+          "event_id": "115",
+          "event_type": "UPGRADE_QUOTE_CREATED",
+          "previous_state": null,
+          "new_state": null,
+          "occurred_at": "2026-12-17T12:38:17.655Z"
+        },
+        {
+          "event_id": "116",
+          "event_type": "UPGRADE_CONFIRMED",
+          "previous_state": null,
+          "new_state": "PAYMENT_PENDING",
+          "occurred_at": "2026-12-17T12:38:49.580Z"
+        },
+        {
+          "event_id": "117",
+          "event_type": "PAYMENT_VERIFIED",
+          "previous_state": "PAYMENT_PENDING",
+          "new_state": "ACTIVATION_PENDING",
+          "occurred_at": "2026-12-17T12:43:36.788Z"
+        },
+        {
+          "event_id": "118",
+          "event_type": "ACTIVATION_FAILED",
+          "previous_state": "ACTIVATION_PENDING",
+          "new_state": "ACTIVATION_FAILED",
+          "occurred_at": "2026-12-17T12:43:39.390Z"
+        },
+        {
+          "event_id": "119",
+          "event_type": "ENTITLEMENTS_APPLIED",
+          "previous_state": "ACTIVATION_FAILED",
+          "new_state": "APPLIED",
+          "occurred_at": "2026-12-17T12:44:18.113Z"
+        }
+      ],
+      "storedActivationAttempts": [
+        {
+          "activation_id": "acc29553-0a6d-476f-a54f-48d43373114c",
+          "change_request_id": "c47cce8b-3001-4944-a6a1-9e46084fa46a",
+          "status": "FAILED",
+          "started_at": "2026-12-17T12:43:36.788Z",
+          "completed_at": "2026-12-17T12:43:40.872Z",
+          "failure_reason_code": "DEMO_ADAPTER_FAILURE"
+        },
+        {
+          "activation_id": "5b7587e3-5a13-4b2c-94b6-df80b8c76fc6",
+          "change_request_id": "c47cce8b-3001-4944-a6a1-9e46084fa46a",
+          "status": "APPLIED",
+          "started_at": "2026-12-17T12:44:18.113Z",
+          "completed_at": "2026-12-17T12:44:19.970Z",
+          "failure_reason_code": null
+        }
+      ],
+      "visibleMetricColors": {
+        "Confirmations": "rgb(128, 185, 255)",
+        "Verified payments": "rgb(98, 223, 164)",
+        "Failed attempts": "rgb(255, 130, 145)",
+        "Retry attempts": "rgb(128, 185, 255)",
+        "Applied attempts": "rgb(98, 223, 164)"
+      },
+      "screenshot": "uat-04-recovery.png",
+      "canvasResolution": {
+        "width": 1440,
+        "height": 810
+      }
+    }
+  ],
+  "checks": [
+    "All previous panels preserved byte-for-byte in their definitions, with grid offsets only",
+    "Independent hosted reads match both selected UUIDs and latest, including stored event times",
+    "Mismatched workspace and correlation yield no runtime counts",
+    "Native Canvas shows all five lanes and uses muted zero, red failure, and green applied text by record value",
+    "Two scheduled 5-second Canvas re-queries with the same selected UUID and no navigation"
+  ],
+  "dashboardVersion": 9,
+  "refreshSeconds": 5,
+  "originalPanels": 31,
+  "refresh": {
+    "initial": 1797564862658,
+    "ends": [
+      1797564867679,
+      1797564872679
+    ],
+    "intervalsMs": [
+      5021,
+      5000
+    ],
+    "navigationCount": 0
+  }
+}

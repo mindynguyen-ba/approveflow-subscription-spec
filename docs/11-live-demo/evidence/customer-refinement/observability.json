@@ -1,0 +1,22 @@
+{
+  "result": "PASS",
+  "path": "existing allowlist spool → Alloy → Loki",
+  "rows": [
+    {
+      "event": "support.http",
+      "request_id": "14b0958e-7119-43f9-a36b-1464f7bc3c35",
+      "status": 503,
+      "result": "PASS",
+      "error_category": "configuration",
+      "allowlisted_fields": true
+    },
+    {
+      "event": "billing.http",
+      "request_id": "10efe8d8-fea9-40c3-88f3-005f367a3a8c",
+      "status": 200,
+      "result": "PASS",
+      "allowlisted_fields": true
+    }
+  ],
+  "dashboard_configuration": "unchanged"
+}

@@ -1,0 +1,5073 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Journey 1 · US-03. Hosted Supabase subscription activity and local runtime billing logs.",
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 101,
+      "panels": [],
+      "title": "Selected transaction · Supabase Cloud",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "approveflow-j1-hosted-postgres"
+      },
+      "description": "Current workspace plan from the selected SCR's linked subscription.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "links": [],
+          "mappings": [
+            {
+              "options": {
+                "TIER_BASIC": {
+                  "color": "blue",
+                  "text": "Basic"
+                },
+                "TIER_PRO": {
+                  "color": "blue",
+                  "text": "Pro"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 1
+      },
+      "id": 10,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Current plan$/",
+          "values": false
+        },
+        "text": {
+          "valueSize": 34
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "approveflow-j1-hosted-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "with selected as (\n  select correlation_id\n  from approveflow_observability.j1_timeline\n  where workspace = ${workspace:sqlstring}\n    and $__timeFilter(occurred_at)\n    and (lower(trim(${correlation:sqlstring})) in ('', 'latest')\n      or correlation_id = substring(lower(trim(${correlation:sqlstring})),\n         '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')::uuid)\n  order by event_id desc\n  limit 1\n),\npayment as (\n  select p.status, p.amount, p.currency\n  from approveflow_observability.j1_payments p join selected using (correlation_id)\n  where p.workspace = ${workspace:sqlstring}\n  order by p.confirmed_at desc nulls last, p.created_at desc, p.payment_attempt_id desc\n), activation as (\n  select a.status\n  from approveflow_observability.j1_activations a join selected using (correlation_id)\n  where a.workspace = ${workspace:sqlstring}\n  order by coalesce(a.started_at, a.completed_at) desc nulls last, a.activation_id desc\n  limit 1\n)\nselect r.current_plan_id as \"Current plan\", coalesce(r.scr_status, 'QUOTE_ONLY') as \"SCR status\",\n  (select count(*)::int from payment where status = 'SUCCESSFUL') as \"Successful payments\",\n  (select status from activation) as \"Activation outcome\",\n  (select to_char(amount, case when amount = trunc(amount) then 'FM999,999,999,999,990'\n    else 'FM999,999,999,999,990.00' end) || ' ' || currency\n   from payment where status = 'SUCCESSFUL' limit 1) as \"Payment amount\"\nfrom selected\nleft join approveflow_observability.j1_requests r on r.correlation_id = selected.correlation_id and r.workspace = ${workspace:sqlstring}",
+          "refId": "A"
+        }
+      ],
+      "title": "Current plan",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "description": "Current status of the selected subscription change request.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "links": [
+            {
+              "title": "Open transaction timeline",
+              "url": "/d/approveflow-j1-hosted?${workspace:queryparam}&${correlation:queryparam}&from=${__from}&to=${__to}&viewPanel=2"
+            }
+          ],
+          "mappings": [
+            {
+              "options": {
+                "ACTIVATION_FAILED": {
+                  "color": "red",
+                  "text": "Activation failed"
+                },
+                "ACTIVATION_PENDING": {
+                  "color": "yellow",
+                  "text": "Activation pending"
+                },
+                "APPLIED": {
+                  "color": "green",
+                  "text": "Applied"
+                },
+                "FAILED": {
+                  "color": "red",
+                  "text": "Failed"
+                },
+                "PAYMENT_FAILED": {
+                  "color": "red",
+                  "text": "Payment failed"
+                },
+                "PAYMENT_PENDING": {
+                  "color": "yellow",
+                  "text": "Payment pending"
+                },
+                "PENDING": {
+                  "color": "yellow",
+                  "text": "Pending"
+                },
+                "QUOTE_ONLY": {
+                  "color": "blue",
+                  "text": "Quote only"
+                },
+                "SUCCESSFUL": {
+                  "color": "green",
+                  "text": "Successful"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 4,
+        "y": 1
+      },
+      "id": 13,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^SCR status$/",
+          "values": false
+        },
+        "text": {
+          "valueSize": 34
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 10,
+          "refId": "A"
+        }
+      ],
+      "title": "SCR status",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "description": "Stored successful attempts for the selected correlation.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "links": [],
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue"
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 9,
+        "y": 1
+      },
+      "id": 14,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Successful payments$/",
+          "values": false
+        },
+        "text": {
+          "valueSize": 34
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 10,
+          "refId": "A"
+        }
+      ],
+      "title": "Successful payments",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "description": "Latest stored entitlement attempt for the selected correlation.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "links": [],
+          "mappings": [
+            {
+              "options": {
+                "ACTIVATION_FAILED": {
+                  "color": "red",
+                  "text": "Activation failed"
+                },
+                "ACTIVATION_PENDING": {
+                  "color": "yellow",
+                  "text": "Activation pending"
+                },
+                "APPLIED": {
+                  "color": "green",
+                  "text": "Applied"
+                },
+                "FAILED": {
+                  "color": "red",
+                  "text": "Failed"
+                },
+                "PAYMENT_FAILED": {
+                  "color": "red",
+                  "text": "Payment failed"
+                },
+                "PAYMENT_PENDING": {
+                  "color": "yellow",
+                  "text": "Payment pending"
+                },
+                "PENDING": {
+                  "color": "yellow",
+                  "text": "Pending"
+                },
+                "QUOTE_ONLY": {
+                  "color": "blue",
+                  "text": "Quote only"
+                },
+                "SUCCESSFUL": {
+                  "color": "green",
+                  "text": "Successful"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 14,
+        "y": 1
+      },
+      "id": 15,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Activation outcome$/",
+          "values": false
+        },
+        "text": {
+          "valueSize": 34
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 10,
+          "refId": "A"
+        }
+      ],
+      "title": "Activation outcome",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "description": "Latest successful payment amount in its stored currency.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "links": [],
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 19,
+        "y": 1
+      },
+      "id": 16,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Payment amount$/",
+          "values": false
+        },
+        "text": {
+          "valueSize": 34
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 10,
+          "refId": "A"
+        }
+      ],
+      "title": "Payment amount",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "approveflow-j1-hosted-postgres"
+      },
+      "description": "Dotted links show expected UI actions. Dashed links infer the workflow from recorded Supabase evidence. Retry counts cover new attempts on the same SCR after a recorded failure. Pending resumes use the same attempt.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Confirmations"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#65706f"
+                    },
+                    {
+                      "color": "#2d5e90",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "0": {
+                        "color": "#65706f",
+                        "text": "No confirmation"
+                      },
+                      "1": {
+                        "color": "#2d5e90",
+                        "text": "1 confirmation"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "unit",
+                "value": "suffix: confirmations"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Verified payments"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#65706f"
+                    },
+                    {
+                      "color": "#176a51",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "0": {
+                        "color": "#65706f",
+                        "text": "No verification recorded"
+                      },
+                      "1": {
+                        "color": "#176a51",
+                        "text": "1 verification"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "unit",
+                "value": "suffix: verifications"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed attempts"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#65706f"
+                    },
+                    {
+                      "color": "#a7373c",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "0": {
+                        "color": "#65706f",
+                        "text": "No failure recorded"
+                      },
+                      "1": {
+                        "color": "#a7373c",
+                        "text": "1 failed attempt"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "unit",
+                "value": "suffix: failed attempts"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Retry attempts"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#65706f"
+                    },
+                    {
+                      "color": "#644798",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "0": {
+                        "color": "#65706f",
+                        "text": "No retry recorded"
+                      },
+                      "1": {
+                        "color": "#644798",
+                        "text": "1 retry after failure"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "unit",
+                "value": "suffix: retries after failure"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Applied attempts"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#65706f"
+                    },
+                    {
+                      "color": "#176a51",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "0": {
+                        "color": "#65706f",
+                        "text": "No applied outcome"
+                      },
+                      "1": {
+                        "color": "#176a51",
+                        "text": "1 applied attempt"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "unit",
+                "value": "suffix: applied attempts"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "First activation route"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#a49e95"
+                    },
+                    {
+                      "color": "#176a51",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Applied after retry route"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#a49e95"
+                    },
+                    {
+                      "color": "#176a51",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Payment motion"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "transparent"
+                    },
+                    {
+                      "color": "#8a5319",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Activation motion"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "transparent"
+                    },
+                    {
+                      "color": "#8a5319",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Trace SCR status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "ACTIVATION_FAILED": {
+                        "color": "#a7373c",
+                        "text": "Activation failed"
+                      },
+                      "ACTIVATION_PENDING": {
+                        "color": "#8a5319",
+                        "text": "Activation pending"
+                      },
+                      "APPLIED": {
+                        "color": "#176a51",
+                        "text": "APPLIED"
+                      },
+                      "CANCELLED": {
+                        "color": "#65706f",
+                        "text": "Cancelled"
+                      },
+                      "EXECUTION_FAILED": {
+                        "color": "#a7373c",
+                        "text": "Execution failed"
+                      },
+                      "NO_TRACE": {
+                        "color": "#65706f",
+                        "text": "No matching trace"
+                      },
+                      "PAYMENT_FAILED": {
+                        "color": "#a7373c",
+                        "text": "Payment failed"
+                      },
+                      "PAYMENT_PENDING": {
+                        "color": "#8a5319",
+                        "text": "Payment pending"
+                      },
+                      "QUOTE_ONLY": {
+                        "color": "#2d5e90",
+                        "text": "Quote only"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Payment phase"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "PAYMENT_FAILED": {
+                        "color": "#a7373c",
+                        "text": "Payment failed"
+                      },
+                      "PAYMENT_PENDING": {
+                        "color": "#8a5319",
+                        "text": "Awaiting payment"
+                      },
+                      "UNRECORDED": {
+                        "color": "#65706f",
+                        "text": "No verification recorded"
+                      },
+                      "VERIFIED": {
+                        "color": "#176a51",
+                        "text": "Payment verified"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Activation phase"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "ACTIVATION_FAILED": {
+                        "color": "#a7373c",
+                        "text": "Failure recorded"
+                      },
+                      "ACTIVATION_PENDING": {
+                        "color": "#8a5319",
+                        "text": "Activation pending"
+                      },
+                      "APPLIED": {
+                        "color": "#176a51",
+                        "text": "First attempt applied"
+                      },
+                      "UNRECORDED": {
+                        "color": "#65706f",
+                        "text": "No activation recorded"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failure evidence"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "No failed outcome": {
+                        "text": " "
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pending evidence"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "pattern": "^Pending activation attempts · (\\d+)$",
+                      "result": {
+                        "text": "Pending · $1"
+                      }
+                    },
+                    "type": "regex"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 22,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 17,
+      "options": {
+        "infinitePan": false,
+        "inlineEditing": false,
+        "panZoom": true,
+        "root": {
+          "constraint": {
+            "horizontal": "left",
+            "vertical": "top"
+          },
+          "elements": [
+            {
+              "background": {
+                "color": {
+                  "fixed": "#faf7f0"
+                }
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "16:9 frame",
+              "placement": {
+                "height": 612,
+                "left": 0,
+                "rotation": 0,
+                "top": 0,
+                "width": 1088
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 11,
+                "text": {
+                  "fixed": "APPROVEFLOW  /  US-03  /  LIVE SYSTEM TRACE"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "BA reference",
+              "placement": {
+                "height": 17,
+                "left": 270,
+                "rotation": 0,
+                "top": 289.5,
+                "width": 500
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 32,
+                "text": {
+                  "fixed": "Basic → Pro"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Journey",
+              "placement": {
+                "height": 43,
+                "left": 195,
+                "rotation": 0,
+                "top": 259.5,
+                "width": 650
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 12,
+                "text": {
+                  "fixed": "Correlation ID"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Correlation label",
+              "placement": {
+                "height": 18,
+                "left": 473,
+                "rotation": 0,
+                "top": 228,
+                "width": 94
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 12,
+                "text": {
+                  "field": "Trace correlation",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Selected correlation",
+              "placement": {
+                "height": 18,
+                "left": 192,
+                "rotation": 0,
+                "top": 228,
+                "width": 468
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 11.5,
+                "text": {
+                  "fixed": "···→  Expected UI"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Expected legend",
+              "placement": {
+                "height": 18,
+                "left": 449,
+                "rotation": 0,
+                "top": 206,
+                "width": 142
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 11.5,
+                "text": {
+                  "fixed": "– –→  Inferred path"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Inferred legend",
+              "placement": {
+                "height": 18,
+                "left": 311,
+                "rotation": 0,
+                "top": 206,
+                "width": 146
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#176a51"
+                },
+                "size": 11.5,
+                "text": {
+                  "fixed": "●  Color follows recorded evidence"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Evidence legend",
+              "placement": {
+                "height": 18,
+                "left": 108.5,
+                "rotation": 0,
+                "top": 206,
+                "width": 267
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#fffcf8"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#d9d0c4"
+                },
+                "radius": 9,
+                "width": 1
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Current state card",
+              "placement": {
+                "height": 62,
+                "left": -412.5,
+                "rotation": 0,
+                "top": 250,
+                "width": 211
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 10.5,
+                "text": {
+                  "fixed": "CURRENT SCR STATE"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Current state label",
+              "placement": {
+                "height": 17,
+                "left": -412.5,
+                "rotation": 0,
+                "top": 267.5,
+                "width": 189
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "field": "Trace SCR status",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "size": 18,
+                "text": {
+                  "field": "Trace SCR status",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Current state",
+              "placement": {
+                "height": 33,
+                "left": -412.5,
+                "rotation": 0,
+                "top": 242.5,
+                "width": 201
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "right",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 10.5,
+                "text": {
+                  "fixed": "Last event"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Latest event label",
+              "placement": {
+                "height": 17,
+                "left": -67.5,
+                "rotation": 0,
+                "top": 226.5,
+                "width": 97
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "right",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 10.5,
+                "text": {
+                  "field": "Latest event time",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Latest event",
+              "placement": {
+                "height": 17,
+                "left": -205,
+                "rotation": 0,
+                "top": 226.5,
+                "width": 162
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#eee5f8"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#d9d0c4"
+                },
+                "radius": 12,
+                "width": 1
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "User lane",
+              "placement": {
+                "height": 425,
+                "left": 421,
+                "rotation": 0,
+                "top": -25.5,
+                "width": 198
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#644798"
+                },
+                "size": 15,
+                "text": {
+                  "fixed": "User"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "User heading",
+              "placement": {
+                "height": 25,
+                "left": 421,
+                "rotation": 0,
+                "top": 170.5,
+                "width": 182
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#e3edf9"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#d9d0c4"
+                },
+                "radius": 12,
+                "width": 1
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Frontend lane",
+              "placement": {
+                "height": 425,
+                "left": 211,
+                "rotation": 0,
+                "top": -25.5,
+                "width": 198
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#2d5e90"
+                },
+                "size": 15,
+                "text": {
+                  "fixed": "Frontend"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Frontend heading",
+              "placement": {
+                "height": 25,
+                "left": 211,
+                "rotation": 0,
+                "top": 170.5,
+                "width": 182
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#faead4"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#d9d0c4"
+                },
+                "radius": 12,
+                "width": 1
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Backend lane",
+              "placement": {
+                "height": 425,
+                "left": 1,
+                "rotation": 0,
+                "top": -25.5,
+                "width": 198
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#8a5319"
+                },
+                "size": 15,
+                "text": {
+                  "fixed": "Backend"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Backend heading",
+              "placement": {
+                "height": 25,
+                "left": 1,
+                "rotation": 0,
+                "top": 170.5,
+                "width": 182
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#e0f0e6"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#d9d0c4"
+                },
+                "radius": 12,
+                "width": 1
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Billing & Entitlement lane",
+              "placement": {
+                "height": 425,
+                "left": -209,
+                "rotation": 0,
+                "top": -25.5,
+                "width": 198
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#176a51"
+                },
+                "size": 15,
+                "text": {
+                  "fixed": "Billing & Entitlement"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Billing & Entitlement heading",
+              "placement": {
+                "height": 25,
+                "left": -209,
+                "rotation": 0,
+                "top": 170.5,
+                "width": 182
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#eee8e0"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#d9d0c4"
+                },
+                "radius": 12,
+                "width": 1
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Database lane",
+              "placement": {
+                "height": 425,
+                "left": -419,
+                "rotation": 0,
+                "top": -25.5,
+                "width": 198
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#625345"
+                },
+                "size": 15,
+                "text": {
+                  "fixed": "Database"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Database heading",
+              "placement": {
+                "height": 25,
+                "left": -419,
+                "rotation": 0,
+                "top": 170.5,
+                "width": 182
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#fffcf8"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#644798"
+                },
+                "radius": 9,
+                "width": 1.4
+              },
+              "connections": [
+                {
+                  "color": {
+                    "fixed": "#81796d"
+                  },
+                  "direction": {
+                    "fixed": "forward",
+                    "mode": "fixed"
+                  },
+                  "lineStyle": {
+                    "animate": false,
+                    "style": "dotted"
+                  },
+                  "path": "straight",
+                  "radius": {
+                    "fixed": 5,
+                    "max": 200,
+                    "min": 0
+                  },
+                  "size": {
+                    "fixed": 1.4,
+                    "max": 10,
+                    "min": 1
+                  },
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "send",
+                  "vertices": [
+                    {
+                      "x": 0.5,
+                      "y": 0
+                    },
+                    {
+                      "x": 0.5,
+                      "y": 1
+                    }
+                  ]
+                }
+              ],
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "confirm",
+              "placement": {
+                "height": 61,
+                "left": 421,
+                "rotation": 0,
+                "top": 122.5,
+                "width": 176
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#644798"
+                },
+                "size": 10,
+                "text": {
+                  "fixed": "EXPECTED ACTION"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "confirm source",
+              "placement": {
+                "height": 15,
+                "left": 421.5,
+                "rotation": 0,
+                "top": 141.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 16,
+                "text": {
+                  "fixed": "Confirm upgrade"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "confirm title",
+              "placement": {
+                "height": 21,
+                "left": 421.5,
+                "rotation": 0,
+                "top": 123.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#644798"
+                },
+                "size": 13,
+                "text": {
+                  "fixed": "Choose Basic → Pro"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "confirm value",
+              "placement": {
+                "height": 17,
+                "left": 421.5,
+                "rotation": 0,
+                "top": 104.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#fffcf8"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#2d5e90"
+                },
+                "radius": 9,
+                "width": 1.4
+              },
+              "connections": [
+                {
+                  "color": {
+                    "fixed": "#81796d"
+                  },
+                  "direction": {
+                    "fixed": "forward",
+                    "mode": "fixed"
+                  },
+                  "lineStyle": {
+                    "animate": false,
+                    "style": "dotted"
+                  },
+                  "path": "straight",
+                  "radius": {
+                    "fixed": 5,
+                    "max": 200,
+                    "min": 0
+                  },
+                  "size": {
+                    "fixed": 1.4,
+                    "max": 10,
+                    "min": 1
+                  },
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "request",
+                  "vertices": [
+                    {
+                      "x": 0.5,
+                      "y": 0
+                    },
+                    {
+                      "x": 0.5,
+                      "y": 1
+                    }
+                  ]
+                }
+              ],
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "send",
+              "placement": {
+                "height": 61,
+                "left": 211,
+                "rotation": 0,
+                "top": 93.5,
+                "width": 176
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#2d5e90"
+                },
+                "size": 10,
+                "text": {
+                  "fixed": "EXPECTED ACTION"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "send source",
+              "placement": {
+                "height": 15,
+                "left": 211.5,
+                "rotation": 0,
+                "top": 112.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 16,
+                "text": {
+                  "fixed": "Send command"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "send title",
+              "placement": {
+                "height": 21,
+                "left": 211.5,
+                "rotation": 0,
+                "top": 94.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#2d5e90"
+                },
+                "size": 13,
+                "text": {
+                  "fixed": "Submit the upgrade"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "send value",
+              "placement": {
+                "height": 17,
+                "left": 211.5,
+                "rotation": 0,
+                "top": 75.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#fffcf8"
+                }
+              },
+              "border": {
+                "color": {
+                  "field": "Confirmations",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "radius": 9,
+                "width": 1.4
+              },
+              "connections": [
+                {
+                  "color": {
+                    "field": "Verified payments",
+                    "fixed": "#a49e95",
+                    "mode": "field"
+                  },
+                  "direction": {
+                    "fixed": "forward",
+                    "mode": "fixed"
+                  },
+                  "lineStyle": {
+                    "animate": false,
+                    "style": "dashed"
+                  },
+                  "path": "straight",
+                  "radius": {
+                    "fixed": 5,
+                    "max": 200,
+                    "min": 0
+                  },
+                  "size": {
+                    "fixed": 2.5,
+                    "max": 10,
+                    "min": 1
+                  },
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "verify",
+                  "vertices": [
+                    {
+                      "x": 0.5,
+                      "y": 0
+                    },
+                    {
+                      "x": 0.5,
+                      "y": 1
+                    }
+                  ]
+                },
+                {
+                  "color": {
+                    "field": "Payment motion",
+                    "fixed": "transparent",
+                    "mode": "field"
+                  },
+                  "direction": {
+                    "fixed": "forward",
+                    "mode": "fixed"
+                  },
+                  "lineStyle": {
+                    "animate": true,
+                    "style": "dashed"
+                  },
+                  "path": "straight",
+                  "radius": {
+                    "fixed": 5,
+                    "max": 200,
+                    "min": 0
+                  },
+                  "size": {
+                    "fixed": 2.8,
+                    "max": 10,
+                    "min": 1
+                  },
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "verify",
+                  "vertices": [
+                    {
+                      "x": 0.5,
+                      "y": 0
+                    },
+                    {
+                      "x": 0.5,
+                      "y": 1
+                    }
+                  ]
+                }
+              ],
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "request",
+              "placement": {
+                "height": 76,
+                "left": 1,
+                "rotation": 0,
+                "top": 57,
+                "width": 176
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "field": "Confirmations",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "size": 10,
+                "text": {
+                  "fixed": "RECORDED"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "request source",
+              "placement": {
+                "height": 15,
+                "left": 1.5,
+                "rotation": 0,
+                "top": 83.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 16,
+                "text": {
+                  "fixed": "Create SCR"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "request title",
+              "placement": {
+                "height": 21,
+                "left": 1.5,
+                "rotation": 0,
+                "top": 65.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "field": "Confirmations",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "size": 13,
+                "text": {
+                  "field": "Confirmations",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "request value",
+              "placement": {
+                "height": 17,
+                "left": 1.5,
+                "rotation": 0,
+                "top": 46.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 11,
+                "text": {
+                  "field": "Quote evidence",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "request detail",
+              "placement": {
+                "height": 14,
+                "left": 1.5,
+                "rotation": 0,
+                "top": 30,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#fffcf8"
+                }
+              },
+              "border": {
+                "color": {
+                  "field": "Payment phase",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "radius": 9,
+                "width": 1.4
+              },
+              "connections": [
+                {
+                  "color": {
+                    "field": "Verified payments",
+                    "fixed": "#a49e95",
+                    "mode": "field"
+                  },
+                  "direction": {
+                    "fixed": "forward",
+                    "mode": "fixed"
+                  },
+                  "lineStyle": {
+                    "animate": false,
+                    "style": "dashed"
+                  },
+                  "path": "straight",
+                  "size": {
+                    "fixed": 2.5,
+                    "max": 10,
+                    "min": 1
+                  },
+                  "source": {
+                    "x": 0,
+                    "y": -1
+                  },
+                  "target": {
+                    "x": 0,
+                    "y": 1
+                  },
+                  "targetName": "activation"
+                },
+                {
+                  "color": {
+                    "field": "Activation motion",
+                    "fixed": "transparent",
+                    "mode": "field"
+                  },
+                  "direction": {
+                    "fixed": "forward",
+                    "mode": "fixed"
+                  },
+                  "lineStyle": {
+                    "animate": true,
+                    "style": "dashed"
+                  },
+                  "path": "straight",
+                  "size": {
+                    "fixed": 2.8,
+                    "max": 10,
+                    "min": 1
+                  },
+                  "source": {
+                    "x": 0,
+                    "y": -1
+                  },
+                  "target": {
+                    "x": 0,
+                    "y": 1
+                  },
+                  "targetName": "activation"
+                }
+              ],
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "verify",
+              "placement": {
+                "height": 76,
+                "left": -209,
+                "rotation": 0,
+                "top": 28,
+                "width": 176
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "field": "Payment phase",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "size": 10,
+                "text": {
+                  "fixed": "RECORDED"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "verify source",
+              "placement": {
+                "height": 15,
+                "left": -208.5,
+                "rotation": 0,
+                "top": 54.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 16,
+                "text": {
+                  "fixed": "Verify payment"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "verify title",
+              "placement": {
+                "height": 21,
+                "left": -208.5,
+                "rotation": 0,
+                "top": 36.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "field": "Payment phase",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "size": 13,
+                "text": {
+                  "field": "Payment phase",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "verify value",
+              "placement": {
+                "height": 17,
+                "left": -208.5,
+                "rotation": 0,
+                "top": 17.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 11,
+                "text": {
+                  "field": "Payment evidence",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "verify detail",
+              "placement": {
+                "height": 14,
+                "left": -208.5,
+                "rotation": 0,
+                "top": 1,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#fffcf8"
+                }
+              },
+              "border": {
+                "color": {
+                  "field": "Activation phase",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "radius": 9,
+                "width": 1.4
+              },
+              "connections": [
+                {
+                  "color": {
+                    "field": "Failed attempts",
+                    "fixed": "#a49e95",
+                    "mode": "field"
+                  },
+                  "direction": {
+                    "fixed": "forward",
+                    "mode": "fixed"
+                  },
+                  "lineStyle": {
+                    "animate": false,
+                    "style": "dashed"
+                  },
+                  "path": "straight",
+                  "radius": {
+                    "fixed": 5,
+                    "max": 200,
+                    "min": 0
+                  },
+                  "size": {
+                    "fixed": 2.5,
+                    "max": 10,
+                    "min": 1
+                  },
+                  "source": {
+                    "x": 0,
+                    "y": -1
+                  },
+                  "target": {
+                    "x": 0,
+                    "y": 1
+                  },
+                  "targetName": "retry",
+                  "vertices": [
+                    {
+                      "x": 0,
+                      "y": 0.5
+                    },
+                    {
+                      "x": 1,
+                      "y": 0.5
+                    }
+                  ]
+                },
+                {
+                  "color": {
+                    "field": "First activation route",
+                    "fixed": "#a49e95",
+                    "mode": "field"
+                  },
+                  "direction": {
+                    "fixed": "forward",
+                    "mode": "fixed"
+                  },
+                  "lineStyle": {
+                    "animate": false,
+                    "style": "dashed"
+                  },
+                  "path": "straight",
+                  "radius": {
+                    "fixed": 5,
+                    "max": 200,
+                    "min": 0
+                  },
+                  "size": {
+                    "fixed": 2.5,
+                    "max": 10,
+                    "min": 1
+                  },
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": 0,
+                    "y": 1
+                  },
+                  "targetName": "applied",
+                  "vertices": [
+                    {
+                      "x": 1,
+                      "y": 0
+                    }
+                  ]
+                }
+              ],
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "activation",
+              "placement": {
+                "height": 91,
+                "left": -209,
+                "rotation": 0,
+                "top": -81.5,
+                "width": 176
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "field": "Activation phase",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "size": 10,
+                "text": {
+                  "fixed": "RECORDED"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "activation source",
+              "placement": {
+                "height": 15,
+                "left": -208.5,
+                "rotation": 0,
+                "top": -47.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 16,
+                "text": {
+                  "fixed": "Activation outcome"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "activation title",
+              "placement": {
+                "height": 21,
+                "left": -208.5,
+                "rotation": 0,
+                "top": -65.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "field": "Activation phase",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "size": 13,
+                "text": {
+                  "field": "Activation phase",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "activation value",
+              "placement": {
+                "height": 17,
+                "left": -208.5,
+                "rotation": 0,
+                "top": -84.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 11,
+                "text": {
+                  "field": "Failure evidence",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "activation detail",
+              "placement": {
+                "height": 14,
+                "left": -208.5,
+                "rotation": 0,
+                "top": -101,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 10.5,
+                "text": {
+                  "field": "Pending evidence",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "activation context",
+              "placement": {
+                "height": 14,
+                "left": -208.5,
+                "rotation": 0,
+                "top": -115,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#fffcf8"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#644798"
+                },
+                "radius": 9,
+                "width": 1.4
+              },
+              "connections": [
+                {
+                  "color": {
+                    "fixed": "#81796d"
+                  },
+                  "direction": {
+                    "fixed": "forward",
+                    "mode": "fixed"
+                  },
+                  "lineStyle": {
+                    "animate": false,
+                    "style": "dotted"
+                  },
+                  "path": "straight",
+                  "radius": {
+                    "fixed": 5,
+                    "max": 200,
+                    "min": 0
+                  },
+                  "size": {
+                    "fixed": 1.4,
+                    "max": 10,
+                    "min": 1
+                  },
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "retry",
+                  "vertices": [
+                    {
+                      "x": 0.5,
+                      "y": 0
+                    },
+                    {
+                      "x": 0.5,
+                      "y": 1
+                    }
+                  ]
+                }
+              ],
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "retry-request",
+              "placement": {
+                "height": 61,
+                "left": 421,
+                "rotation": 0,
+                "top": -130.5,
+                "width": 176
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#644798"
+                },
+                "size": 10,
+                "text": {
+                  "fixed": "EXPECTED ACTION"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "retry-request source",
+              "placement": {
+                "height": 15,
+                "left": 421.5,
+                "rotation": 0,
+                "top": -111.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 16,
+                "text": {
+                  "fixed": "Request retry"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "retry-request title",
+              "placement": {
+                "height": 21,
+                "left": 421.5,
+                "rotation": 0,
+                "top": -129.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#644798"
+                },
+                "size": 13,
+                "text": {
+                  "fixed": "Use the same SCR"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "retry-request value",
+              "placement": {
+                "height": 17,
+                "left": 421.5,
+                "rotation": 0,
+                "top": -148.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#fffcf8"
+                }
+              },
+              "border": {
+                "color": {
+                  "field": "Retry attempts",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "radius": 9,
+                "width": 1.4
+              },
+              "connections": [
+                {
+                  "color": {
+                    "field": "Applied after retry route",
+                    "fixed": "#a49e95",
+                    "mode": "field"
+                  },
+                  "direction": {
+                    "fixed": "forward",
+                    "mode": "fixed"
+                  },
+                  "lineStyle": {
+                    "animate": false,
+                    "style": "dashed"
+                  },
+                  "path": "straight",
+                  "size": {
+                    "fixed": 2.5,
+                    "max": 10,
+                    "min": 1
+                  },
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "applied"
+                }
+              ],
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "retry",
+              "placement": {
+                "height": 76,
+                "left": 1,
+                "rotation": 0,
+                "top": -194,
+                "width": 176
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "field": "Retry attempts",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "size": 10,
+                "text": {
+                  "fixed": "RECORDED"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "retry source",
+              "placement": {
+                "height": 15,
+                "left": 1.5,
+                "rotation": 0,
+                "top": -167.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 16,
+                "text": {
+                  "fixed": "Retry activation"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "retry title",
+              "placement": {
+                "height": 21,
+                "left": 1.5,
+                "rotation": 0,
+                "top": -185.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "field": "Retry attempts",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "size": 13,
+                "text": {
+                  "field": "Retry attempts",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "retry value",
+              "placement": {
+                "height": 17,
+                "left": 1.5,
+                "rotation": 0,
+                "top": -204.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 11,
+                "text": {
+                  "field": "Retry evidence",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "retry detail",
+              "placement": {
+                "height": 14,
+                "left": 1.5,
+                "rotation": 0,
+                "top": -221,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#fffcf8"
+                }
+              },
+              "border": {
+                "color": {
+                  "field": "Applied attempts",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "radius": 9,
+                "width": 1.4
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "applied",
+              "placement": {
+                "height": 76,
+                "left": -419,
+                "rotation": 0,
+                "top": -194,
+                "width": 176
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "field": "Applied attempts",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "size": 10,
+                "text": {
+                  "fixed": "RECORDED"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "applied source",
+              "placement": {
+                "height": 15,
+                "left": -418.5,
+                "rotation": 0,
+                "top": -167.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 16,
+                "text": {
+                  "fixed": "Apply entitlements"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "applied title",
+              "placement": {
+                "height": 21,
+                "left": -418.5,
+                "rotation": 0,
+                "top": -185.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "field": "Applied attempts",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "size": 13,
+                "text": {
+                  "field": "Applied attempts",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "applied value",
+              "placement": {
+                "height": 17,
+                "left": -418.5,
+                "rotation": 0,
+                "top": -204.5,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 11,
+                "text": {
+                  "field": "Plan evidence",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "applied detail",
+              "placement": {
+                "height": 14,
+                "left": -418.5,
+                "rotation": 0,
+                "top": -221,
+                "width": 157
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "field": "Failed attempts",
+                  "fixed": "#a49e95",
+                  "mode": "field"
+                },
+                "size": 12,
+                "text": {
+                  "fixed": "If activation fails"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Failure branch",
+              "placement": {
+                "height": 18,
+                "left": -10,
+                "rotation": 0,
+                "top": -122,
+                "width": 160
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 12,
+                "text": {
+                  "fixed": "If first activation succeeds"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Success branch",
+              "placement": {
+                "height": 18,
+                "left": -421,
+                "rotation": 0,
+                "top": -66,
+                "width": 178
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 11,
+                "text": {
+                  "fixed": "Keep the verified payment"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Recovery condition",
+              "placement": {
+                "height": 18,
+                "left": 208.5,
+                "rotation": 0,
+                "top": -213,
+                "width": 177
+              },
+              "type": "text"
+            },
+            {
+              "background": {
+                "color": {
+                  "fixed": "#fffcf8"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#d9d0c4"
+                },
+                "radius": 9,
+                "width": 1
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Transaction summary footer",
+              "placement": {
+                "height": 52,
+                "left": 1,
+                "rotation": 0,
+                "top": -271,
+                "width": 1038
+              },
+              "type": "rectangle"
+            },
+            {
+              "config": {
+                "align": "left",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 10.5,
+                "text": {
+                  "fixed": "TRANSACTION SUMMARY"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Footer title",
+              "placement": {
+                "height": 34,
+                "left": 447.5,
+                "rotation": 0,
+                "top": -270,
+                "width": 121
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 11,
+                "text": {
+                  "fixed": "Successful payments"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Summary Successful payments label",
+              "placement": {
+                "height": 17,
+                "left": 279,
+                "rotation": 0,
+                "top": -257.5,
+                "width": 198
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 19,
+                "text": {
+                  "field": "Successful payment total",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Summary Successful payments value",
+              "placement": {
+                "height": 26,
+                "left": 279,
+                "rotation": 0,
+                "top": -279,
+                "width": 198
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 11,
+                "text": {
+                  "fixed": "Activation failures"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Summary Activation failures label",
+              "placement": {
+                "height": 17,
+                "left": 60,
+                "rotation": 0,
+                "top": -257.5,
+                "width": 198
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 19,
+                "text": {
+                  "field": "Activation failure total",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Summary Activation failures value",
+              "placement": {
+                "height": 26,
+                "left": 60,
+                "rotation": 0,
+                "top": -279,
+                "width": 198
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 11,
+                "text": {
+                  "fixed": "Activation attempts"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Summary Activation attempts label",
+              "placement": {
+                "height": 17,
+                "left": -159,
+                "rotation": 0,
+                "top": -257.5,
+                "width": 198
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 19,
+                "text": {
+                  "field": "Activation attempt total",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Summary Activation attempts value",
+              "placement": {
+                "height": 26,
+                "left": -159,
+                "rotation": 0,
+                "top": -279,
+                "width": 198
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#635e56"
+                },
+                "size": 11,
+                "text": {
+                  "fixed": "Current plan"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Summary Current plan label",
+              "placement": {
+                "height": 17,
+                "left": -378,
+                "rotation": 0,
+                "top": -257.5,
+                "width": 198
+              },
+              "type": "text"
+            },
+            {
+              "config": {
+                "align": "center",
+                "color": {
+                  "fixed": "#252724"
+                },
+                "size": 19,
+                "text": {
+                  "field": "Current subscription plan",
+                  "fixed": "—",
+                  "mode": "field"
+                },
+                "valign": "middle"
+              },
+              "constraint": {
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              "name": "Summary Current plan value",
+              "placement": {
+                "height": 26,
+                "left": -378,
+                "rotation": 0,
+                "top": -279,
+                "width": 198
+              },
+              "type": "text"
+            }
+          ],
+          "name": "Trace frame",
+          "placement": {
+            "height": 612,
+            "left": 0,
+            "rotation": 0,
+            "top": 0,
+            "width": 1088
+          },
+          "type": "frame"
+        },
+        "zoomToContent": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "approveflow-j1-hosted-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "with selected as (\n  select correlation_id\n  from approveflow_observability.j1_timeline\n  where workspace = ${workspace:sqlstring}\n    and $__timeFilter(occurred_at)\n    and (lower(trim(${correlation:sqlstring})) in ('', 'latest')\n      or correlation_id = substring(lower(trim(${correlation:sqlstring})),\n         '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')::uuid)\n  order by event_id desc\n  limit 1\n),\nevents as (\n  select event_id, event_type, occurred_at\n  from approveflow_observability.j1_timeline join selected using (correlation_id)\n  where workspace = ${workspace:sqlstring}\n), attempts as (\n  select activation_id, change_request_id, status, started_at, completed_at, failure_reason_code\n  from approveflow_observability.j1_activations join selected using (correlation_id)\n  where workspace = ${workspace:sqlstring}\n), event_counts as (\n  select count(*) filter (where event_type = 'UPGRADE_QUOTE_CREATED')::int as quotes,\n         count(*) filter (where event_type = 'UPGRADE_CONFIRMED')::int as confirmations,\n         count(*) filter (where event_type = 'PAYMENT_VERIFIED')::int as verifications\n  from events\n), payment_counts as (\n  select count(*) filter (where status = 'SUCCESSFUL')::int as paid\n  from approveflow_observability.j1_payments join selected using (correlation_id)\n  where workspace = ${workspace:sqlstring}\n), activation_counts as (\n  select count(*)::int as total,\n         count(*) filter (where status = 'PENDING')::int as pending,\n         count(*) filter (where status = 'FAILED')::int as failed,\n         count(*) filter (where status = 'APPLIED')::int as applied,\n         count(*) filter (where exists (\n           select 1 from attempts prior\n           where prior.change_request_id = attempt.change_request_id\n             and prior.activation_id <> attempt.activation_id\n             and prior.status = 'FAILED' and prior.completed_at <= attempt.started_at\n         ))::int as retries\n  from attempts attempt\n), latest_failure as (\n  select failure_reason_code from attempts where status = 'FAILED'\n  order by completed_at desc nulls last, activation_id desc limit 1\n), latest_event as (\n  select occurred_at from events order by event_id desc limit 1\n)\nselect coalesce(selected.correlation_id::text, 'No matching correlation in this range') as \"Trace correlation\",\n       case when selected.correlation_id is null then 'NO_TRACE'\n            else coalesce(request.scr_status, 'QUOTE_ONLY') end as \"Trace SCR status\",\n       case when selected.correlation_id is not null then confirmations end as \"Confirmations\",\n       case when selected.correlation_id is not null then 'Quote events · ' || quotes end as \"Quote evidence\",\n       case when selected.correlation_id is not null then verifications end as \"Verified payments\",\n       case when selected.correlation_id is not null then 'Successful payments · ' || paid end as \"Payment evidence\",\n       case when selected.correlation_id is not null then failed end as \"Failed attempts\",\n       case when selected.correlation_id is not null then coalesce(failure_reason_code, 'No failed outcome') end as \"Failure evidence\",\n       case when selected.correlation_id is not null then retries end as \"Retry attempts\",\n       case when selected.correlation_id is not null then 'Total activation attempts · ' || total end as \"Retry evidence\",\n       case when selected.correlation_id is not null then applied end as \"Applied attempts\",\n       case request.current_plan_id when 'TIER_BASIC' then 'Workspace plan · Basic'\n            when 'TIER_PRO' then 'Workspace plan · Pro'\n            else request.current_plan_id end as \"Plan evidence\",\n       case when selected.correlation_id is not null then 'Pending activation attempts · ' || pending end as \"Pending evidence\",\n       case when selected.correlation_id is not null then paid end as \"Successful payment total\",\n       case when selected.correlation_id is not null then failed end as \"Activation failure total\",\n       case when selected.correlation_id is not null then total end as \"Activation attempt total\",\n       case request.current_plan_id when 'TIER_BASIC' then 'Basic' when 'TIER_PRO' then 'Pro'\n            else request.current_plan_id end as \"Current subscription plan\",\n       case when selected.correlation_id is null then null\n            when request.scr_status = 'PAYMENT_PENDING' then 'PAYMENT_PENDING'\n            when verifications > 0 then 'VERIFIED'\n            when request.scr_status = 'PAYMENT_FAILED' then 'PAYMENT_FAILED'\n            else 'UNRECORDED' end as \"Payment phase\",\n       case when selected.correlation_id is null then null\n            when failed > 0 then 'ACTIVATION_FAILED'\n            when request.scr_status = 'ACTIVATION_PENDING' and pending > 0 then 'ACTIVATION_PENDING'\n            when applied > 0 then 'APPLIED'\n            else 'UNRECORDED' end as \"Activation phase\",\n       case when request.scr_status = 'PAYMENT_PENDING' then 1 else 0 end as \"Payment motion\",\n       case when request.scr_status = 'ACTIVATION_PENDING' and pending > 0 then 1 else 0 end as \"Activation motion\",\n       to_char(latest_event.occurred_at at time zone 'Asia/Ho_Chi_Minh', 'DD Mon YYYY HH24:MI:SS') || ' ICT' as \"Latest event time\"\nfrom event_counts cross join payment_counts cross join activation_counts\nleft join selected on true\nleft join approveflow_observability.j1_requests request on request.correlation_id = selected.correlation_id and request.workspace = ${workspace:sqlstring}\nleft join latest_failure on true\nleft join latest_event on true",
+          "refId": "A"
+        }
+      ],
+      "title": "Live System Trace",
+      "transformations": [
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "First activation route",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Applied attempts"
+                }
+              },
+              "operator": "-",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Failed attempts"
+                }
+              }
+            },
+            "mode": "binary",
+            "timeSeries": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Applied after retry route",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Applied attempts"
+                }
+              },
+              "operator": "*",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Retry attempts"
+                }
+              }
+            },
+            "mode": "binary",
+            "timeSeries": false
+          }
+        }
+      ],
+      "type": "canvas"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "approveflow-j1-hosted-postgres"
+      },
+      "description": "One bar per committed event with a new SCR state, ordered by event ID. Quote-only activity appears in Investigation.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "axisLabel": "Recorded count",
+            "fillOpacity": 85,
+            "lineWidth": 0
+          },
+          "decimals": 0,
+          "max": 1,
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pending"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Applied"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Other"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 14,
+        "x": 0,
+        "y": 27
+      },
+      "id": 11,
+      "options": {
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "horizontal",
+        "showValue": "never",
+        "stacking": "normal",
+        "tooltip": {
+          "mode": "single"
+        },
+        "xField": "Transition"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "approveflow-j1-hosted-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "with selected as (\n  select correlation_id\n  from approveflow_observability.j1_timeline\n  where workspace = ${workspace:sqlstring}\n    and $__timeFilter(occurred_at)\n    and (lower(trim(${correlation:sqlstring})) in ('', 'latest')\n      or correlation_id = substring(lower(trim(${correlation:sqlstring})),\n         '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')::uuid)\n  order by event_id desc\n  limit 1\n)\nselect row_number() over (order by e.event_id) || '. ' ||\n       coalesce(initcap(replace(e.previous_state, '_', ' ')) || ' → ', '') ||\n       initcap(replace(e.new_state, '_', ' ')) as \"Transition\",\n  case when e.new_state in ('PAYMENT_PENDING', 'ACTIVATION_PENDING') then 1 end as \"Pending\",\n  case when e.new_state in ('PAYMENT_FAILED', 'ACTIVATION_FAILED') then 1 end as \"Failed\",\n  case when e.new_state = 'APPLIED' then 1 end as \"Applied\",\n  case when e.new_state not in ('PAYMENT_PENDING', 'ACTIVATION_PENDING', 'PAYMENT_FAILED', 'ACTIVATION_FAILED', 'APPLIED')\n    then 1 end as \"Other\"\nfrom approveflow_observability.j1_timeline e join selected using (correlation_id)\nwhere e.workspace = ${workspace:sqlstring} and e.new_state is not null\norder by e.event_id",
+          "refId": "A"
+        }
+      ],
+      "title": "Recorded SCR transitions",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "approveflow-j1-hosted-postgres"
+      },
+      "description": "One bar per stored entitlement attempt. A red attempt followed by green shows recovery on the same request.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "axisLabel": "Recorded count",
+            "fillOpacity": 85,
+            "lineWidth": 0
+          },
+          "decimals": 0,
+          "max": 1,
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pending"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Applied"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Other"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 10,
+        "x": 14,
+        "y": 27
+      },
+      "id": 12,
+      "options": {
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "horizontal",
+        "showValue": "never",
+        "stacking": "normal",
+        "tooltip": {
+          "mode": "single"
+        },
+        "xField": "Attempt"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "approveflow-j1-hosted-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "with selected as (\n  select correlation_id\n  from approveflow_observability.j1_timeline\n  where workspace = ${workspace:sqlstring}\n    and $__timeFilter(occurred_at)\n    and (lower(trim(${correlation:sqlstring})) in ('', 'latest')\n      or correlation_id = substring(lower(trim(${correlation:sqlstring})),\n         '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')::uuid)\n  order by event_id desc\n  limit 1\n)\nselect 'Attempt ' || row_number() over (\n         order by coalesce(a.started_at, a.completed_at) nulls last, a.activation_id\n       ) || ' · ' || initcap(a.status) as \"Attempt\",\n  case when a.status = 'PENDING' then 1 end as \"Pending\",\n  case when a.status = 'FAILED' then 1 end as \"Failed\",\n  case when a.status = 'APPLIED' then 1 end as \"Applied\"\nfrom approveflow_observability.j1_activations a join selected using (correlation_id)\nwhere a.workspace = ${workspace:sqlstring}\norder by coalesce(a.started_at, a.completed_at) nulls last, a.activation_id",
+          "refId": "A"
+        }
+      ],
+      "title": "Activation recovery",
+      "type": "barchart"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "id": 102,
+      "panels": [],
+      "title": "Operations overview · all approved workspaces",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "approveflow-j1-hosted-postgres"
+      },
+      "description": "Upgrade SCRs created in the selected range.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "links": [],
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 37
+      },
+      "id": 20,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Change requests$/",
+          "values": false
+        },
+        "text": {
+          "valueSize": 34
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "approveflow-j1-hosted-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select\n  (select count(*)::int from approveflow_observability.j1_requests where $__timeFilter(created_at)) as \"Change requests\",\n  (select count(*)::int from (\n    select coalesce(confirmed_at, created_at) as attempt_at from approveflow_observability.j1_payments where status = 'FAILED'\n  ) failed where $__timeFilter(attempt_at)) as \"Payment failures\",\n  (select count(*)::int from (\n    select coalesce(completed_at, started_at) as attempt_at from approveflow_observability.j1_activations where status = 'FAILED'\n  ) failed where $__timeFilter(attempt_at)) as \"Activation failures\",\n  (select count(*)::int from approveflow_observability.j1_requests\n    where scr_status in ('PAYMENT_PENDING', 'ACTIVATION_PENDING')) as \"Pending now\"",
+          "refId": "A"
+        }
+      ],
+      "title": "Change requests",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "description": "Failed attempts by recorded confirmation time. Legacy rows can use attempt creation time.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "links": [],
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue"
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 37
+      },
+      "id": 23,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Payment failures$/",
+          "values": false
+        },
+        "text": {
+          "valueSize": 34
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 20,
+          "refId": "A"
+        }
+      ],
+      "title": "Payment failures",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "description": "Failed attempts by recorded completion time. Legacy rows can use attempt start time.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "links": [],
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue"
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 37
+      },
+      "id": 24,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Activation failures$/",
+          "values": false
+        },
+        "text": {
+          "valueSize": 34
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 20,
+          "refId": "A"
+        }
+      ],
+      "title": "Activation failures",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "description": "All approved SCRs currently awaiting payment or activation.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "links": [],
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue"
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 37
+      },
+      "id": 25,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Pending now$/",
+          "values": false
+        },
+        "text": {
+          "valueSize": 34
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 20,
+          "refId": "A"
+        }
+      ],
+      "title": "Pending now",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "approveflow-j1-hosted-postgres"
+      },
+      "description": "Stored upgrade SCRs created per hour. Counts successful, pending and failed requests once per SCR.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "custom": {
+            "axisLabel": "Requests / hour",
+            "drawStyle": "bars",
+            "fillOpacity": 75,
+            "lineWidth": 1,
+            "showPoints": "never"
+          },
+          "decimals": 0,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 41
+      },
+      "id": 21,
+      "options": {
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "approveflow-j1-hosted-postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "select date_trunc('hour', created_at, 'UTC') as \"time\", count(*)::int as \"Upgrade requests\"\nfrom approveflow_observability.j1_requests where $__timeFilter(created_at)\ngroup by 1 order by 1",
+          "refId": "A"
+        }
+      ],
+      "title": "Transaction volume",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "approveflow-j1-hosted-postgres"
+      },
+      "description": "Click a correlation ID to filter the selected transaction and Investigation panels.",
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Correlation ID"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "oneClick": true,
+                    "title": "Investigate this correlation",
+                    "url": "/d/approveflow-j1-hosted?var-workspace=${__data.fields[\"Workspace\"]}&var-correlation=${__value.raw}&from=${__from}&to=${__to}"
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 306
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SCR status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "ACTIVATION_FAILED": {
+                        "color": "red",
+                        "text": "Activation failed"
+                      },
+                      "ACTIVATION_PENDING": {
+                        "color": "yellow",
+                        "text": "Activation pending"
+                      },
+                      "APPLIED": {
+                        "color": "green",
+                        "text": "Applied"
+                      },
+                      "FAILED": {
+                        "color": "red",
+                        "text": "Failed"
+                      },
+                      "PAYMENT_FAILED": {
+                        "color": "red",
+                        "text": "Payment failed"
+                      },
+                      "PAYMENT_PENDING": {
+                        "color": "yellow",
+                        "text": "Payment pending"
+                      },
+                      "PENDING": {
+                        "color": "yellow",
+                        "text": "Pending"
+                      },
+                      "QUOTE_ONLY": {
+                        "color": "blue",
+                        "text": "Quote only"
+                      },
+                      "SUCCESSFUL": {
+                        "color": "green",
+                        "text": "Successful"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last event (ICT)"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 126
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 8,
+        "y": 41
+      },
+      "id": 22,
+      "options": {
+        "cellHeight": "sm",
+        "enablePagination": true,
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "approveflow-j1-hosted-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "with recent as (\n  select distinct on (workspace, correlation_id) workspace, correlation_id, occurred_at, event_id\n  from approveflow_observability.j1_timeline where $__timeFilter(occurred_at)\n  order by workspace, correlation_id, event_id desc\n)\nselect recent.workspace as \"Workspace\", recent.correlation_id::text as \"Correlation ID\",\n       coalesce(r.scr_status, 'QUOTE_ONLY') as \"SCR status\",\n       to_char(recent.occurred_at at time zone 'Asia/Ho_Chi_Minh', 'DD/MM HH24:MI') as \"Last event (ICT)\"\nfrom recent\nleft join approveflow_observability.j1_requests r using (workspace, correlation_id)\norder by recent.event_id desc limit 30",
+          "refId": "A"
+        }
+      ],
+      "title": "Recent transactions",
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 49
+      },
+      "id": 103,
+      "panels": [],
+      "title": "Technical monitoring · local billing runtime",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "approveflow-j1-loki-local"
+      },
+      "description": "Count of captured local billing responses in this status class and time range.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 50
+      },
+      "id": 30,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "valueSize": 34
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "approveflow-j1-loki-local"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service=\"approveflow-web\",environment=\"local\",stream=\"live\"} | json event=\"event\", status=\"status\", correlation_id=\"correlation_id\" | __error__=\"\" | event=\"billing.http\" | correlation_id=~\"${log_correlation:raw}\" | status=~\"[2][0-9]{2}\" [$__auto]))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "HTTP 2xx",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "approveflow-j1-loki-local"
+      },
+      "description": "Count of captured local billing responses in this status class and time range.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "yellow",
+            "mode": "fixed"
+          },
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 50
+      },
+      "id": 32,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "valueSize": 34
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "approveflow-j1-loki-local"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service=\"approveflow-web\",environment=\"local\",stream=\"live\"} | json event=\"event\", status=\"status\", correlation_id=\"correlation_id\" | __error__=\"\" | event=\"billing.http\" | correlation_id=~\"${log_correlation:raw}\" | status=~\"[4][0-9]{2}\" [$__auto]))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "HTTP 4xx",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "approveflow-j1-loki-local"
+      },
+      "description": "Live Alloy spool only. Use log details for request ID, correlation ID, operation and recorded HTTP status.",
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 8,
+        "y": 50
+      },
+      "id": 31,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "showCommonLabels": false,
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "approveflow-j1-loki-local"
+          },
+          "editorMode": "code",
+          "expr": "{service=\"approveflow-web\",environment=\"local\",stream=\"live\"} | json | __error__=\"\" | event=\"billing.http\" | correlation_id=~\"${log_correlation:raw}\" | line_format \"{{.operation}} · HTTP {{.status}}{{if .error_code}} · {{.error_code}}{{end}} · {{.request_id}}\"",
+          "maxLines": 100,
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Billing logs",
+      "type": "logs"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "approveflow-j1-loki-local"
+      },
+      "description": "Count of captured local billing responses in this status class and time range.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "red",
+            "mode": "fixed"
+          },
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 54
+      },
+      "id": 33,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "valueSize": 34
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "approveflow-j1-loki-local"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service=\"approveflow-web\",environment=\"local\",stream=\"live\"} | json event=\"event\", status=\"status\", correlation_id=\"correlation_id\" | __error__=\"\" | event=\"billing.http\" | correlation_id=~\"${log_correlation:raw}\" | status=~\"[5][0-9]{2}\" [$__auto]))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "HTTP 5xx",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "approveflow-j1-loki-local"
+      },
+      "description": "Count of captured local billing responses in this status class and time range.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 54
+      },
+      "id": 34,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "valueSize": 34
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "approveflow-j1-loki-local"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service=\"approveflow-web\",environment=\"local\",stream=\"live\"} | json event=\"event\", status=\"status\", correlation_id=\"correlation_id\" | __error__=\"\" | event=\"billing.http\" | correlation_id=~\"${log_correlation:raw}\" | status=~\"[13][0-9]{2}\" [$__auto]))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "HTTP 1xx / 3xx",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 58
+      },
+      "id": 104,
+      "panels": [],
+      "title": "Investigation · original transaction records",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "approveflow-j1-hosted-postgres"
+      },
+      "description": "Current SCR and plan state. latest selects the latest run in the chosen workspace and time range.",
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Correlation ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 310
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Change request"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 310
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SCR state"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Current plan"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 115
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Completed (ICT)"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 175
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 59
+      },
+      "id": 1,
+      "options": {
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "approveflow-j1-hosted-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "with selected as (\n  select correlation_id\n  from approveflow_observability.j1_timeline\n  where workspace = ${workspace:sqlstring}\n    and $__timeFilter(occurred_at)\n    and (lower(trim(${correlation:sqlstring})) in ('', 'latest')\n      or correlation_id = substring(lower(trim(${correlation:sqlstring})),\n         '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')::uuid)\n  order by event_id desc\n  limit 1\n)\nselect r.workspace as \"Workspace\", selected.correlation_id::text as \"Correlation ID\",\n       r.change_request_id::text as \"Change request\",\n       coalesce(r.scr_status, 'QUOTE_ONLY') as \"SCR state\",\n       r.source_plan_id as \"Source plan\", r.target_plan_id as \"Target plan\",\n       r.current_plan_id as \"Current plan\", to_char(r.completed_at at time zone 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI:SS') as \"Completed (ICT)\"\nfrom selected\nleft join approveflow_observability.j1_requests r\n  on r.correlation_id = selected.correlation_id and r.workspace = ${workspace:sqlstring}",
+          "refId": "A"
+        }
+      ],
+      "title": "Current request",
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Correlation ID",
+                "Change request",
+                "SCR state",
+                "Current plan",
+                "Completed (ICT)"
+              ]
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "approveflow-j1-hosted-postgres"
+      },
+      "description": "The selected run's full history, ordered by event ID. Times use ICT in 24-hour format.",
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Event ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Time (ICT)"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 172
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Event"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 224
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Previous state"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "New state"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 63
+      },
+      "id": 2,
+      "options": {
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "approveflow-j1-hosted-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "with selected as (\n  select correlation_id\n  from approveflow_observability.j1_timeline\n  where workspace = ${workspace:sqlstring}\n    and $__timeFilter(occurred_at)\n    and (lower(trim(${correlation:sqlstring})) in ('', 'latest')\n      or correlation_id = substring(lower(trim(${correlation:sqlstring})),\n         '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')::uuid)\n  order by event_id desc\n  limit 1\n)\nselect e.event_id::text as \"Event ID\", to_char(e.occurred_at at time zone 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI:SS') as \"Time (ICT)\",\n       e.event_type as \"Event\", e.previous_state as \"Previous state\", e.new_state as \"New state\",\n       e.correlation_id::text as \"Correlation ID\", e.change_request_id::text as \"Change request\"\nfrom approveflow_observability.j1_timeline e\njoin selected using (correlation_id)\nwhere e.workspace = ${workspace:sqlstring}\norder by e.event_id",
+          "refId": "A"
+        }
+      ],
+      "title": "Transaction timeline",
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Event ID",
+                "Time (ICT)",
+                "Event",
+                "Previous state",
+                "New state"
+              ]
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "approveflow-j1-hosted-postgres"
+      },
+      "description": "One row per payment attempt for this request.",
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Payment attempt"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 310
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 73
+      },
+      "id": 3,
+      "options": {
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "approveflow-j1-hosted-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "with selected as (\n  select correlation_id\n  from approveflow_observability.j1_timeline\n  where workspace = ${workspace:sqlstring}\n    and $__timeFilter(occurred_at)\n    and (lower(trim(${correlation:sqlstring})) in ('', 'latest')\n      or correlation_id = substring(lower(trim(${correlation:sqlstring})),\n         '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')::uuid)\n  order by event_id desc\n  limit 1\n)\nselect p.payment_attempt_id::text as \"Payment attempt\", p.status as \"Payment status\",\n       p.amount as \"Amount\", p.currency as \"Currency\", to_char(p.created_at at time zone 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI:SS') as \"Created (ICT)\",\n       to_char(p.confirmed_at at time zone 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI:SS') as \"Confirmed (ICT)\"\nfrom approveflow_observability.j1_payments p\njoin selected using (correlation_id)\nwhere p.workspace = ${workspace:sqlstring}\norder by p.created_at, p.payment_attempt_id",
+          "refId": "A"
+        }
+      ],
+      "title": "Payment attempts",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "approveflow-j1-hosted-postgres"
+      },
+      "description": "One row per activation attempt. Legacy records may have no start time.",
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Activation attempt"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 310
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 78
+      },
+      "id": 4,
+      "options": {
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "approveflow-j1-hosted-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "with selected as (\n  select correlation_id\n  from approveflow_observability.j1_timeline\n  where workspace = ${workspace:sqlstring}\n    and $__timeFilter(occurred_at)\n    and (lower(trim(${correlation:sqlstring})) in ('', 'latest')\n      or correlation_id = substring(lower(trim(${correlation:sqlstring})),\n         '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')::uuid)\n  order by event_id desc\n  limit 1\n)\nselect a.activation_id::text as \"Activation attempt\", a.status as \"Activation status\",\n       a.failure_reason_code as \"Failure reason\", to_char(a.started_at at time zone 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI:SS') as \"Started (ICT)\",\n       to_char(a.completed_at at time zone 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI:SS') as \"Completed (ICT)\"\nfrom approveflow_observability.j1_activations a\njoin selected using (correlation_id)\nwhere a.workspace = ${workspace:sqlstring}\norder by coalesce(a.started_at, a.completed_at), a.activation_id",
+          "refId": "A"
+        }
+      ],
+      "title": "Entitlement activation",
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 84
+      },
+      "id": 201,
+      "panels": [],
+      "title": "AP Support · local runtime",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "approveflow-j1-loki-local"
+      },
+      "description": "Requests captured by the local spool in the selected time range.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 85
+      },
+      "id": 202,
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "approveflow-j1-loki-local"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service=\"approveflow-web\",environment=\"local\",stream=\"live\"} | json event=\"event\", status=\"status\", latency_ms=\"latency_ms\" | event=\"support.http\" | __error__=\"\" [$__range])) or vector(0)",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "AP Support requests",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "approveflow-j1-loki-local"
+      },
+      "description": "Count of AP Support responses with HTTP status 500 or above.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "red",
+            "mode": "fixed"
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 85
+      },
+      "id": 203,
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "approveflow-j1-loki-local"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service=\"approveflow-web\",environment=\"local\",stream=\"live\"} | json event=\"event\", status=\"status\", latency_ms=\"latency_ms\" | event=\"support.http\" | __error__=\"\" | status >= 500 | __error__=\"\" [$__range])) or vector(0)",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "AP Support server errors",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "approveflow-j1-loki-local"
+      },
+      "description": "95th percentile of server response latency across captured AP Support requests.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 85
+      },
+      "id": 204,
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "approveflow-j1-loki-local"
+          },
+          "editorMode": "code",
+          "expr": "quantile_over_time(0.95, {service=\"approveflow-web\",environment=\"local\",stream=\"live\"} | json event=\"event\", status=\"status\", latency_ms=\"latency_ms\" | event=\"support.http\" | __error__=\"\" | unwrap latency_ms | __error__=\"\" [$__range]) by (service)",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "AP Support response latency p95",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "approveflow-j1-loki-local"
+      },
+      "description": "Local AP Support errors. Match the request ID in the Customer App to a log record.",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 89
+      },
+      "id": 205,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "showCommonLabels": false,
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "approveflow-j1-loki-local"
+          },
+          "editorMode": "code",
+          "expr": "{service=\"approveflow-web\",environment=\"local\",stream=\"live\"} | json | event=\"support.http\" | status >= 400 | __error__=\"\" | line_format \"{{.request_id}} · HTTP {{.status}} · {{.error_category}} · {{.latency_ms}} ms{{if .provider_status}} · provider HTTP {{.provider_status}}{{end}}\"",
+          "maxLines": 100,
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "AP Support error diagnostics",
+      "type": "logs"
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 42,
+  "tags": [
+    "approveflow",
+    "journey-1",
+    "hosted-demo",
+    "operations"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "uat-browser-f463444a-human-activation",
+          "value": "uat-browser-f463444a-human-activation"
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "approveflow-j1-hosted-postgres"
+        },
+        "includeAll": false,
+        "label": "Trace workspace",
+        "multi": false,
+        "name": "workspace",
+        "options": [],
+        "query": "select workspace as __text, workspace as __value\nfrom approveflow_observability.j1_workspaces\norder by workspace",
+        "refresh": 1,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "latest",
+          "value": "latest"
+        },
+        "description": "Use latest or paste a UUID. Pick a correlation in Recent transactions to open its trace.",
+        "label": "Correlation ID",
+        "name": "correlation",
+        "options": [],
+        "query": "latest",
+        "type": "textbox"
+      },
+      {
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "approveflow-j1-hosted-postgres"
+        },
+        "hide": 2,
+        "name": "log_correlation",
+        "options": [],
+        "query": "select case\n      when lower(trim(${correlation:sqlstring})) in ('', 'latest') then '.*'\n      when lower(trim(${correlation:sqlstring})) ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then lower(trim(${correlation:sqlstring}))\n      else 'a^' end as __value",
+        "refresh": 1,
+        "skipUrlSync": true,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "timezone": "Asia/Ho_Chi_Minh",
+  "title": "ApproveFlow · Subscription Operations",
+  "weekStart": "",
+  "version": 0,
+  "uid": "approveflow-j1-hosted",
+  "id": null
+}

@@ -1,0 +1,35 @@
+{
+  "run": "95650e03",
+  "scenarios": {
+    "happy": {
+      "slug": "uat-browser-human-local-95650e03-happy",
+      "current_plan_id": "TIER_BASIC",
+      "status": "ACTIVE",
+      "scrs": 0
+    },
+    "payment": {
+      "slug": "uat-browser-human-local-95650e03-payment",
+      "current_plan_id": "TIER_BASIC",
+      "status": "ACTIVE",
+      "scrs": 0
+    },
+    "activation": {
+      "slug": "uat-browser-human-local-95650e03-activation",
+      "current_plan_id": "TIER_BASIC",
+      "status": "ACTIVE",
+      "scrs": 0
+    },
+    "member": {
+      "slug": "uat-browser-human-local-95650e03-member",
+      "current_plan_id": "TIER_BASIC",
+      "status": "ACTIVE",
+      "scrs": 0
+    },
+    "guest": {
+      "slug": "uat-browser-human-local-95650e03-guest",
+      "current_plan_id": "TIER_BASIC",
+      "status": "ACTIVE",
+      "scrs": 0
+    }
+  }
+}

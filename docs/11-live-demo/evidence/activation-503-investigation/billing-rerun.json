@@ -1,0 +1,559 @@
+{
+  "result": "PASS",
+  "hostedOriginalFixture": {
+    "result": "PASS",
+    "environment": "Hosted demo, exact original UAT-04 fixture",
+    "readOnly": true,
+    "workspace": "uat-browser-f463444a-human-activation",
+    "correlation_id": "300c0792-529f-4355-a367-521b382e859f",
+    "change_request_id": "c47cce8b-3001-4944-a6a1-9e46084fa46a",
+    "projections": {
+      "request": {
+        "change_request_id": "c47cce8b-3001-4944-a6a1-9e46084fa46a",
+        "scr_status": "APPLIED",
+        "current_plan_id": "TIER_PRO",
+        "source_plan_id": "TIER_BASIC",
+        "target_plan_id": "TIER_PRO"
+      },
+      "payments": [
+        {
+          "payment_attempt_id": "5e789895-0609-4ecc-8009-d4310d6232b7",
+          "status": "SUCCESSFUL",
+          "amount": "98117",
+          "currency": "VND",
+          "confirmed_at": "2026-12-17T12:43:36.788Z"
+        }
+      ],
+      "activations": [
+        {
+          "activation_id": "acc29553-0a6d-476f-a54f-48d43373114c",
+          "status": "FAILED",
+          "failure_reason_code": "DEMO_ADAPTER_FAILURE",
+          "started_at": "2026-12-17T12:43:36.788Z",
+          "completed_at": "2026-12-17T12:43:40.872Z"
+        },
+        {
+          "activation_id": "5b7587e3-5a13-4b2c-94b6-df80b8c76fc6",
+          "status": "APPLIED",
+          "failure_reason_code": null,
+          "started_at": "2026-12-17T12:44:18.113Z",
+          "completed_at": "2026-12-17T12:44:19.970Z"
+        }
+      ],
+      "events": [
+        {
+          "id": "115",
+          "event_type": "UPGRADE_QUOTE_CREATED",
+          "previous_state": null,
+          "new_state": null,
+          "occurred_at": "2026-12-17T12:38:17.655Z"
+        },
+        {
+          "id": "116",
+          "event_type": "UPGRADE_CONFIRMED",
+          "previous_state": null,
+          "new_state": "PAYMENT_PENDING",
+          "occurred_at": "2026-12-17T12:38:49.580Z"
+        },
+        {
+          "id": "117",
+          "event_type": "PAYMENT_VERIFIED",
+          "previous_state": "PAYMENT_PENDING",
+          "new_state": "ACTIVATION_PENDING",
+          "occurred_at": "2026-12-17T12:43:36.788Z"
+        },
+        {
+          "id": "118",
+          "event_type": "ACTIVATION_FAILED",
+          "previous_state": "ACTIVATION_PENDING",
+          "new_state": "ACTIVATION_FAILED",
+          "occurred_at": "2026-12-17T12:43:39.390Z"
+        },
+        {
+          "id": "119",
+          "event_type": "ENTITLEMENTS_APPLIED",
+          "previous_state": "ACTIVATION_FAILED",
+          "new_state": "APPLIED",
+          "occurred_at": "2026-12-17T12:44:18.113Z"
+        }
+      ]
+    },
+    "databaseInvariants": {
+      "scr_count": 1,
+      "attempts_total_for_subscription": 1,
+      "successful_provider_transactions": 1,
+      "saved_receipts": 1,
+      "original_callback_status": "ACTIVATION_FAILED",
+      "verified_events": 1,
+      "applied_events": 1
+    },
+    "reread": {
+      "method": "GET",
+      "status": 200,
+      "request_id": "66b2ed90-fa8e-474d-baa2-924ed34fc440",
+      "correlation_id": "300c0792-529f-4355-a367-521b382e859f",
+      "backend": {
+        "request_id": "66b2ed90-fa8e-474d-baa2-924ed34fc440",
+        "status": 200,
+        "operation": "status",
+        "correlation_id": "300c0792-529f-4355-a367-521b382e859f"
+      },
+      "scr_status": "APPLIED",
+      "current_plan_id": "TIER_PRO",
+      "payment_session_url": null
+    }
+  },
+  "localRegression": {
+    "run": "ca4d3d64",
+    "executed_at": "2026-12-17T16:01:39.170Z",
+    "environment": "Local Customer App, local Supabase; simulated fresh billing fixtures",
+    "httpChecks": 65,
+    "matchedRuntimeLogs": 65,
+    "activation_retry": {
+      "correlation_id": "16568482-45d6-4178-93c1-492bc937d072",
+      "before": {
+        "plan": "TIER_BASIC",
+        "attempts": 1
+      },
+      "after": {
+        "plan": "TIER_PRO",
+        "attempts": 1
+      },
+      "payment_attempt_id": "e4ccb353-0a56-48c5-9e41-00027c86e205",
+      "same_payment_record": true,
+      "same_retry_response": true
+    },
+    "pending_activation_recovery": {
+      "correlation_id": "0363c90b-d731-4401-9ac9-395d9c002dbc",
+      "before": {
+        "scr_status": "ACTIVATION_PENDING",
+        "current_plan_id": "TIER_BASIC",
+        "payment_status": "SUCCESSFUL",
+        "activation_id": "94358bbb-0687-44fc-a02d-efa1f3377f3c",
+        "activation_status": "PENDING",
+        "started_at": "2026-12-17T16:01:40.047Z",
+        "completed_at": null,
+        "callback_status": null
+      },
+      "interrupted_http": 500,
+      "unresolved_duplicate_http": 500,
+      "after": {
+        "scr_status": "APPLIED",
+        "current_plan_id": "TIER_PRO",
+        "payment_status": "SUCCESSFUL",
+        "activation_id": "94358bbb-0687-44fc-a02d-efa1f3377f3c",
+        "activation_status": "APPLIED",
+        "started_at": "2026-12-17T16:01:40.047Z",
+        "completed_at": "2026-12-17T16:01:47.644Z",
+        "callback_status": "APPLIED"
+      },
+      "same_payment_and_activation": true
+    },
+    "sql_checks": [
+      {
+        "check": "SQL-01 rejects a second current subscription",
+        "rejected_with": "23505"
+      },
+      {
+        "check": "SQL-02 rejects a second open change",
+        "rejected_with": "23505"
+      },
+      {
+        "check": "Payment attempt requires exactly one parent",
+        "rejected_with": "23514"
+      },
+      {
+        "check": "Original callback outcome is unique per payment attempt",
+        "rejected_with": "23505"
+      },
+      {
+        "check": "Activation retry key is unique within the request",
+        "rejected_with": "23505"
+      },
+      {
+        "check": "One PENDING activation per SCR",
+        "rejected_with": "23505"
+      },
+      {
+        "check": "PENDING requires a start time",
+        "rejected_with": "23514"
+      },
+      {
+        "check": "SQL-01",
+        "invalid_rows": 0
+      },
+      {
+        "check": "SQL-02",
+        "invalid_rows": 0
+      },
+      {
+        "check": "SQL-03",
+        "invalid_rows": 0
+      },
+      {
+        "check": "SQL-04",
+        "invalid_rows": 0
+      },
+      {
+        "check": "SQL-05",
+        "invalid_rows": 0
+      },
+      {
+        "check": "Event read and rewrite privileges",
+        "anon_reads": false,
+        "authenticated_reads": false,
+        "runtime_rewrites": false
+      },
+      {
+        "check": "Callback and activation RLS and runtime grants",
+        "rls": true,
+        "public_denied": true,
+        "runtime_reads": true,
+        "runtime_inserts": true,
+        "runtime_rewrites": false,
+        "runtime_finalizes": true,
+        "runtime_rewrites_start": false
+      },
+      {
+        "check": "RLS denies runtime rewriting a terminal activation",
+        "terminal_rows_rewritten": 0
+      }
+    ],
+    "scenarios": [
+      {
+        "scenario": "activation_failure_and_retry",
+        "change_request_id": "ca09a733-c8ba-49b6-89cd-1bbf28957896",
+        "correlation_id": "16568482-45d6-4178-93c1-492bc937d072",
+        "payment_attempts": [
+          {
+            "payment_attempt_id": "e4ccb353-0a56-48c5-9e41-00027c86e205",
+            "status": "SUCCESSFUL",
+            "amount": "51333",
+            "currency": "VND"
+          }
+        ],
+        "activations": [
+          {
+            "activation_id": "626e6570-e136-44da-ab08-e047e11ae333",
+            "status": "FAILED",
+            "failure_reason_code": "DEMO_ADAPTER_FAILURE",
+            "started_at": "2026-12-17T16:01:39.735Z",
+            "completed_at": "2026-12-17T16:01:39.744Z"
+          },
+          {
+            "activation_id": "ecffdd6c-3326-4451-825f-9df3c431a799",
+            "status": "APPLIED",
+            "failure_reason_code": null,
+            "started_at": "2026-12-17T16:01:39.955Z",
+            "completed_at": "2026-12-17T16:01:39.960Z"
+          }
+        ],
+        "callback_outcomes": [
+          {
+            "payment_attempt_id": "e4ccb353-0a56-48c5-9e41-00027c86e205",
+            "scr_status": "ACTIVATION_FAILED",
+            "recorded_at": "2026-12-17T16:01:39.740Z"
+          }
+        ],
+        "events": [
+          {
+            "event_id": "231",
+            "event_type": "UPGRADE_QUOTE_CREATED",
+            "previous_state": null,
+            "new_state": null,
+            "occurred_at": "2026-12-17T16:01:39.719Z"
+          },
+          {
+            "event_id": "232",
+            "event_type": "UPGRADE_CONFIRMED",
+            "previous_state": null,
+            "new_state": "PAYMENT_PENDING",
+            "occurred_at": "2026-12-17T16:01:39.727Z"
+          },
+          {
+            "event_id": "233",
+            "event_type": "PAYMENT_VERIFIED",
+            "previous_state": "PAYMENT_PENDING",
+            "new_state": "ACTIVATION_PENDING",
+            "occurred_at": "2026-12-17T16:01:39.735Z"
+          },
+          {
+            "event_id": "234",
+            "event_type": "ACTIVATION_FAILED",
+            "previous_state": "ACTIVATION_PENDING",
+            "new_state": "ACTIVATION_FAILED",
+            "occurred_at": "2026-12-17T16:01:39.740Z"
+          },
+          {
+            "event_id": "235",
+            "event_type": "ENTITLEMENTS_APPLIED",
+            "previous_state": "ACTIVATION_FAILED",
+            "new_state": "APPLIED",
+            "occurred_at": "2026-12-17T16:01:39.955Z"
+          }
+        ]
+      },
+      {
+        "scenario": "interrupted_activation_recovery",
+        "change_request_id": "f6d4f282-bafb-47c5-97d7-a6cd2b45ca69",
+        "correlation_id": "0363c90b-d731-4401-9ac9-395d9c002dbc",
+        "payment_attempts": [
+          {
+            "payment_attempt_id": "d42bc1d1-94ad-41bb-a2f7-af0945b2b22f",
+            "status": "SUCCESSFUL",
+            "amount": "51333",
+            "currency": "VND"
+          }
+        ],
+        "activations": [
+          {
+            "activation_id": "94358bbb-0687-44fc-a02d-efa1f3377f3c",
+            "status": "APPLIED",
+            "failure_reason_code": null,
+            "started_at": "2026-12-17T16:01:40.047Z",
+            "completed_at": "2026-12-17T16:01:47.644Z"
+          }
+        ],
+        "callback_outcomes": [
+          {
+            "payment_attempt_id": "d42bc1d1-94ad-41bb-a2f7-af0945b2b22f",
+            "scr_status": "APPLIED",
+            "recorded_at": "2026-12-17T16:01:47.637Z"
+          }
+        ],
+        "events": [
+          {
+            "event_id": "236",
+            "event_type": "UPGRADE_QUOTE_CREATED",
+            "previous_state": null,
+            "new_state": null,
+            "occurred_at": "2026-12-17T16:01:40.023Z"
+          },
+          {
+            "event_id": "237",
+            "event_type": "UPGRADE_CONFIRMED",
+            "previous_state": null,
+            "new_state": "PAYMENT_PENDING",
+            "occurred_at": "2026-12-17T16:01:40.036Z"
+          },
+          {
+            "event_id": "238",
+            "event_type": "PAYMENT_VERIFIED",
+            "previous_state": "PAYMENT_PENDING",
+            "new_state": "ACTIVATION_PENDING",
+            "occurred_at": "2026-12-17T16:01:40.047Z"
+          },
+          {
+            "event_id": "239",
+            "event_type": "ENTITLEMENTS_APPLIED",
+            "previous_state": "ACTIVATION_PENDING",
+            "new_state": "APPLIED",
+            "occurred_at": "2026-12-17T16:01:47.637Z"
+          }
+        ]
+      }
+    ],
+    "relevantMatchedHttpAndLogs": [
+      {
+        "check": "Concurrent payment callback A",
+        "status": 200,
+        "request_id": "2bc6011c-e084-417d-9240-808941be069a",
+        "correlation_id": "16568482-45d6-4178-93c1-492bc937d072",
+        "response": {
+          "status": "ACTIVATION_FAILED",
+          "result": "ACCEPTED"
+        },
+        "backend": {
+          "event": "billing.http",
+          "operation": "payment-webhook",
+          "status": 200,
+          "request_id": "2bc6011c-e084-417d-9240-808941be069a",
+          "correlation_id": "16568482-45d6-4178-93c1-492bc937d072"
+        }
+      },
+      {
+        "check": "Concurrent payment callback B",
+        "status": 200,
+        "request_id": "e47b4d9f-272d-4434-8c3d-359484e67ceb",
+        "correlation_id": "16568482-45d6-4178-93c1-492bc937d072",
+        "response": {
+          "status": "ACTIVATION_FAILED",
+          "result": "DUPLICATE_CALLBACK"
+        },
+        "backend": {
+          "event": "billing.http",
+          "operation": "payment-webhook",
+          "status": 200,
+          "request_id": "e47b4d9f-272d-4434-8c3d-359484e67ceb",
+          "correlation_id": "16568482-45d6-4178-93c1-492bc937d072"
+        }
+      },
+      {
+        "check": "Paid upgrade cannot retry payment",
+        "status": 409,
+        "request_id": "bab0cd82-a425-46e0-9c2d-f1001735571d",
+        "error": "SUB_CHANGE_STATE_INVALID",
+        "backend": {
+          "event": "billing.http",
+          "operation": "retry-payment",
+          "status": 409,
+          "request_id": "bab0cd82-a425-46e0-9c2d-f1001735571d",
+          "error_code": "SUB_CHANGE_STATE_INVALID"
+        }
+      },
+      {
+        "check": "Activation is retried without checkout",
+        "status": 200,
+        "request_id": "4c0ed7e3-d7f9-413b-84c7-02ade918e3b0",
+        "correlation_id": "16568482-45d6-4178-93c1-492bc937d072",
+        "response": {
+          "current_plan_id": "TIER_PRO",
+          "status": "APPLIED"
+        },
+        "backend": {
+          "event": "billing.http",
+          "operation": "retry-activation",
+          "status": 200,
+          "request_id": "4c0ed7e3-d7f9-413b-84c7-02ade918e3b0",
+          "correlation_id": "16568482-45d6-4178-93c1-492bc937d072"
+        }
+      },
+      {
+        "check": "Repeated activation returns applied result",
+        "status": 200,
+        "request_id": "31c09bdb-737e-4c8f-bd5a-f925da2426f8",
+        "correlation_id": "16568482-45d6-4178-93c1-492bc937d072",
+        "response": {
+          "current_plan_id": "TIER_PRO",
+          "status": "APPLIED"
+        },
+        "backend": {
+          "event": "billing.http",
+          "operation": "retry-activation",
+          "status": 200,
+          "request_id": "31c09bdb-737e-4c8f-bd5a-f925da2426f8",
+          "correlation_id": "16568482-45d6-4178-93c1-492bc937d072"
+        }
+      },
+      {
+        "check": "Replay with a different event ID preserves the original outcome",
+        "status": 200,
+        "request_id": "65845dc4-2ed5-4a51-8eca-e23229b8523f",
+        "correlation_id": "16568482-45d6-4178-93c1-492bc937d072",
+        "response": {
+          "status": "ACTIVATION_FAILED",
+          "result": "DUPLICATE_CALLBACK"
+        },
+        "backend": {
+          "event": "billing.http",
+          "operation": "payment-webhook",
+          "status": 200,
+          "request_id": "65845dc4-2ed5-4a51-8eca-e23229b8523f",
+          "correlation_id": "16568482-45d6-4178-93c1-492bc937d072"
+        }
+      },
+      {
+        "check": "Verified payment survives activation lock timeout",
+        "status": 500,
+        "request_id": "578f4fa5-8bb0-493b-bbc7-731a0bb98273",
+        "error": "PAYMENT_CALLBACK_PROCESSING_FAILED",
+        "backend": {
+          "event": "billing.http",
+          "operation": "payment-webhook",
+          "status": 500,
+          "request_id": "578f4fa5-8bb0-493b-bbc7-731a0bb98273",
+          "error_code": "PAYMENT_CALLBACK_PROCESSING_FAILED",
+          "database_code": "55P03"
+        }
+      },
+      {
+        "check": "Unfinished duplicate does not process activation",
+        "status": 500,
+        "request_id": "ef0b1500-4816-4b74-bc6a-aea33a2e10e3",
+        "error": "PAYMENT_CALLBACK_PROCESSING_FAILED",
+        "backend": {
+          "event": "billing.http",
+          "operation": "payment-webhook",
+          "status": 500,
+          "request_id": "ef0b1500-4816-4b74-bc6a-aea33a2e10e3",
+          "error_code": "PAYMENT_CALLBACK_PROCESSING_FAILED"
+        }
+      },
+      {
+        "check": "Foreign tenant cannot resume interrupted activation",
+        "status": 403,
+        "request_id": "61d48fe1-b483-4440-bffb-0f9724f873da",
+        "error": "SUB_ACCESS_FORBIDDEN",
+        "backend": {
+          "event": "billing.http",
+          "operation": "retry-activation",
+          "status": 403,
+          "request_id": "61d48fe1-b483-4440-bffb-0f9724f873da",
+          "error_code": "SUB_ACCESS_FORBIDDEN"
+        }
+      },
+      {
+        "check": "Authorized retry resumes the same PENDING activation",
+        "status": 200,
+        "request_id": "947d7d3d-1ab6-440e-8477-1cf12230232c",
+        "correlation_id": "0363c90b-d731-4401-9ac9-395d9c002dbc",
+        "response": {
+          "current_plan_id": "TIER_PRO",
+          "status": "APPLIED"
+        },
+        "backend": {
+          "event": "billing.http",
+          "operation": "retry-activation",
+          "status": 200,
+          "request_id": "947d7d3d-1ab6-440e-8477-1cf12230232c",
+          "correlation_id": "0363c90b-d731-4401-9ac9-395d9c002dbc"
+        }
+      },
+      {
+        "check": "Replay after interruption and recovery returns the durable outcome",
+        "status": 200,
+        "request_id": "456c2077-70a1-4108-a38d-21c214d4b707",
+        "correlation_id": "0363c90b-d731-4401-9ac9-395d9c002dbc",
+        "response": {
+          "status": "APPLIED",
+          "result": "DUPLICATE_CALLBACK"
+        },
+        "backend": {
+          "event": "billing.http",
+          "operation": "payment-webhook",
+          "status": 200,
+          "request_id": "456c2077-70a1-4108-a38d-21c214d4b707",
+          "correlation_id": "0363c90b-d731-4401-9ac9-395d9c002dbc"
+        }
+      }
+    ]
+  },
+  "localReadOnlyFollowup": [
+    {
+      "case": "activation_failure_and_retry",
+      "change_request_id": "ca09a733-c8ba-49b6-89cd-1bbf28957896",
+      "correlation_id": "16568482-45d6-4178-93c1-492bc937d072",
+      "scr_status": "APPLIED",
+      "current_plan_id": "TIER_PRO",
+      "attempt_count": 1,
+      "paid_count": 1,
+      "provider_txn_count": 1,
+      "receipt_count": 2,
+      "verified_event_count": 1,
+      "applied_event_count": 1
+    },
+    {
+      "case": "interrupted_activation_recovery",
+      "change_request_id": "f6d4f282-bafb-47c5-97d7-a6cd2b45ca69",
+      "correlation_id": "0363c90b-d731-4401-9ac9-395d9c002dbc",
+      "scr_status": "APPLIED",
+      "current_plan_id": "TIER_PRO",
+      "attempt_count": 1,
+      "paid_count": 1,
+      "provider_txn_count": 1,
+      "receipt_count": 1,
+      "verified_event_count": 1,
+      "applied_event_count": 1
+    }
+  ]
+}
