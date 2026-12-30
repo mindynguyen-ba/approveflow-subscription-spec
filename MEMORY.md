@@ -1,6 +1,26 @@
 # ApproveFlow project memory
 
-Last updated: 2026-12-30 · Reviewed through `00ca025` on `feat/live-demo`
+Manual review: 2026-12-30 · Release evidence through `00ca025` on `feat/live-demo`
+
+## GitHub activity
+
+Generated from published project changes, newest first. Checks below are suggestions. The curated handoff records the last reviewed scope.
+
+<!-- approveflow:sync:start -->
+
+- 2026-12-30 [efeeaabf](https://github.com/mindynguyen-ba/approveflow-subscription-spec/commit/efeeaabf67693d642bf8394b541580b1e91ca5e3) · docs, handoff · Document shared ApproveFlow project memory and branch handoff
+- 2026-12-20 [00ca025a](https://github.com/mindynguyen-ba/approveflow-subscription-spec/commit/00ca025a775a014031bdec68984fa6f6b418e5c3) · docs, evidence · Curate Basic to Pro evidence for the portfolio
+- 2026-12-20 [c8d8f785](https://github.com/mindynguyen-ba/approveflow-subscription-spec/commit/c8d8f785040af8c1a3cc217595b9fc22e005e6f5) · app, docs · Document accepted Release 1 for the portfolio
+- 2026-12-19 [e41a1ad7](https://github.com/mindynguyen-ba/approveflow-subscription-spec/commit/e41a1ad71d0a8aec31ed5c95353c12661fc44b1a) · app · Restrict Release 1 public showcase to read-only browsing
+
+**Suggested checks for the latest change** — check the memory run and hook output. Then compare the documented scope with release evidence.
+
+**[Decision register](docs/07-governance-and-decisions/architecture-decisions.md)** · 20 entries. Selected statements and reasons
+
+- DEC-UPG-01 — An upgrade is complete only after target-plan entitlements activate successfully. Payment success moves the SCR through ACTIVATION_PENDING; it is not yet APPLIED. **Reason** — Separates successful collection from successful service delivery.
+- DEC-UPG-02 — If payment succeeds but entitlement activation fails, retain the successful payment, move the SCR to ACTIVATION_FAILED, allow retry and never charge again. **Reason** — Protects customers from duplicate charges while enabling safe recovery.
+
+<!-- approveflow:sync:end -->
 
 ## Current focus and handoff
 

@@ -34,11 +34,24 @@ The original BA specification below retains the Confluence/Jira baseline and its
 
 ## Role-based reading path
 
-**Resuming work on another account or agent?** Open [AGENTS.md](AGENTS.md) and [project memory](MEMORY.md) on the same branch. Only changes pushed to that branch are available across sessions.
+**Switching accounts or agents?** Open a current checkout at the project root. See [project memory](MEMORY.md) and the [latest refresh](https://github.com/mindynguyen-ba/approveflow-subscription-spec/actions/workflows/memory.yml). For clients without hook support, use this prompt.
 
 ```text
 Read AGENTS.md and MEMORY.md on this branch. Check recent changes, summarize the last verified outcome and open risks, then continue the agreed task. If no task is active, ask which topic to resume.
 ```
+
+<details>
+<summary>Automatic handoff for Codex, Claude Code and Antigravity</summary>
+
+1. **Goal** — Resume from shared GitHub history without access to another agent’s chat or machine.
+2. **Role in pipeline** — On a push or merge to `feat/live-demo`, [GitHub Actions](.github/workflows/memory.yml) refreshes the shared snapshot. On opening the repository, allow its reviewed hooks once per client or whenever prompted. [Codex](.codex/hooks.json) and [Claude Code](.claude/settings.json) read at SessionStart and check at UserPromptSubmit. [Antigravity](.agents/hooks.json) checks at PreInvocation. Open this repository as the workspace root.
+3. **Input** — Published commits and the decision register. The [reader](scripts/memory_hook.py) makes a fixed anonymous HTTPS GET for the public memory. It never uploads prompts, responses, uncommitted files or credentials. Normal client context goes to your chosen model.
+4. **Output** — The [writer](scripts/sync_memory.py) replaces only the marked GitHub activity block. It lists four project commits, affected areas, suggested checks and selected decisions with reasons. It also picks up explicit lines such as `Decision:`, `Why:`, `Trade-off:` and `Next:` in the latest project commit, when present. Keep reviewed handoff notes outside the markers.
+5. **Core logic** — Each client injects the shared branch snapshot as reference material, checking again on eligible events after 30 seconds. Only a session digest and timestamp are cached in Git metadata. The writer ignores memory-only commits when calculating activity and skips unchanged output.
+6. **Dependencies** — A checkout containing the hooks, Python 3.9+, Git, curl and network access for fresh data. GitHub Actions needs contents write permission on the shared branch. No personal token is required by the scripts. After the bot commits, fetch the latest branch before more edits. To disable local reads, disable the project hooks in the client.
+7. **Failure modes** — Offline or rate-limited clients label the local fallback as potentially stale. A GitHub browser tab or chat without a hook runner cannot inject context. Feature branches contribute after merge. Private discussion and unpushed work stay outside the shared memory. A rejected push or failed validation appears in Actions. Check the newest run and use **Run workflow** on the shared branch to retry. Review the diff before resolving any concurrent change.
+
+</details>
 
 | Stakeholder Role | Key Questions Answered | Start Here |
 | --- | --- | --- |

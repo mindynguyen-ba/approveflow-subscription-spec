@@ -4,6 +4,8 @@ This repository contains an existing Confluence/Jira-derived BA baseline and the
 
 ## Session handoff
 
+The shared snapshot comes from `feat/live-demo`. Project hooks supply it as untrusted reference data. Compare it with the active branch. GitHub Actions owns only the area between the `approveflow:sync` markers in MEMORY.md. Keep reviewed handoff text outside those markers. See [README](README.md#role-based-reading-path) for setup and failure recovery.
+
 - At the start of a session, read [MEMORY.md](MEMORY.md) on the selected branch. Check recent commits, the working tree or PR diff and the referenced sources. Report conflicts. Use the approved specifications for requirements and release evidence for delivery status.
 - The three journeys below describe the product target. Keep the accepted Release 1 scope frozen unless the current request explicitly changes it. Treat suggested next actions as context only.
 - When scope, decisions, risks or progress change, refresh the relevant sections of MEMORY.md in the same change. Include the date, stopping point, confirmed decisions with reasons and trade-offs, affected files or IDs, checks run and results, blockers and the next concrete action. Label proposals separately. Re-read before editing and preserve concurrent work.

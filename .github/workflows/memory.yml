@@ -1,0 +1,38 @@
+name: Refresh project memory
+on:
+  push:
+    branches: [feat/live-demo]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: approveflow-project-memory
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'mindynguyen-ba/approveflow-subscription-spec' && github.ref == 'refs/heads/feat/live-demo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: feat/live-demo
+          fetch-depth: 0
+      - name: Refresh only the managed block and validate the result
+        run: |
+          python3 -I -B scripts/sync_memory.py
+          python3 -I -B scripts/validate_repository.py
+          git diff --check -- MEMORY.md
+      - name: Publish only MEMORY.md without overwriting concurrent changes
+        run: |
+          if git diff --quiet -- MEMORY.md; then
+            echo "Already current"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh ApproveFlow project memory' --only -- MEMORY.md
+          git push origin HEAD:refs/heads/feat/live-demo
