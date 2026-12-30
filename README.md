@@ -34,6 +34,12 @@ The original BA specification below retains the Confluence/Jira baseline and its
 
 ## Role-based reading path
 
+**Resuming work on another account or agent?** Open [AGENTS.md](AGENTS.md) and [project memory](MEMORY.md) on the same branch. Only changes pushed to that branch are available across sessions.
+
+```text
+Read AGENTS.md and MEMORY.md on this branch. Check recent changes, summarize the last verified outcome and open risks, then continue the agreed task. If no task is active, ask which topic to resume.
+```
+
 | Stakeholder Role | Key Questions Answered | Start Here |
 | --- | --- | --- |
 | **Exec / Sponsor** | Business objectives, scope boundaries, and expected value/ROI? | [Business Brief](docs/01-business-context/business-brief.md) · [ROI and Metrics Plan](docs/08-measurement-and-evidence/roi-and-metrics-plan.md) |

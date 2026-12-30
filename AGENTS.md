@@ -2,6 +2,15 @@
 
 This repository contains an existing Confluence/Jira-derived BA baseline and the new live demo extension. Preserve the baseline folders `docs/01–08`, source manifest, original visual assets, spec cards, PoC and canonical validation checks unless an explicit requirement change is approved. Only additive compatibility changes to validation tooling are included for the web application.
 
+## Session handoff
+
+- At the start of a session, read [MEMORY.md](MEMORY.md) on the selected branch. Check recent commits, the working tree or PR diff and the referenced sources. Report conflicts. Use the approved specifications for requirements and release evidence for delivery status.
+- The three journeys below describe the product target. Keep the accepted Release 1 scope frozen unless the current request explicitly changes it. Treat suggested next actions as context only.
+- When scope, decisions, risks or progress change, refresh the relevant sections of MEMORY.md in the same change. Include the date, stopping point, confirmed decisions with reasons and trade-offs, affected files or IDs, checks run and results, blockers and the next concrete action. Label proposals separately. Re-read before editing and preserve concurrent work.
+- This is a public repository. Keep only project facts suitable for publication. Exclude private profiles, chats, credentials, personal data and machine-specific paths. For read-only sessions, return a proposed update and say it was not saved. Never claim a GitHub update until it is visible on the intended branch.
+
+## Implementation
+
 Read first:
 - docs/10-implementation/implementation-scope.md
 - docs/09-product-design/design-system.md and screen-inventory.md
