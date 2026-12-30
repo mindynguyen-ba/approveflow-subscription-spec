@@ -6,7 +6,7 @@
           {
             "type": "command",
             "command": "python3 -I -B scripts/memory_hook.py codex",
-            "timeout": 8,
+            "timeout": 12,
             "additionalContextLimit": 8000
           }
         ]
@@ -18,7 +18,7 @@
           {
             "type": "command",
             "command": "python3 -I -B scripts/memory_hook.py codex",
-            "timeout": 8,
+            "timeout": 12,
             "additionalContextLimit": 8000
           }
         ]

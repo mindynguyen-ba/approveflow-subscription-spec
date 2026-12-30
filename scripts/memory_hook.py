@@ -2,17 +2,16 @@
 import hashlib
 import json
 import os
-from pathlib import Path
-import subprocess
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-URL = ("https://api.github.com/repos/mindynguyen-ba/approveflow-subscription-spec"
-       "/contents/MEMORY.md?ref=feat%2Flive-demo")
+URL = ("https://raw.githubusercontent.com/mindynguyen-ba/approveflow-subscription-spec"
+       "/refs/heads/feat/live-demo/MEMORY.md")
 CAP = 65536
 
 
@@ -28,10 +27,12 @@ def remote():
     binary = shutil.which("curl")
     if not binary:
         raise OSError("curl unavailable")
+    # Public time bucket prevents reuse of a stale CDN response across checks.
+    url = f"{URL}?window={int(time.time() // 30)}"
     data = subprocess.check_output([
-        binary, "-q", "--fail", "--silent", "--max-time", "5", "--max-filesize", str(CAP),
-        "--header", "Accept: application/vnd.github.raw+json", URL,
-    ], stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=6)
+        binary, "-q", "--fail", "--silent", "--max-time", "8",
+        "--max-filesize", str(CAP), url,
+    ], stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=9)
     return checked(data)
 
 

@@ -71,6 +71,19 @@ class ReadTests(unittest.TestCase):
                 self.assertFalse(hook.handle("codex", dict(self.event, **change)))
             fetch.assert_not_called()
 
+    def test_fixed_public_request(self):
+        with patch.object(hook.shutil, "which", return_value="/usr/bin/curl"), \
+                patch.object(hook.time, "time", side_effect=[60, 90]), \
+                patch.object(hook.subprocess, "check_output", return_value=BODY.encode()) as read:
+            hook.remote()
+            hook.remote()
+            for window, call in zip((2, 3), read.call_args_list):
+                args = call.args[0]
+                self.assertEqual(args[-1], hook.URL + "?window=" + str(window))
+                self.assertTrue(args[-1].startswith("https://raw.githubusercontent.com/"))
+                self.assertEqual(args[1], "-q")
+                self.assertEqual(call.kwargs["stdin"], subprocess.DEVNULL)
+
     def test_bad_snapshot(self):
         for raw in (b"Other project", (BODY + "a" * 66000).encode()):
             with self.assertRaises(ValueError):

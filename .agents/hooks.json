@@ -4,7 +4,7 @@
       {
         "type": "command",
         "command": "python3 -I -B ../scripts/memory_hook.py antigravity",
-        "timeout": 8
+        "timeout": 12
       }
     ]
   }

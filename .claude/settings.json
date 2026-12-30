@@ -6,7 +6,7 @@
           {
             "type": "command",
             "command": "python3 -I -B \"${CLAUDE_PROJECT_DIR}/scripts/memory_hook.py\" claude",
-            "timeout": 8
+            "timeout": 12
           }
         ]
       }
@@ -17,7 +17,7 @@
           {
             "type": "command",
             "command": "python3 -I -B \"${CLAUDE_PROJECT_DIR}/scripts/memory_hook.py\" claude",
-            "timeout": 8
+            "timeout": 12
           }
         ]
       }
