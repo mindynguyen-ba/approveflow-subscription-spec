@@ -10,8 +10,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-URL = ("https://raw.githubusercontent.com/mindynguyen-ba/approveflow-subscription-spec"
-       "/refs/heads/feat/live-demo/MEMORY.md")
+URL = ("https://api.github.com/repos/mindynguyen-ba/approveflow-subscription-spec"
+       "/contents/MEMORY.md?ref=feat%2Flive-demo")
 CAP = 65536
 
 
@@ -27,11 +27,11 @@ def remote():
     binary = shutil.which("curl")
     if not binary:
         raise OSError("curl unavailable")
-    # Public time bucket prevents reuse of a stale CDN response across checks.
-    url = f"{URL}?window={int(time.time() // 30)}"
+    # Public time bucket separates requests made in different refresh windows.
+    url = f"{URL}&window={int(time.time() // 30)}"
     data = subprocess.check_output([
         binary, "-q", "--fail", "--silent", "--max-time", "8",
-        "--max-filesize", str(CAP), url,
+        "--max-filesize", str(CAP), "--header", "Accept: application/vnd.github.raw+json", url,
     ], stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=9)
     return checked(data)
 

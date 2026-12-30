@@ -79,8 +79,9 @@ class ReadTests(unittest.TestCase):
             hook.remote()
             for window, call in zip((2, 3), read.call_args_list):
                 args = call.args[0]
-                self.assertEqual(args[-1], hook.URL + "?window=" + str(window))
-                self.assertTrue(args[-1].startswith("https://raw.githubusercontent.com/"))
+                self.assertEqual(args[-1], hook.URL + "&window=" + str(window))
+                self.assertTrue(args[-1].startswith("https://api.github.com/repos/"))
+                self.assertIn("Accept: application/vnd.github.raw+json", args)
                 self.assertEqual(args[1], "-q")
                 self.assertEqual(call.kwargs["stdin"], subprocess.DEVNULL)
 
