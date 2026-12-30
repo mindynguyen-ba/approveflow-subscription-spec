@@ -8,19 +8,19 @@ Generated from published project changes, newest first. Checks below are suggest
 
 <!-- approveflow:sync:start -->
 
+- 2026-12-30 [c0914ca8](https://github.com/mindynguyen-ba/approveflow-subscription-spec/commit/c0914ca8c48219084db821bbac3cd1654d2aff3d) · handoff · Refresh the public snapshot across client sessions after GitHub changes
 - 2026-12-30 [6b07349d](https://github.com/mindynguyen-ba/approveflow-subscription-spec/commit/6b07349de5f97dbc559a6b609a1c64dde04d1b23) · docs, handoff · Refresh shared project memory on GitHub and load it in three agent clients
 - 2026-12-30 [efeeaabf](https://github.com/mindynguyen-ba/approveflow-subscription-spec/commit/efeeaabf67693d642bf8394b541580b1e91ca5e3) · docs, handoff · Document shared ApproveFlow project memory and branch handoff
 - 2026-12-20 [00ca025a](https://github.com/mindynguyen-ba/approveflow-subscription-spec/commit/00ca025a775a014031bdec68984fa6f6b418e5c3) · docs, evidence · Curate Basic to Pro evidence for the portfolio
-- 2026-12-20 [c8d8f785](https://github.com/mindynguyen-ba/approveflow-subscription-spec/commit/c8d8f785040af8c1a3cc217595b9fc22e005e6f5) · app, docs · Document accepted Release 1 for the portfolio
 
-**Suggested checks for the latest change** — check the memory run and hook output. Then compare the documented scope with release evidence.
+**Suggested checks for the latest change** — check the memory run and hook output.
 
 **Latest commit notes** · For review only
 
-- Decision — Use a GitHub workflow for published changes and read-only project hooks for session context.
-- Reason — A missed handoff in one client should not hide published work from the next session.
-- Trade-off — Private conversations and unpushed work remain outside the shared snapshot.
-- Next — Check the workflow result and confirm all three hook formats receive the published snapshot.
+- Decision — Read the public memory file with a time-based cache key. Three synthetic hook events matched the published snapshot after the first workflow run.
+- Reason — A cached response returned the previous revision after a successful push.
+- Trade-off — Reads within the same 30-second window can share an older response.
+- Next — For project work, compare this snapshot with the selected branch before resuming.
 
 **[Decision register](docs/07-governance-and-decisions/architecture-decisions.md)** · 20 entries. Selected statements and reasons
 
