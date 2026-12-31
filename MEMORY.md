@@ -1,6 +1,6 @@
 # ApproveFlow project memory
 
-Manual review: 2026-12-30 · Release evidence through `00ca025` on `feat/live-demo`
+Manual review: 2026-12-31 · Release evidence through `00ca025` on `feat/live-demo`
 
 ## GitHub activity
 
@@ -63,5 +63,9 @@ Choose the row matching the requested work. No changes are scheduled.
 | Future journey | Select [US-04](spec-cards/US-04-schedule-execute-downgrade.md), [US-05](spec-cards/US-05-cancel-scheduled-downgrade.md) or [US-06](spec-cards/US-06-payment-failure-recovery.md). | Confirm scope and map exceptions to [UAT scenarios](docs/06-validation-and-uat/uat-specification.md) before changing code. |
 
 ## Verification and maintenance
+
+2026-12-31 — [Daily availability checks](docs/11-live-demo/daily-health-check.md) prepared on `chore/daily-health-check` from default `feat/live-demo` at `272fd43`. The [workflow](.github/workflows/daily-health-check.yml) runs [read-only probes](scripts/daily-health-check.mjs). The public billing guard blocks API-01, so the API probe verifies only the router's specific JSON 404 before billing telemetry. Storage's filtered SELECT avoids granting access to application tables. No release scope or RLS change.
+
+Local checks passed — actionlint, repository validation, 31 Python tests and 10 [mock and CLI tests](tests/daily-health-check.test.mjs). Live public HTML and router checks passed. Hosted database, Actions runs and email delivery remain unverified. Configure the demo URL and publishable key, confirm notification ownership, then verify manual and scheduled runs after approved merge. Monitoring is not yet confirmed active.
 
 2026-12-30 — Checked the handoff against repository documents and recorded evidence. `python3 scripts/validate_repository.py` passed and `python3 -B -m unittest discover -s tests` passed 23/23. No application or live environment checks were run for this documentation change. For subsequent work, record the actual checks, results, untested areas and links to evidence here. Keep the latest stopping point at the top. Follow the [handoff instructions](AGENTS.md) before publishing an update.
