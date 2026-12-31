@@ -8,19 +8,12 @@ Generated from published project changes, newest first. Checks below are suggest
 
 <!-- approveflow:sync:start -->
 
+- 2026-12-31 [82e7bd5f](https://github.com/mindynguyen-ba/approveflow-subscription-spec/commit/82e7bd5f33843e3aa8f5971f9dbc676f9bae74b4) · checks, evidence, other · Merge pull request 4 from mindynguyen-ba/chore/daily-health-check
 - 2026-12-30 [8cc25571](https://github.com/mindynguyen-ba/approveflow-subscription-spec/commit/8cc2557181d64c83cc2f9c7d6655739addd8863c) · handoff · Read project memory through the GitHub contents API to avoid stale file delivery
 - 2026-12-30 [c0914ca8](https://github.com/mindynguyen-ba/approveflow-subscription-spec/commit/c0914ca8c48219084db821bbac3cd1654d2aff3d) · handoff · Refresh the public snapshot across client sessions after GitHub changes
 - 2026-12-30 [6b07349d](https://github.com/mindynguyen-ba/approveflow-subscription-spec/commit/6b07349de5f97dbc559a6b609a1c64dde04d1b23) · docs, handoff · Refresh shared project memory on GitHub and load it in three agent clients
-- 2026-12-30 [efeeaabf](https://github.com/mindynguyen-ba/approveflow-subscription-spec/commit/efeeaabf67693d642bf8394b541580b1e91ca5e3) · docs, handoff · Document shared ApproveFlow project memory and branch handoff
 
-**Suggested checks for the latest change** — check the memory run and hook output.
-
-**Latest commit notes** · For review only
-
-- Decision — Use the public contents API with a 30-second cache window and a labelled local fallback.
-- Reason — The raw file endpoint still served an older snapshot after the second automated refresh.
-- Trade-off — Anonymous API rate limits or offline sessions can require a local snapshot.
-- Next — Check the active branch against this shared handoff before starting project work.
+**Suggested checks for the latest change** — review the environment and scope of the evidence. Then review repository validation and test results.
 
 **[Decision register](docs/07-governance-and-decisions/architecture-decisions.md)** · 20 entries. Selected statements and reasons
 
