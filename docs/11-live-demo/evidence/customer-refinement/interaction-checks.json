@@ -1,0 +1,10 @@
+{
+  "keyboard": "PASS · Cmd+K, search empty state, Escape, Enter and retained draft",
+  "mobileClient": "PASS · all five client tabs are in the viewport",
+  "contrast": {
+    "#ffffff": 5.75,
+    "#f3f3f2": 5.18,
+    "#e8e8e6": 4.69
+  },
+  "primaryActionContrast": 15.13
+}

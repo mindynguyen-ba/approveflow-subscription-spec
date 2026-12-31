@@ -1,0 +1,47 @@
+{
+  "browser": "159.0.8154.59",
+  "observed": [
+    {
+      "name": "desktop",
+      "api_status": 401,
+      "error_code": "AUTH_SESSION_REQUIRED",
+      "request_id": "2f121fd8-e9a0-4d8a-a7d4-237d3799d0e6",
+      "viewport": {
+        "width": 1536,
+        "scrollWidth": 1536
+      },
+      "screenshot": "unauthorized-desktop.png"
+    },
+    {
+      "name": "mobile",
+      "api_status": 401,
+      "error_code": "AUTH_SESSION_REQUIRED",
+      "request_id": "ea6d8f90-8ef5-4c38-8b0b-fbfa341d14a1",
+      "viewport": {
+        "width": 390,
+        "scrollWidth": 390
+      },
+      "screenshot": "unauthorized-mobile.png"
+    }
+  ],
+  "log": [
+    {
+      "request_id": "bc5e524a-0d3a-4ec0-ad3a-341126b81675",
+      "status": 401,
+      "operation": "context",
+      "error_code": "AUTH_SESSION_REQUIRED"
+    },
+    {
+      "request_id": "2f121fd8-e9a0-4d8a-a7d4-237d3799d0e6",
+      "status": 401,
+      "operation": "context",
+      "error_code": "AUTH_SESSION_REQUIRED"
+    },
+    {
+      "request_id": "ea6d8f90-8ef5-4c38-8b0b-fbfa341d14a1",
+      "status": 401,
+      "operation": "context",
+      "error_code": "AUTH_SESSION_REQUIRED"
+    }
+  ]
+}

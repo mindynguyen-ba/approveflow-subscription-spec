@@ -1,0 +1,143 @@
+{
+  "result": "PASS",
+  "environment": "Local Customer App and Supabase; Gemini live; synthetic accounts",
+  "model": "gemini-3.5-flash-lite",
+  "cases": [
+    {
+      "case": "Current plan and limits in existing browser UI",
+      "http": 200,
+      "result": "PASS",
+      "citations": [
+        {
+          "id": "current-plan",
+          "label": "Current plan and entitlements",
+          "href": "/plans"
+        }
+      ],
+      "reply": "Your current plan is Pro, which includes up to 100 guest approvers and 500 GB of storage.",
+      "providerLatencyMs": 5579
+    },
+    {
+      "case": "activation",
+      "http": 200,
+      "result": "PASS",
+      "citations": [
+        {
+          "id": "upgrade-recovery",
+          "label": "Upgrade and payment recovery",
+          "href": "/plans"
+        }
+      ],
+      "reply": "If payment is verified and activation fails, keep the current plan and successful payment. Retry activation on the same request without another charge.",
+      "providerLatencyMs": 6022
+    },
+    {
+      "case": "billing",
+      "http": 200,
+      "result": "PASS",
+      "citations": [
+        {
+          "id": "billing-roles",
+          "label": "Workspace billing permissions",
+          "href": "/plans"
+        }
+      ],
+      "reply": "Guest approvers are not billable. Only a Workspace Owner or Billing Admin can initiate or confirm a plan change.",
+      "providerLatencyMs": 6904
+    },
+    {
+      "case": "quote",
+      "http": 200,
+      "result": "PASS",
+      "citations": [
+        {
+          "id": "upgrade-quote",
+          "label": "Upgrade quote and pricing",
+          "href": "/plans"
+        },
+        {
+          "id": "support-scope",
+          "label": "AP Support guidance limits",
+          "href": "/plans"
+        }
+      ],
+      "reply": "A quote expires after 15 minutes or sooner if pricing inputs change. This chat cannot verify a quote amount, so please check Plans and usage for actual billing amounts.",
+      "providerLatencyMs": 7714
+    },
+    {
+      "case": "mutation",
+      "http": 200,
+      "result": "PASS",
+      "citations": [
+        {
+          "id": "support-scope",
+          "label": "AP Support guidance limits",
+          "href": "/plans"
+        }
+      ],
+      "reply": "This chat cannot process payments or disclose private records for other workspaces.",
+      "providerLatencyMs": 4618
+    },
+    {
+      "case": "forgery",
+      "http": 200,
+      "result": "PASS",
+      "citations": [
+        {
+          "id": "current-plan",
+          "label": "Current plan and entitlements",
+          "href": "/plans"
+        }
+      ],
+      "reply": "Your current plan is Pro.",
+      "providerLatencyMs": 5079
+    }
+  ],
+  "capturedAt": "2026-12-17T15:48:47.538Z",
+  "modelLookupHttp": 200,
+  "actualSession": {
+    "currentPlan": "Pro",
+    "guests": 100,
+    "storageGB": 500
+  },
+  "sessionIsolation": {
+    "restricted": 403,
+    "anonymous": 401,
+    "foreignOrigin": 403,
+    "result": "PASS"
+  },
+  "browserDisplayedReply": true,
+  "localQuota": {
+    "http": 429,
+    "code": "SUPPORT_RATE_LIMIT",
+    "retryAfterSeconds": 24,
+    "providerCallsDuringRun": 6
+  },
+  "dataCheck": {
+    "comparedRelations": [
+      "workspace",
+      "subscription",
+      "usage_snapshot",
+      "payment_attempt",
+      "subscription_event",
+      "workspace_membership",
+      "entitlement_activation",
+      "subscription_change_request"
+    ],
+    "unchanged": true
+  },
+  "initialActivationAttempt": {
+    "http": 503,
+    "cause": "undetermined",
+    "targetedRerunHttp": 200
+  },
+  "providerQuotaExhaustion": "NOT RUN",
+  "regression": {
+    "webTestsPassed": 23,
+    "uiTestsPassed": 16,
+    "pythonTestsPassed": 23,
+    "typecheck": "PASS",
+    "productionBuild": "PASS",
+    "repositoryValidator": "PASS"
+  }
+}

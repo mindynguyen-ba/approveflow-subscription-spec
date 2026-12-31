@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "workspace": "uat-browser-f463444a-member",
+  "refreshSeconds": 5,
+  "correlationId": "5b9153a8-403c-4d91-a43d-bb175aa1cd50",
+  "dataRefreshMs": 1658,
+  "eventId": "120",
+  "noManualReload": true,
+  "quoteOnly": true
+}

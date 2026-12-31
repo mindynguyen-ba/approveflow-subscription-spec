@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B scripts/memory_hook.py codex",
+            "timeout": 12,
+            "additionalContextLimit": 8000
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B scripts/memory_hook.py codex",
+            "timeout": 12,
+            "additionalContextLimit": 8000
+          }
+        ]
+      }
+    ]
+  }
+}

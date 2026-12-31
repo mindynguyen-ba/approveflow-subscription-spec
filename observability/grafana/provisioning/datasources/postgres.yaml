@@ -1,0 +1,20 @@
+apiVersion: 1
+
+datasources:
+  - name: ApproveFlow J1 PostgreSQL local
+    uid: approveflow-j1-postgres
+    type: postgres
+    access: proxy
+    url: supabase_db_approveflow-live-demo:5432
+    user: approveflow_j1_grafana
+    editable: false
+    jsonData:
+      database: postgres
+      sslmode: disable
+      postgresVersion: 1700
+      maxOpenConns: 2
+      maxIdleConns: 1
+      maxIdleConnsAuto: false
+      connMaxLifetime: 900
+    secureJsonData:
+      password: $APPROVEFLOW_J1_GRAFANA_READER_PASSWORD

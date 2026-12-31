@@ -1,0 +1,110 @@
+[
+  {
+    "client": "Lumi Cosmetics",
+    "width": 1920,
+    "height": 1080,
+    "result": "PASS",
+    "compactTabs": 4,
+    "explicitCampaign": "/clients/lumi/campaigns/Holiday%20Campaign",
+    "recordedCampaignMetadata": true
+  },
+  {
+    "client": "Maison Living",
+    "width": 1920,
+    "height": 1080,
+    "result": "PASS",
+    "compactTabs": 4,
+    "explicitCampaign": "/clients/maison/campaigns/Product%20Launch",
+    "recordedCampaignMetadata": false
+  },
+  {
+    "client": "The Daily",
+    "width": 1920,
+    "height": 1080,
+    "result": "PASS",
+    "compactTabs": 4,
+    "explicitCampaign": "/clients/daily/campaigns/Brand%20Awareness",
+    "recordedCampaignMetadata": false
+  },
+  {
+    "client": "Lumi Cosmetics",
+    "width": 1366,
+    "height": 768,
+    "result": "PASS",
+    "compactTabs": 4,
+    "explicitCampaign": "/clients/lumi/campaigns/Holiday%20Campaign",
+    "recordedCampaignMetadata": true
+  },
+  {
+    "client": "Maison Living",
+    "width": 1366,
+    "height": 768,
+    "result": "PASS",
+    "compactTabs": 4,
+    "explicitCampaign": "/clients/maison/campaigns/Product%20Launch",
+    "recordedCampaignMetadata": false
+  },
+  {
+    "client": "The Daily",
+    "width": 1366,
+    "height": 768,
+    "result": "PASS",
+    "compactTabs": 4,
+    "explicitCampaign": "/clients/daily/campaigns/Brand%20Awareness",
+    "recordedCampaignMetadata": false
+  },
+  {
+    "client": "Lumi Cosmetics",
+    "width": 1024,
+    "height": 768,
+    "result": "PASS",
+    "compactTabs": 4,
+    "explicitCampaign": "/clients/lumi/campaigns/Holiday%20Campaign",
+    "recordedCampaignMetadata": true
+  },
+  {
+    "client": "Maison Living",
+    "width": 1024,
+    "height": 768,
+    "result": "PASS",
+    "compactTabs": 4,
+    "explicitCampaign": "/clients/maison/campaigns/Product%20Launch",
+    "recordedCampaignMetadata": false
+  },
+  {
+    "client": "The Daily",
+    "width": 1024,
+    "height": 768,
+    "result": "PASS",
+    "compactTabs": 4,
+    "explicitCampaign": "/clients/daily/campaigns/Brand%20Awareness",
+    "recordedCampaignMetadata": false
+  },
+  {
+    "client": "Lumi Cosmetics",
+    "width": 390,
+    "height": 844,
+    "result": "PASS",
+    "compactTabs": 4,
+    "explicitCampaign": "/clients/lumi/campaigns/Holiday%20Campaign",
+    "recordedCampaignMetadata": true
+  },
+  {
+    "client": "Maison Living",
+    "width": 390,
+    "height": 844,
+    "result": "PASS",
+    "compactTabs": 4,
+    "explicitCampaign": "/clients/maison/campaigns/Product%20Launch",
+    "recordedCampaignMetadata": false
+  },
+  {
+    "client": "The Daily",
+    "width": 390,
+    "height": 844,
+    "result": "PASS",
+    "compactTabs": 4,
+    "explicitCampaign": "/clients/daily/campaigns/Brand%20Awareness",
+    "recordedCampaignMetadata": false
+  }
+]

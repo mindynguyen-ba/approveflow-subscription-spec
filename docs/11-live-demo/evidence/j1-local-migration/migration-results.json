@@ -1,0 +1,41 @@
+{
+  "target": "127.0.0.1:54322",
+  "migration": "20261217000100",
+  "historical_rows_unchanged": true,
+  "verified_counts": {
+    "workspaces": 30,
+    "changes": 19,
+    "payments": 25,
+    "receipts": 25,
+    "events": 101,
+    "terminal_count": 23,
+    "terminal_digest": "69df102d6319f44d092a67b7bb20ecba9cfe9cd57ba0e99ada1a1ae2a8127e55"
+  },
+  "legacy_pending": {
+    "activation_id": "ea1d29dd-5754-4437-b735-b048529faaf0",
+    "status": "PENDING",
+    "uses_payment_confirmation_time": true,
+    "completed_at": null,
+    "payment_status": "SUCCESSFUL",
+    "scr_status": "ACTIVATION_PENDING",
+    "current_plan_id": "TIER_BASIC",
+    "outcome_exists": false,
+    "change_request_id": "97219ee2-a40e-4b22-8964-a1cb45ff7598",
+    "correlation_id": "b424e504-e7bf-404d-b45f-eb6ff1751b43"
+  },
+  "reconstructed_outcomes": [
+    {
+      "scr_status": "ACTIVATION_FAILED",
+      "count": 5
+    },
+    {
+      "scr_status": "APPLIED",
+      "count": 13
+    },
+    {
+      "scr_status": "PAYMENT_FAILED",
+      "count": 6
+    }
+  ],
+  "unresolved_verified_receipt_attempts": 1
+}

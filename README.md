@@ -4,7 +4,54 @@
 >
 > Evidence status: **BASELINED — SIMULATION** / **DESIGNED — NOT EXECUTED** unless a source section states otherwise.
 
+## Release 1 · Live portfolio
+
+[**Open the live ApproveFlow showcase**](https://approveflow-subscription-spec-web.vercel.app/plans) · [**Read the Journey 1 spec**](spec-cards/US-03-confirm-pay-activate.md) · [**See the Basic → Pro evidence**](#basic--pro-in-three-captures)
+
+ApproveFlow is an IT Business Analysis portfolio project that traces a B2B subscription upgrade from business rules and acceptance criteria through a working application. The public showcase lets readers explore the fictional workspace and compare plans in read-only mode.
+
+Release 1 was accepted and frozen after **9/9 Final Human UAT checks passed**. The deployed public showcase is based on commit `e41a1ad`. In the protected Basic → Pro demo, the checkout simulates payment, the application persists the upgrade, and a paid activation failure can be retried on the same request. The recovery evidence shows **one successful payment and two activation attempts** before Pro becomes active.
+
+### Basic → Pro in three captures
+
+1. [Upgrade quote](docs/11-live-demo/evidence/release-1-overnight/upgrade-quote-desktop.png) — Prorated Pro charge and unused Basic credit for two billable members. The existing billing-cycle end date stays the same.
+2. [Payment confirmed, activation failed](docs/11-live-demo/evidence/release-1-overnight/journey-activation-retry-failed.png) — Basic stays active after the simulated payment is confirmed. The customer can retry activation on the same request.
+3. [Grafana recovery trace](docs/11-live-demo/evidence/j1-live-system-trace-live/uat-04-current-canvas.png) — The recorded UAT-04 request finished with **one successful payment, two activation attempts and Pro active**.
+
+These screenshots come from earlier verification runs with synthetic workspaces and simulated payments. [Browser UAT report](docs/11-live-demo/browser-uat-journey-1.md)
+
+The original BA specification below retains the Confluence/Jira baseline and its evidence labels.
+
+| New area | Purpose / evidence status |
+| --- | --- |
+| [Product design](docs/09-product-design/product-architecture.md) | Design direction and new agency workspace references |
+| [Implementation](docs/10-implementation/implementation-scope.md) | Journey 1 Basic → Pro has demo acceptance. Journeys 2 and 3 remain in the product roadmap. |
+| [Web application](apps/web/README.md) | Customer App with simulated checkout, persisted upgrade status and authenticated AP Support. |
+| [Database](supabase/README.md) | Hosted demo migrations and SQL-01–05 verified with synthetic fixtures. |
+| [Journey 1 test evidence](docs/11-live-demo/test-evidence.md#human-uat--journey-1--17-december-2026-ict) | Earlier local and hosted checks cover the quote, checkout, activation and recovery. |
+| [Operations](docs/11-live-demo/j1-subscription-operations.md) | Local Grafana reads scoped hosted traces. Local Loki supplies runtime diagnostics. |
+| [Historical Release 1 handoff](docs/11-live-demo/release-1-overnight-handoff.md) | RC2 regression evidence and the pre-approval handoff. |
+
 ## Role-based reading path
+
+**Switching accounts or agents?** Open a current checkout at the project root. See [project memory](MEMORY.md) and the [latest refresh](https://github.com/mindynguyen-ba/approveflow-subscription-spec/actions/workflows/memory.yml). For clients without hook support, use this prompt.
+
+```text
+Read AGENTS.md and MEMORY.md on this branch. Check recent changes, summarize the last verified outcome and open risks, then continue the agreed task. If no task is active, ask which topic to resume.
+```
+
+<details>
+<summary>Automatic handoff for Codex, Claude Code and Antigravity</summary>
+
+1. **Goal** — Resume from shared GitHub history without access to another agent’s chat or machine.
+2. **Role in pipeline** — On a push or merge to `feat/live-demo`, [GitHub Actions](.github/workflows/memory.yml) refreshes the shared snapshot. On opening the repository, allow its reviewed hooks once per client or whenever prompted. [Codex](.codex/hooks.json) and [Claude Code](.claude/settings.json) read at SessionStart and check at UserPromptSubmit. [Antigravity](.agents/hooks.json) checks at PreInvocation. Open this repository as the workspace root.
+3. **Input** — Published commits and the decision register. The [reader](scripts/memory_hook.py) makes a fixed anonymous HTTPS GET for the public memory. It never uploads prompts, responses, uncommitted files or credentials. Normal client context goes to your chosen model.
+4. **Output** — The [writer](scripts/sync_memory.py) replaces only the marked GitHub activity block. It lists four project commits, affected areas, suggested checks and selected decisions with reasons. It also picks up explicit lines such as `Decision:`, `Why:`, `Trade-off:` and `Next:` in the latest project commit, when present. Keep reviewed handoff notes outside the markers.
+5. **Core logic** — Each client injects the shared branch snapshot as reference material, checking again on eligible events after 30 seconds. Only a session digest and timestamp are cached in Git metadata. The writer ignores memory-only commits when calculating activity and skips unchanged output.
+6. **Dependencies** — A checkout containing the hooks, Python 3.9+, Git, curl and network access for fresh data. GitHub Actions needs contents write permission on the shared branch. No personal token is required by the scripts. After the bot commits, fetch the latest branch before more edits. To disable local reads, disable the project hooks in the client.
+7. **Failure modes** — Offline or rate-limited clients label the local fallback as potentially stale. A GitHub browser tab or chat without a hook runner cannot inject context. Feature branches contribute after merge. Private discussion and unpushed work stay outside the shared memory. A rejected push or failed validation appears in Actions. Check the newest run and use **Run workflow** on the shared branch to retry. Review the diff before resolving any concurrent change.
+
+</details>
 
 | Stakeholder Role | Key Questions Answered | Start Here |
 | --- | --- | --- |

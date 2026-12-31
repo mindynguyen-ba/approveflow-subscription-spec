@@ -1,0 +1,43 @@
+{
+  "result": "PASS",
+  "environment": "Built local app and real Supabase session; controlled Gemini transport failures",
+  "model": "gemini-3.5-flash-lite",
+  "capturedAt": "2026-12-17T15:50:18.539Z",
+  "actualSession": {
+    "currentPlan": "Pro",
+    "guests": 100,
+    "storageGB": 500
+  },
+  "sessionIsolation": {
+    "restricted": 403,
+    "anonymous": 401,
+    "foreignOrigin": 403,
+    "result": "PASS"
+  },
+  "faults": {
+    "timeout": {
+      "http": 504,
+      "elapsedMs": 12013
+    },
+    "providerQuota": {
+      "http": 429,
+      "retryAfter": "40"
+    },
+    "retryRecovered": true,
+    "clearedCookieOnSignOut": true,
+    "replayAfterSignOut": 401
+  },
+  "dataCheck": {
+    "comparedRelations": [
+      "workspace",
+      "subscription",
+      "usage_snapshot",
+      "payment_attempt",
+      "subscription_event",
+      "workspace_membership",
+      "entitlement_activation",
+      "subscription_change_request"
+    ],
+    "unchanged": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "slug": "uat-release-1-review-d7ccd5b5",
+  "workspace_id": "a4ccb343-b672-4d60-bbe3-bf52ab87cfc7",
+  "subscription_id": "8ca3f321-d2da-4918-b884-b14c6d1958de",
+  "plan": "TIER_BASIC",
+  "status": "ACTIVE",
+  "cycle_start": "2026-12-08T15:36:26.715Z",
+  "cycle_end": "2027-01-07T15:36:26.715Z",
+  "active_projects": 18,
+  "guest_approvers": 8,
+  "storage_gb": 21,
+  "billable_members": 2,
+  "guest_memberships": 1,
+  "change_requests": 0
+}

@@ -1,0 +1,130 @@
+{
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "result": "PASS",
+      "checks": [
+        "navigation",
+        "review queue and detail",
+        "content and board",
+        "sticky editor and discard",
+        "Calendar",
+        "client and campaign search",
+        "projects",
+        "strategy",
+        "files",
+        "settings",
+        "subscription",
+        "support",
+        "page overflow and local font"
+      ]
+    },
+    {
+      "width": 1536,
+      "height": 960,
+      "result": "PASS",
+      "checks": [
+        "navigation",
+        "review queue and detail",
+        "content and board",
+        "sticky editor and discard",
+        "Calendar",
+        "client and campaign search",
+        "projects",
+        "strategy",
+        "files",
+        "settings",
+        "subscription",
+        "support",
+        "page overflow and local font"
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "result": "PASS",
+      "checks": [
+        "navigation",
+        "review queue and detail",
+        "content and board",
+        "sticky editor and discard",
+        "Calendar",
+        "client and campaign search",
+        "projects",
+        "strategy",
+        "files",
+        "settings",
+        "subscription",
+        "support",
+        "page overflow and local font"
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "result": "PASS",
+      "checks": [
+        "navigation",
+        "review queue and detail",
+        "content and board",
+        "sticky editor and discard",
+        "Calendar",
+        "client and campaign search",
+        "projects",
+        "strategy",
+        "files",
+        "settings",
+        "subscription",
+        "support",
+        "page overflow and local font"
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "result": "PASS",
+      "checks": [
+        "navigation",
+        "review queue and detail",
+        "content and board",
+        "sticky editor and discard",
+        "Calendar",
+        "client and campaign search",
+        "projects",
+        "strategy",
+        "files",
+        "settings",
+        "subscription",
+        "support",
+        "page overflow and local font"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "result": "PASS",
+      "checks": [
+        "navigation",
+        "review queue and detail",
+        "content and board",
+        "sticky editor and discard",
+        "Calendar",
+        "client and campaign search",
+        "projects",
+        "strategy",
+        "files",
+        "settings",
+        "subscription",
+        "support",
+        "page overflow and local font"
+      ]
+    }
+  ],
+  "localSession": "PASS",
+  "support": {
+    "http": 503,
+    "request_id": "14b0958e-7119-43f9-a36b-1464f7bc3c35",
+    "mode": "Missing local model configuration; live model not run"
+  }
+}

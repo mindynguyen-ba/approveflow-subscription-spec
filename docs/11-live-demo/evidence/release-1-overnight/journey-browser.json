@@ -1,0 +1,309 @@
+[
+  {
+    "scenario": "happy",
+    "result": "PASS",
+    "current_plan_id": "TIER_PRO",
+    "requests": 1,
+    "successful": 1,
+    "attempts": 1,
+    "quote_payment_vnd": 102666,
+    "net_before_vat_vnd": 93333,
+    "billing_cycle_retained": true,
+    "billable_members": 2,
+    "activation_attempts": 1,
+    "correlation_id": "373bc54b-fcd8-4a45-ae51-e2993dfc5300",
+    "trace": [
+      {
+        "event_type": "UPGRADE_QUOTE_CREATED",
+        "correlation_id": "373bc54b-fcd8-4a45-ae51-e2993dfc5300",
+        "new_state": null
+      },
+      {
+        "event_type": "UPGRADE_CONFIRMED",
+        "correlation_id": "373bc54b-fcd8-4a45-ae51-e2993dfc5300",
+        "new_state": "PAYMENT_PENDING"
+      },
+      {
+        "event_type": "PAYMENT_VERIFIED",
+        "correlation_id": "373bc54b-fcd8-4a45-ae51-e2993dfc5300",
+        "new_state": "ACTIVATION_PENDING"
+      },
+      {
+        "event_type": "ENTITLEMENTS_APPLIED",
+        "correlation_id": "373bc54b-fcd8-4a45-ae51-e2993dfc5300",
+        "new_state": "APPLIED"
+      }
+    ],
+    "requests_observed": [
+      {
+        "status": 401,
+        "request_id": "2a6a3dc2-afd3-4c1f-830d-62159b73fdde"
+      },
+      {
+        "status": 200,
+        "request_id": "d16fe2ab-6528-4209-8ca8-0c9624417700"
+      },
+      {
+        "status": 200,
+        "request_id": "f9447cba-71ca-46d4-ac5d-dfe24c798674"
+      },
+      {
+        "status": 200,
+        "request_id": "d38eb607-15bc-46d1-95bc-9e6d33d8b90d",
+        "correlation_id": "373bc54b-fcd8-4a45-ae51-e2993dfc5300"
+      },
+      {
+        "status": 201,
+        "request_id": "368ab2fd-1cbf-41ea-9298-fe2ab215748c",
+        "correlation_id": "373bc54b-fcd8-4a45-ae51-e2993dfc5300"
+      },
+      {
+        "status": 200,
+        "request_id": "a1dce956-a784-42bb-8931-94a0d7d28253"
+      },
+      {
+        "status": 200,
+        "request_id": "c300005d-8b62-46f4-90c7-1f5b03704c4d"
+      },
+      {
+        "status": 200,
+        "request_id": "7bd0f398-8bb1-4c71-a063-d3e31f4d412d",
+        "correlation_id": "373bc54b-fcd8-4a45-ae51-e2993dfc5300"
+      },
+      {
+        "status": 200,
+        "request_id": "92c48c0f-3526-467d-8eac-1f50c1156004"
+      },
+      {
+        "status": 200,
+        "request_id": "57ef7905-d71f-4b69-a052-9a58c4ef746d",
+        "correlation_id": "373bc54b-fcd8-4a45-ae51-e2993dfc5300"
+      },
+      {
+        "status": 200,
+        "request_id": "3686fc45-e267-4d9c-9bd3-085230e82177"
+      },
+      {
+        "status": 200,
+        "request_id": "bab4382d-f26c-4653-aef6-27ef2b8281c7",
+        "correlation_id": "373bc54b-fcd8-4a45-ae51-e2993dfc5300"
+      },
+      {
+        "status": 200,
+        "request_id": "d2d5b781-84f4-46fc-a0ba-e59e865333cd"
+      }
+    ]
+  },
+  {
+    "scenario": "payment-retry",
+    "result": "PASS",
+    "current_plan_id": "TIER_PRO",
+    "requests": 1,
+    "successful": 1,
+    "attempts": 2,
+    "quote_payment_vnd": 102667,
+    "net_before_vat_vnd": 93334,
+    "billing_cycle_retained": true,
+    "billable_members": 2,
+    "activation_attempts": 1,
+    "correlation_id": "21515c93-58e0-4013-8c13-055eb02cb5c6",
+    "trace": [
+      {
+        "event_type": "UPGRADE_QUOTE_CREATED",
+        "correlation_id": "21515c93-58e0-4013-8c13-055eb02cb5c6",
+        "new_state": null
+      },
+      {
+        "event_type": "UPGRADE_CONFIRMED",
+        "correlation_id": "21515c93-58e0-4013-8c13-055eb02cb5c6",
+        "new_state": "PAYMENT_PENDING"
+      },
+      {
+        "event_type": "PAYMENT_FAILED",
+        "correlation_id": "21515c93-58e0-4013-8c13-055eb02cb5c6",
+        "new_state": "PAYMENT_FAILED"
+      },
+      {
+        "event_type": "PAYMENT_RETRIED",
+        "correlation_id": "21515c93-58e0-4013-8c13-055eb02cb5c6",
+        "new_state": "PAYMENT_PENDING"
+      },
+      {
+        "event_type": "PAYMENT_VERIFIED",
+        "correlation_id": "21515c93-58e0-4013-8c13-055eb02cb5c6",
+        "new_state": "ACTIVATION_PENDING"
+      },
+      {
+        "event_type": "ENTITLEMENTS_APPLIED",
+        "correlation_id": "21515c93-58e0-4013-8c13-055eb02cb5c6",
+        "new_state": "APPLIED"
+      }
+    ],
+    "requests_observed": [
+      {
+        "status": 401,
+        "request_id": "a5487d74-d722-4732-a5ba-bfc08a90a93c"
+      },
+      {
+        "status": 200,
+        "request_id": "cd734054-da43-4ec6-9755-3731629fbaea"
+      },
+      {
+        "status": 200,
+        "request_id": "e4a77cab-7b8a-4318-a9a1-6c4f82dc0e16"
+      },
+      {
+        "status": 200,
+        "request_id": "e602099f-5be3-4398-94c1-63ccdecb26d6",
+        "correlation_id": "21515c93-58e0-4013-8c13-055eb02cb5c6"
+      },
+      {
+        "status": 201,
+        "request_id": "a355e360-81af-41d3-944f-49b6eb682e2e",
+        "correlation_id": "21515c93-58e0-4013-8c13-055eb02cb5c6"
+      },
+      {
+        "status": 200,
+        "request_id": "6d743955-0476-48db-8f07-8c976e0404e7"
+      },
+      {
+        "status": 200,
+        "request_id": "1269a10c-d577-420c-b3b5-059077551275",
+        "correlation_id": "21515c93-58e0-4013-8c13-055eb02cb5c6"
+      },
+      {
+        "status": 200,
+        "request_id": "18c7563a-f335-4140-85ab-bf3740efc7e8"
+      },
+      {
+        "status": 200,
+        "request_id": "fbce3430-4829-4774-94cd-501bf5545eb3",
+        "correlation_id": "21515c93-58e0-4013-8c13-055eb02cb5c6"
+      },
+      {
+        "status": 201,
+        "request_id": "3246f619-33cc-43ab-a66e-bf43a49fb695",
+        "correlation_id": "21515c93-58e0-4013-8c13-055eb02cb5c6"
+      },
+      {
+        "status": 200,
+        "request_id": "3066205b-41c8-4d67-ab91-70f35f40df08"
+      },
+      {
+        "status": 200,
+        "request_id": "0e830c1e-c7b3-46d2-abb5-3747079e8dee",
+        "correlation_id": "21515c93-58e0-4013-8c13-055eb02cb5c6"
+      },
+      {
+        "status": 200,
+        "request_id": "0b3cddf7-07c9-4058-9d46-8c13df3c537f"
+      },
+      {
+        "status": 200,
+        "request_id": "afc59b02-449b-4662-b9bf-9d121416c986",
+        "correlation_id": "21515c93-58e0-4013-8c13-055eb02cb5c6"
+      },
+      {
+        "status": 200,
+        "request_id": "3e676b39-0653-4b8c-b080-bda425f67027"
+      }
+    ]
+  },
+  {
+    "scenario": "activation-retry",
+    "result": "PASS",
+    "current_plan_id": "TIER_PRO",
+    "requests": 1,
+    "successful": 1,
+    "attempts": 1,
+    "quote_payment_vnd": 102667,
+    "net_before_vat_vnd": 93334,
+    "billing_cycle_retained": true,
+    "billable_members": 2,
+    "activation_attempts": 2,
+    "correlation_id": "518ae776-6710-451f-84d4-f8fae1c2ecac",
+    "trace": [
+      {
+        "event_type": "UPGRADE_QUOTE_CREATED",
+        "correlation_id": "518ae776-6710-451f-84d4-f8fae1c2ecac",
+        "new_state": null
+      },
+      {
+        "event_type": "UPGRADE_CONFIRMED",
+        "correlation_id": "518ae776-6710-451f-84d4-f8fae1c2ecac",
+        "new_state": "PAYMENT_PENDING"
+      },
+      {
+        "event_type": "PAYMENT_VERIFIED",
+        "correlation_id": "518ae776-6710-451f-84d4-f8fae1c2ecac",
+        "new_state": "ACTIVATION_PENDING"
+      },
+      {
+        "event_type": "ACTIVATION_FAILED",
+        "correlation_id": "518ae776-6710-451f-84d4-f8fae1c2ecac",
+        "new_state": "ACTIVATION_FAILED"
+      },
+      {
+        "event_type": "ENTITLEMENTS_APPLIED",
+        "correlation_id": "518ae776-6710-451f-84d4-f8fae1c2ecac",
+        "new_state": "APPLIED"
+      }
+    ],
+    "requests_observed": [
+      {
+        "status": 401,
+        "request_id": "14fbcd1c-383f-4ff3-9e16-ea69638cc2ff"
+      },
+      {
+        "status": 200,
+        "request_id": "747a59c0-6fcb-4632-9ebc-626112f2f235"
+      },
+      {
+        "status": 200,
+        "request_id": "2bc8dc23-77e3-403d-9d75-23aefbfd0033"
+      },
+      {
+        "status": 200,
+        "request_id": "7fb9d71a-99e2-429e-9386-940228751ead",
+        "correlation_id": "518ae776-6710-451f-84d4-f8fae1c2ecac"
+      },
+      {
+        "status": 201,
+        "request_id": "732360c4-c629-4381-8a1c-e6a0fc61e7da",
+        "correlation_id": "518ae776-6710-451f-84d4-f8fae1c2ecac"
+      },
+      {
+        "status": 200,
+        "request_id": "f4335072-e713-47b3-81f1-33be1b901259"
+      },
+      {
+        "status": 200,
+        "request_id": "7e4e9df7-dd8f-4841-9c1d-a49450af0199",
+        "correlation_id": "518ae776-6710-451f-84d4-f8fae1c2ecac"
+      },
+      {
+        "status": 200,
+        "request_id": "62c1191b-28e2-43a1-bea8-dbc765b1904a"
+      },
+      {
+        "status": 200,
+        "request_id": "448f688a-e384-490b-9e20-ee791ef6878a",
+        "correlation_id": "518ae776-6710-451f-84d4-f8fae1c2ecac"
+      },
+      {
+        "status": 200,
+        "request_id": "df8043a4-6a4c-464b-a140-344b2d30d1fc",
+        "correlation_id": "518ae776-6710-451f-84d4-f8fae1c2ecac"
+      },
+      {
+        "status": 200,
+        "request_id": "ac829ac3-8f8a-432a-b79a-7ca0d4fb8ac3"
+      },
+      {
+        "status": 200,
+        "request_id": "f53c8788-c4a2-48d4-808d-9547a129241e",
+        "correlation_id": "518ae776-6710-451f-84d4-f8fae1c2ecac"
+      }
+    ]
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "provider": "controlled provider response",
+  "checks": [
+    {
+      "anonymous": 401,
+      "cross_origin": 403,
+      "restricted_account": 403
+    },
+    {
+      "verified_plan": "Pro",
+      "reply_visible": true,
+      "nonempty_reply": true,
+      "provider": "controlled provider response"
+    }
+  ],
+  "replyHttpStatus": 200
+}

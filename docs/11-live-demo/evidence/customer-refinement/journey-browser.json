@@ -1,0 +1,214 @@
+[
+  {
+    "scenario": "happy",
+    "result": "PASS",
+    "current_plan_id": "TIER_PRO",
+    "requests": 1,
+    "successful": 1,
+    "attempts": 1,
+    "requests_observed": [
+      {
+        "status": 401,
+        "request_id": "c0b5018e-34f1-4355-bbff-8b5de76ef644"
+      },
+      {
+        "status": 200,
+        "request_id": "e8428e87-79f7-4640-8dbd-e3d431fabf4a"
+      },
+      {
+        "status": 200,
+        "request_id": "b1eb2040-c6d4-49fb-aed9-df15d641e2eb"
+      },
+      {
+        "status": 200,
+        "request_id": "1bf111c5-f015-41e8-8abd-04bff4c8ff15",
+        "correlation_id": "d25ac10e-3556-4577-81ab-a31b22b40642"
+      },
+      {
+        "status": 201,
+        "request_id": "65c04f6b-bf0b-47a3-b2d7-b19316c971f4",
+        "correlation_id": "d25ac10e-3556-4577-81ab-a31b22b40642"
+      },
+      {
+        "status": 200,
+        "request_id": "44ee6295-5d49-4bcb-a5e0-4c6ee97b24da"
+      },
+      {
+        "status": 200,
+        "request_id": "41ee52a5-f8c4-4c1e-84c6-1d06c9ccbc8d"
+      },
+      {
+        "status": 200,
+        "request_id": "3d317c3f-0437-43a2-a94a-58c1c35b908f",
+        "correlation_id": "d25ac10e-3556-4577-81ab-a31b22b40642"
+      },
+      {
+        "status": 200,
+        "request_id": "f9c268f0-f66d-4138-b7e4-96ebf8a81cf3"
+      },
+      {
+        "status": 200,
+        "request_id": "e2aba92e-c89d-4d07-a24d-a1a12becae10",
+        "correlation_id": "d25ac10e-3556-4577-81ab-a31b22b40642"
+      },
+      {
+        "status": 200,
+        "request_id": "4be89ad8-6621-4a97-8c9c-fa54d046409c"
+      },
+      {
+        "status": 200,
+        "request_id": "ef9cbb8a-4c8e-415c-b5a5-3991af6bdadf",
+        "correlation_id": "d25ac10e-3556-4577-81ab-a31b22b40642"
+      },
+      {
+        "status": 200,
+        "request_id": "b7931c01-c3bb-4b75-a947-5dc2634535dc"
+      }
+    ]
+  },
+  {
+    "scenario": "payment-retry",
+    "result": "PASS",
+    "current_plan_id": "TIER_PRO",
+    "requests": 1,
+    "successful": 1,
+    "attempts": 2,
+    "requests_observed": [
+      {
+        "status": 401,
+        "request_id": "182df3cf-cbbd-4c2b-a3f5-1172e11e7752"
+      },
+      {
+        "status": 200,
+        "request_id": "b10c61b8-0c1d-4d8d-80f9-c987f581ab04"
+      },
+      {
+        "status": 200,
+        "request_id": "b987874a-72c0-4b5d-91ab-fb61adcfdb5e"
+      },
+      {
+        "status": 200,
+        "request_id": "b54ed19c-2e84-47e9-9b2d-a88a72dad490",
+        "correlation_id": "c68fcdbe-6c56-4573-9348-57145708b2c4"
+      },
+      {
+        "status": 201,
+        "request_id": "24a273bb-02cf-4c9b-87dd-f825461938ab",
+        "correlation_id": "c68fcdbe-6c56-4573-9348-57145708b2c4"
+      },
+      {
+        "status": 200,
+        "request_id": "e7653fd8-6814-4bd3-ac9d-e910f21db733"
+      },
+      {
+        "status": 200,
+        "request_id": "0a162ae0-23e5-4e02-9214-b7d14d6af420",
+        "correlation_id": "c68fcdbe-6c56-4573-9348-57145708b2c4"
+      },
+      {
+        "status": 200,
+        "request_id": "1d60a08d-7386-41af-977b-1c94836caefb"
+      },
+      {
+        "status": 200,
+        "request_id": "72d4e568-b0ca-46a5-b284-c973627675b3",
+        "correlation_id": "c68fcdbe-6c56-4573-9348-57145708b2c4"
+      },
+      {
+        "status": 201,
+        "request_id": "e9962fd8-8014-426e-b30d-2d61a06468e7",
+        "correlation_id": "c68fcdbe-6c56-4573-9348-57145708b2c4"
+      },
+      {
+        "status": 200,
+        "request_id": "dff70987-8c89-487d-885f-e471f0d11554"
+      },
+      {
+        "status": 200,
+        "request_id": "c80d7895-9482-494b-ac52-8487eafcbcbd",
+        "correlation_id": "c68fcdbe-6c56-4573-9348-57145708b2c4"
+      },
+      {
+        "status": 200,
+        "request_id": "3f3ade67-1253-4a13-97b4-565829a37c27"
+      },
+      {
+        "status": 200,
+        "request_id": "1f91de26-e9ce-4df7-a78e-7713bf2b56f2",
+        "correlation_id": "c68fcdbe-6c56-4573-9348-57145708b2c4"
+      },
+      {
+        "status": 200,
+        "request_id": "5612b0f7-c698-447a-8509-bf9fa3b44a0f"
+      }
+    ]
+  },
+  {
+    "scenario": "activation-retry",
+    "result": "PASS",
+    "current_plan_id": "TIER_PRO",
+    "requests": 1,
+    "successful": 1,
+    "attempts": 1,
+    "requests_observed": [
+      {
+        "status": 401,
+        "request_id": "ec8eb3c8-0e76-4a6d-8ba4-55923ec3301f"
+      },
+      {
+        "status": 200,
+        "request_id": "7f32f63f-83d1-449e-8303-1529e9d88326"
+      },
+      {
+        "status": 200,
+        "request_id": "0b0ae2c9-cbbd-413d-80bb-9991dbfdcb7c"
+      },
+      {
+        "status": 200,
+        "request_id": "f140ffa2-481c-4906-8e5f-ca55e802d40d",
+        "correlation_id": "35460587-a99e-4439-926d-8fecbb0f417a"
+      },
+      {
+        "status": 201,
+        "request_id": "c79c8076-b9df-4965-89f5-5c08d53a6da8",
+        "correlation_id": "35460587-a99e-4439-926d-8fecbb0f417a"
+      },
+      {
+        "status": 200,
+        "request_id": "51a95881-5f87-4430-a2e3-4262662e948a"
+      },
+      {
+        "status": 200,
+        "request_id": "2e17e855-da9e-46b3-98ad-993d7bcb1eda",
+        "correlation_id": "35460587-a99e-4439-926d-8fecbb0f417a"
+      },
+      {
+        "status": 200,
+        "request_id": "fc6a4a0b-5ff3-4a94-af89-57db10af2046"
+      },
+      {
+        "status": 200,
+        "request_id": "90b818d1-8ad2-4a3c-888f-91a24151443b",
+        "correlation_id": "35460587-a99e-4439-926d-8fecbb0f417a"
+      },
+      {
+        "status": 200,
+        "request_id": "02598780-5274-490c-b8ff-2c8854beea17",
+        "correlation_id": "35460587-a99e-4439-926d-8fecbb0f417a"
+      },
+      {
+        "status": 200,
+        "request_id": "627d99fc-0552-4de6-a372-009be100b414",
+        "correlation_id": "35460587-a99e-4439-926d-8fecbb0f417a"
+      },
+      {
+        "status": 200,
+        "request_id": "7300cb42-97a5-47e6-be25-3043dffc7978"
+      },
+      {
+        "status": 200,
+        "request_id": "bc24ce93-fb19-4d64-8cb7-b8968bc2337d"
+      }
+    ]
+  }
+]

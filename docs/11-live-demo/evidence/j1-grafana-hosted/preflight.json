@@ -1,0 +1,33 @@
+{
+  "environment": "ApproveFlow hosted demo and local Grafana",
+  "date_ict": "2026-12-17",
+  "hosted_postgresql_version": "17.12",
+  "read_only_preflight": {
+    "result": "PASS",
+    "client_to_session_pooler_tls_verified": true,
+    "pooler_backend_ssl_reported_by_pg_stat_ssl": false,
+    "dedicated_reader_exists": false,
+    "operator_create_role": true,
+    "operator_signal_backend": true,
+    "operator_can_execute_terminate_backend": true,
+    "public_grants_on_relations_in_public_auth_storage": 0,
+    "public_execute_grants_on_security_definers_in_public": 0,
+    "public_database_temporary_privilege": true
+  },
+  "local_rehearsal": {
+    "scram_verifier_login": "PASS",
+    "revoke_and_restore_login_and_grants_in_rollback_transaction": "PASS",
+    "temporary_grafana_datasource_dashboard_and_cleanup": "PASS",
+    "grafana_access_and_configuration_checks_passed": 20,
+    "grafana_trace_parity": ["UAT-02", "UAT-03", "UAT-04"],
+    "repository_validation": "PASS",
+    "python_tests_passed": 23
+  },
+  "hosted_datasource_verification": {
+    "result": "NOT RUN",
+    "blocker": "Waiting for one-time database operator authentication",
+    "hosted_permission_changes_applied": false,
+    "hosted_business_data_modified": false,
+    "checks_pending": ["reader provisioning", "authorization", "write denial", "cross-workspace isolation", "UAT-02–04 trace comparison", "dashboard auto-refresh"]
+  }
+}

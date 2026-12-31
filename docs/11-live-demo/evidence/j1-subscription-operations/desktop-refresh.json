@@ -1,0 +1,44 @@
+{
+  "result": "PASS",
+  "viewport": {
+    "width": 1536,
+    "height": 960
+  },
+  "refreshSeconds": 5,
+  "checks": [
+    "Five native snapshot Stat panels render in desktop layout",
+    "Hosted snapshot queries advanced across two auto-refresh cycles",
+    "Open Loki panel refreshed into real HTTP 200 and 401 activity",
+    "Native correlation drill-down filters hosted trace and matching runtime log",
+    "Four original investigation panels visible and a second trace shows its own payment amount"
+  ],
+  "postgresRefresh": {
+    "initialWindowEnd": 1797563334050,
+    "observedWindowEnds": [
+      1797563339088,
+      1797563344089
+    ],
+    "noNavigation": true
+  },
+  "lokiRefresh": {
+    "afterSpoolMs": 4664,
+    "queriesWithoutNavigation": true,
+    "liveResponses": [
+      {
+        "requestId": "455330e7-458c-4228-81f5-d460f1625882",
+        "status": 200,
+        "correlationId": "300c0792-529f-4355-a367-521b382e859f"
+      },
+      {
+        "requestId": "707ecbef-b4e8-48ea-8819-af1e4bd03060",
+        "status": 401
+      }
+    ],
+    "databaseWrites": 0,
+    "httpStatusClassCounts": {
+      "2xx": 11,
+      "4xx": 5,
+      "5xx": 1
+    }
+  }
+}

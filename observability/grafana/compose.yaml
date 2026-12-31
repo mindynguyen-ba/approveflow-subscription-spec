@@ -1,0 +1,32 @@
+name: approveflow-j1-observability
+
+services:
+  grafana:
+    image: grafana/grafana@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+    ports:
+      - "127.0.0.1:3003:3000"
+    environment:
+      GF_SERVER_ROOT_URL: http://127.0.0.1:3003/
+      GF_SECURITY_ADMIN_PASSWORD: ${APPROVEFLOW_J1_GRAFANA_ADMIN_PASSWORD:?set a private Grafana password}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_ALLOW_ORG_CREATE: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_DASHBOARDS_MIN_REFRESH_INTERVAL: 5s
+      APPROVEFLOW_J1_GRAFANA_READER_PASSWORD: ${APPROVEFLOW_J1_GRAFANA_READER_PASSWORD:?set the local reader password}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./.local/dashboards:/var/lib/grafana/dashboards:ro
+    networks:
+      - postgres-local
+
+volumes:
+  grafana-data:
+
+networks:
+  postgres-local:
+    external: true
+    name: approveflow-runtime-loopback

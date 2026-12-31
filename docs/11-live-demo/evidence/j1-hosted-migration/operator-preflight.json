@@ -1,0 +1,341 @@
+{
+  "project": "xxqfbbnueaynsgfmbuqj",
+  "target": "hosted_session_pooler_5432",
+  "tls_verified": true,
+  "ledger": [
+    {
+      "version": "20261215000100",
+      "name": "plan_catalogue"
+    },
+    {
+      "version": "20261216000100",
+      "name": "upgrade_runtime"
+    },
+    {
+      "version": "20261216000200",
+      "name": "activation_retry_idempotency"
+    }
+  ],
+  "relations": [
+    {
+      "relname": "entitlement_activation",
+      "rls": true,
+      "operator_owns": true,
+      "public_write": false
+    },
+    {
+      "relname": "invoice",
+      "rls": true,
+      "operator_owns": true,
+      "public_write": false
+    },
+    {
+      "relname": "payment_attempt",
+      "rls": true,
+      "operator_owns": true,
+      "public_write": false
+    },
+    {
+      "relname": "payment_webhook_receipt",
+      "rls": true,
+      "operator_owns": true,
+      "public_write": false
+    },
+    {
+      "relname": "plan",
+      "rls": true,
+      "operator_owns": true,
+      "public_write": false
+    },
+    {
+      "relname": "plan_entitlement",
+      "rls": true,
+      "operator_owns": true,
+      "public_write": false
+    },
+    {
+      "relname": "subscription",
+      "rls": true,
+      "operator_owns": true,
+      "public_write": false
+    },
+    {
+      "relname": "subscription_change_request",
+      "rls": true,
+      "operator_owns": true,
+      "public_write": false
+    },
+    {
+      "relname": "subscription_event",
+      "rls": true,
+      "operator_owns": true,
+      "public_write": false
+    },
+    {
+      "relname": "usage_snapshot",
+      "rls": true,
+      "operator_owns": true,
+      "public_write": false
+    },
+    {
+      "relname": "workspace",
+      "rls": true,
+      "operator_owns": true,
+      "public_write": false
+    },
+    {
+      "relname": "workspace_membership",
+      "rls": true,
+      "operator_owns": true,
+      "public_write": false
+    }
+  ],
+  "deps": {
+    "postgres_version": 170012,
+    "operator_schema_create": true,
+    "legacy_completion": true,
+    "new_field_absent": true,
+    "unique_guards": true,
+    "old_status_constraint": true,
+    "plans": 3,
+    "entitlements": 57,
+    "nonsynthetic_auth": 0
+  },
+  "fingerprints": {
+    "entitlement_activation": {
+      "count": 8,
+      "checksum": "891a86471ea40880f49ce2cb8e5889274b74d9edc8320449243de62424d63638"
+    },
+    "invoice": {
+      "count": 1,
+      "checksum": "8461e5b5d4ac44aa3175074312f983b98f61069d96ecb2231630edcf5d74385f"
+    },
+    "payment_attempt": {
+      "count": 8,
+      "checksum": "4ed4249309b0769de42c74a47d121886da0bc95bda4b8ced1d2aa746dfd75dce"
+    },
+    "payment_webhook_receipt": {
+      "count": 8,
+      "checksum": "8b1d7425cf9b5fc0d7d368c29f27f24b0edbdec8034b73a95a7075c218942dd1"
+    },
+    "plan": {
+      "count": 3,
+      "checksum": "255bf06228f795f86be4e1eb67542c1f74fb69fcdfa4598a5031be4926cf38c8"
+    },
+    "plan_entitlement": {
+      "count": 57,
+      "checksum": "d6b87118dc33f8350987de441c57bf1d76a3b9c058c5b00d5c8a452534294e26"
+    },
+    "subscription": {
+      "count": 14,
+      "checksum": "2e291d83dd93475184076c32b5743d3fb428a0e08ef415b8e98ffe562a26877d"
+    },
+    "subscription_change_request": {
+      "count": 6,
+      "checksum": "be85aacd0dd4b4791ed5d0bed49ccbb088c93f08960f9db4ea7ea96d41eca836"
+    },
+    "subscription_event": {
+      "count": 34,
+      "checksum": "c6497f7fd8fe33d9555aeacbef979104946fff2a1dc17fbbcee2a5286a7a19c8"
+    },
+    "usage_snapshot": {
+      "count": 14,
+      "checksum": "336a36db9c4df91e7bb8f3a223c63314c074b91359896d41ee546a7a88d38e43"
+    },
+    "workspace": {
+      "count": 14,
+      "checksum": "2d8c89d26f53d137aad501a9bad8def08869d4a6ce6404e159fb4436292d72f4"
+    },
+    "workspace_membership": {
+      "count": 23,
+      "checksum": "2466bc259c1744f54a5460cd4c73a02614487b160e8e855a2c691b2b195756a2"
+    }
+  },
+  "activationStates": [
+    {
+      "status": "APPLIED",
+      "count": 6,
+      "invalid": 0
+    },
+    {
+      "status": "FAILED",
+      "count": 2,
+      "invalid": 0
+    }
+  ],
+  "pending": [],
+  "invariants": [
+    {
+      "id": "SQL-01",
+      "invalid_rows": 0
+    },
+    {
+      "id": "SQL-02",
+      "invalid_rows": 0
+    },
+    {
+      "id": "SQL-03",
+      "invalid_rows": 0
+    },
+    {
+      "id": "SQL-04",
+      "invalid_rows": 0
+    },
+    {
+      "id": "SQL-05",
+      "invalid_rows": 0
+    }
+  ],
+  "receipt_count": 8,
+  "reconciliation": {
+    "recoverable_counts": {
+      "APPLIED": 4,
+      "PAYMENT_FAILED": 2,
+      "ACTIVATION_FAILED": 2
+    },
+    "unresolved": [],
+    "historical": [
+      {
+        "payment_attempt_id": "02883b35-eb22-44c2-93db-b1bea174491c",
+        "payment_status": "SUCCESSFUL",
+        "scr_status": "APPLIED",
+        "change_request_id": "9ce7f0b7-2197-48d1-a3a4-5587e7392e9b",
+        "correlation_id": "20bb5472-6918-4ed0-ba5d-791d73d8a1b1",
+        "receipt_count": 1,
+        "recoverable_status": "APPLIED",
+        "expected_recorded_at": "2026-12-16T15:25:59.030Z"
+      },
+      {
+        "payment_attempt_id": "5178186d-846c-42df-b645-c1b2cc058f75",
+        "payment_status": "SUCCESSFUL",
+        "scr_status": "APPLIED",
+        "change_request_id": "266a3c69-5a9d-48b9-9d2f-396f0b842fed",
+        "correlation_id": "e3b6152a-1427-4da1-80d3-1863305c5c24",
+        "receipt_count": 1,
+        "recoverable_status": "APPLIED",
+        "expected_recorded_at": "2026-12-16T14:47:15.663Z"
+      },
+      {
+        "payment_attempt_id": "6ec1db34-933e-410d-9d90-afc5b39ea88a",
+        "payment_status": "SUCCESSFUL",
+        "scr_status": "APPLIED",
+        "change_request_id": "fcae5bb7-274a-456c-b28c-d49184040de6",
+        "correlation_id": "70a8ef9e-e477-4b75-b98b-280bf7d8377b",
+        "receipt_count": 1,
+        "recoverable_status": "APPLIED",
+        "expected_recorded_at": "2026-12-16T15:26:49.701Z"
+      },
+      {
+        "payment_attempt_id": "9d20960c-f824-4143-bb6b-4e1880abd5f3",
+        "payment_status": "FAILED",
+        "scr_status": "APPLIED",
+        "change_request_id": "fcae5bb7-274a-456c-b28c-d49184040de6",
+        "correlation_id": "70a8ef9e-e477-4b75-b98b-280bf7d8377b",
+        "receipt_count": 1,
+        "recoverable_status": "PAYMENT_FAILED",
+        "expected_recorded_at": "2026-12-16T15:26:28.390Z"
+      },
+      {
+        "payment_attempt_id": "b43ae382-b023-4a3e-9652-6eb73189a36b",
+        "payment_status": "FAILED",
+        "scr_status": "APPLIED",
+        "change_request_id": "266a3c69-5a9d-48b9-9d2f-396f0b842fed",
+        "correlation_id": "e3b6152a-1427-4da1-80d3-1863305c5c24",
+        "receipt_count": 1,
+        "recoverable_status": "PAYMENT_FAILED",
+        "expected_recorded_at": "2026-12-16T14:47:03.247Z"
+      },
+      {
+        "payment_attempt_id": "c188dd75-c812-46f2-9b38-cd23be099a87",
+        "payment_status": "SUCCESSFUL",
+        "scr_status": "APPLIED",
+        "change_request_id": "51d45a0c-97aa-44a4-9ee7-593a59197780",
+        "correlation_id": "7f894d9a-536d-4617-98c2-fabd1e8b5657",
+        "receipt_count": 1,
+        "recoverable_status": "ACTIVATION_FAILED",
+        "expected_recorded_at": "2026-12-16T14:47:29.917Z"
+      },
+      {
+        "payment_attempt_id": "d7e89b10-d66b-48fd-b296-8f95e1f1a0ed",
+        "payment_status": "SUCCESSFUL",
+        "scr_status": "APPLIED",
+        "change_request_id": "4c8e0eed-63bc-482c-8a3e-75b2b7954457",
+        "correlation_id": "90c6f9b2-05bf-4a5d-a864-923b994ad53d",
+        "receipt_count": 1,
+        "recoverable_status": "ACTIVATION_FAILED",
+        "expected_recorded_at": "2026-12-16T15:27:17.755Z"
+      },
+      {
+        "payment_attempt_id": "f0d4553f-e946-4b05-9aa8-08b09aa408eb",
+        "payment_status": "SUCCESSFUL",
+        "scr_status": "APPLIED",
+        "change_request_id": "bca00fc9-b284-4ef2-ab2f-70897b0ee1db",
+        "correlation_id": "48b862e2-cde1-4b22-920a-c0390ebffbb8",
+        "receipt_count": 1,
+        "recoverable_status": "APPLIED",
+        "expected_recorded_at": "2026-12-16T14:46:35.037Z"
+      }
+    ]
+  },
+  "writers": {
+    "memberships": [
+      {
+        "member": "approveflow_hosted_api",
+        "grantor": "postgres",
+        "inherit_option": false,
+        "set_option": true,
+        "admin_option": false
+      },
+      {
+        "member": "postgres",
+        "grantor": "supabase_admin",
+        "inherit_option": false,
+        "set_option": false,
+        "admin_option": true
+      }
+    ],
+    "loginGrants": [
+      {
+        "login": "approveflow_hosted_api",
+        "bypass_rls": false,
+        "direct_write": false
+      },
+      {
+        "login": "authenticator",
+        "bypass_rls": false,
+        "direct_write": false
+      },
+      {
+        "login": "postgres",
+        "bypass_rls": true,
+        "direct_write": true
+      }
+    ],
+    "clientSessions": [
+      {
+        "login": "approveflow_hosted_api",
+        "state": "idle",
+        "sessions": 1
+      },
+      {
+        "login": "authenticator",
+        "state": "idle",
+        "sessions": 1
+      },
+      {
+        "login": "pgbouncer",
+        "state": "idle",
+        "sessions": 3
+      },
+      {
+        "login": "supabase_admin",
+        "state": "idle",
+        "sessions": 2
+      }
+    ],
+    "automation": {
+      "cron_registry": false,
+      "enabled_public_triggers": 0
+    }
+  }
+}

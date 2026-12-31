@@ -1,0 +1,212 @@
+[
+  {
+    "mode": "happy",
+    "screen": "quote",
+    "width": 1920,
+    "height": 1080,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "quote",
+    "width": 1536,
+    "height": 960,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "quote",
+    "width": 1366,
+    "height": 768,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "quote",
+    "width": 1280,
+    "height": 800,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "quote",
+    "width": 1024,
+    "height": 768,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "quote",
+    "width": 390,
+    "height": 844,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "checkout",
+    "width": 1920,
+    "height": 1080,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "checkout",
+    "width": 1536,
+    "height": 960,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "checkout",
+    "width": 1366,
+    "height": 768,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "checkout",
+    "width": 1280,
+    "height": 800,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "checkout",
+    "width": 1024,
+    "height": 768,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "checkout",
+    "width": 390,
+    "height": 844,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "upgrade applied",
+    "width": 1920,
+    "height": 1080,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "upgrade applied",
+    "width": 1536,
+    "height": 960,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "upgrade applied",
+    "width": 1366,
+    "height": 768,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "upgrade applied",
+    "width": 1280,
+    "height": 800,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "upgrade applied",
+    "width": 1024,
+    "height": 768,
+    "result": "PASS"
+  },
+  {
+    "mode": "happy",
+    "screen": "upgrade applied",
+    "width": 390,
+    "height": 844,
+    "result": "PASS"
+  },
+  {
+    "mode": "payment-retry",
+    "screen": "payment failed",
+    "width": 1920,
+    "height": 1080,
+    "result": "PASS"
+  },
+  {
+    "mode": "payment-retry",
+    "screen": "payment failed",
+    "width": 1536,
+    "height": 960,
+    "result": "PASS"
+  },
+  {
+    "mode": "payment-retry",
+    "screen": "payment failed",
+    "width": 1366,
+    "height": 768,
+    "result": "PASS"
+  },
+  {
+    "mode": "payment-retry",
+    "screen": "payment failed",
+    "width": 1280,
+    "height": 800,
+    "result": "PASS"
+  },
+  {
+    "mode": "payment-retry",
+    "screen": "payment failed",
+    "width": 1024,
+    "height": 768,
+    "result": "PASS"
+  },
+  {
+    "mode": "payment-retry",
+    "screen": "payment failed",
+    "width": 390,
+    "height": 844,
+    "result": "PASS"
+  },
+  {
+    "mode": "activation-retry",
+    "screen": "activation failed",
+    "width": 1920,
+    "height": 1080,
+    "result": "PASS"
+  },
+  {
+    "mode": "activation-retry",
+    "screen": "activation failed",
+    "width": 1536,
+    "height": 960,
+    "result": "PASS"
+  },
+  {
+    "mode": "activation-retry",
+    "screen": "activation failed",
+    "width": 1366,
+    "height": 768,
+    "result": "PASS"
+  },
+  {
+    "mode": "activation-retry",
+    "screen": "activation failed",
+    "width": 1280,
+    "height": 800,
+    "result": "PASS"
+  },
+  {
+    "mode": "activation-retry",
+    "screen": "activation failed",
+    "width": 1024,
+    "height": 768,
+    "result": "PASS"
+  },
+  {
+    "mode": "activation-retry",
+    "screen": "activation failed",
+    "width": 390,
+    "height": 844,
+    "result": "PASS"
+  }
+]

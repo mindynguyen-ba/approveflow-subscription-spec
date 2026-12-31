@@ -1,0 +1,94 @@
+{
+  "result": "PASS",
+  "dashboardUid": "approveflow-j1-hosted",
+  "source": "Supabase Cloud · scoped SELECT views",
+  "checks": [
+    "Anonymous dashboard denied",
+    "Verified hosted reader TLS, five approved workspaces, raw events denied, both datasource health checks",
+    "Overview, hourly volume and correlation index match parameterized database reads",
+    "Correlation cannot return a transaction from a different workspace"
+  ],
+  "traces": [
+    {
+      "uat": "UAT-02",
+      "plan": "TIER_PRO",
+      "scrStatus": "APPLIED",
+      "successfulPayments": 1,
+      "paymentAmount": 98623,
+      "currency": "VND",
+      "transitions": [
+        "PAYMENT_PENDING",
+        "ACTIVATION_PENDING",
+        "APPLIED"
+      ],
+      "activationOutcomes": [
+        "APPLIED"
+      ],
+      "investigationRowCounts": [
+        1,
+        4,
+        1,
+        1
+      ]
+    },
+    {
+      "uat": "UAT-03",
+      "plan": "TIER_PRO",
+      "scrStatus": "APPLIED",
+      "successfulPayments": 1,
+      "paymentAmount": 98150,
+      "currency": "VND",
+      "transitions": [
+        "PAYMENT_PENDING",
+        "PAYMENT_FAILED",
+        "PAYMENT_PENDING",
+        "ACTIVATION_PENDING",
+        "APPLIED"
+      ],
+      "activationOutcomes": [
+        "APPLIED"
+      ],
+      "investigationRowCounts": [
+        1,
+        6,
+        2,
+        1
+      ]
+    },
+    {
+      "uat": "UAT-04",
+      "plan": "TIER_PRO",
+      "scrStatus": "APPLIED",
+      "successfulPayments": 1,
+      "paymentAmount": 98117,
+      "currency": "VND",
+      "transitions": [
+        "PAYMENT_PENDING",
+        "ACTIVATION_PENDING",
+        "ACTIVATION_FAILED",
+        "APPLIED"
+      ],
+      "activationOutcomes": [
+        "FAILED",
+        "APPLIED"
+      ],
+      "investigationRowCounts": [
+        1,
+        5,
+        1,
+        2
+      ]
+    }
+  ],
+  "dashboardVersion": 7,
+  "window": {
+    "from": "2026-12-17T03:08:53.197Z",
+    "to": "2026-12-18T03:08:53.197Z"
+  },
+  "overview": {
+    "requests": 3,
+    "payment_failures": 1,
+    "activation_failures": 1,
+    "pending_now": 0
+  }
+}

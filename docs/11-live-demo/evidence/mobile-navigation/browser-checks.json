@@ -1,0 +1,59 @@
+[
+  {
+    "width": 320,
+    "height": 640,
+    "result": "PASS",
+    "checks": [
+      "closed by default",
+      "left drawer",
+      "focus",
+      "Escape",
+      "backdrop",
+      "close button",
+      "client sub-navigation",
+      "billing route",
+      "no horizontal overflow"
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "result": "PASS",
+    "checks": [
+      "closed by default",
+      "left drawer",
+      "focus",
+      "Escape",
+      "backdrop",
+      "close button",
+      "client sub-navigation",
+      "billing route",
+      "no horizontal overflow"
+    ]
+  },
+  {
+    "width": 680,
+    "height": 720,
+    "result": "PASS",
+    "checks": [
+      "closed by default",
+      "left drawer",
+      "focus",
+      "Escape",
+      "backdrop",
+      "close button",
+      "client sub-navigation",
+      "billing route",
+      "no horizontal overflow"
+    ]
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "result": "PASS",
+    "checks": [
+      "desktop sidebar",
+      "route"
+    ]
+  }
+]

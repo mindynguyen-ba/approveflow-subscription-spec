@@ -1,0 +1,151 @@
+{
+  "applied": {
+    "mode": "apply",
+    "pool": "session",
+    "port": 5432,
+    "sslmode": "verify-full",
+    "selected": [
+      "20261217000100_pending_activation_and_callback_outcome.sql"
+    ],
+    "seeds": false,
+    "vault": false
+  },
+  "writer_fence": {
+    "denied_during_migration": true,
+    "restored_after_checks": true
+  },
+  "preserved_fingerprints": {
+    "entitlement_activation": {
+      "count": 8,
+      "checksum": "891a86471ea40880f49ce2cb8e5889274b74d9edc8320449243de62424d63638"
+    },
+    "invoice": {
+      "count": 1,
+      "checksum": "8461e5b5d4ac44aa3175074312f983b98f61069d96ecb2231630edcf5d74385f"
+    },
+    "payment_attempt": {
+      "count": 8,
+      "checksum": "4ed4249309b0769de42c74a47d121886da0bc95bda4b8ced1d2aa746dfd75dce"
+    },
+    "payment_webhook_receipt": {
+      "count": 8,
+      "checksum": "8b1d7425cf9b5fc0d7d368c29f27f24b0edbdec8034b73a95a7075c218942dd1"
+    },
+    "plan": {
+      "count": 3,
+      "checksum": "255bf06228f795f86be4e1eb67542c1f74fb69fcdfa4598a5031be4926cf38c8"
+    },
+    "plan_entitlement": {
+      "count": 57,
+      "checksum": "d6b87118dc33f8350987de441c57bf1d76a3b9c058c5b00d5c8a452534294e26"
+    },
+    "subscription": {
+      "count": 14,
+      "checksum": "2e291d83dd93475184076c32b5743d3fb428a0e08ef415b8e98ffe562a26877d"
+    },
+    "subscription_change_request": {
+      "count": 6,
+      "checksum": "be85aacd0dd4b4791ed5d0bed49ccbb088c93f08960f9db4ea7ea96d41eca836"
+    },
+    "subscription_event": {
+      "count": 34,
+      "checksum": "c6497f7fd8fe33d9555aeacbef979104946fff2a1dc17fbbcee2a5286a7a19c8"
+    },
+    "usage_snapshot": {
+      "count": 14,
+      "checksum": "336a36db9c4df91e7bb8f3a223c63314c074b91359896d41ee546a7a88d38e43"
+    },
+    "workspace": {
+      "count": 14,
+      "checksum": "2d8c89d26f53d137aad501a9bad8def08869d4a6ce6404e159fb4436292d72f4"
+    },
+    "workspace_membership": {
+      "count": 23,
+      "checksum": "2466bc259c1744f54a5460cd4c73a02614487b160e8e855a2c691b2b195756a2"
+    }
+  },
+  "ledger": [
+    {
+      "version": "20261215000100",
+      "name": "plan_catalogue"
+    },
+    {
+      "version": "20261216000100",
+      "name": "upgrade_runtime"
+    },
+    {
+      "version": "20261216000200",
+      "name": "activation_retry_idempotency"
+    },
+    {
+      "version": "20261217000100",
+      "name": "pending_activation_and_callback_outcome"
+    }
+  ],
+  "outcomes": [
+    {
+      "payment_attempt_id": "02883b35-eb22-44c2-93db-b1bea174491c",
+      "scr_status": "APPLIED",
+      "recorded_at": "2026-12-16T15:25:59.030Z"
+    },
+    {
+      "payment_attempt_id": "5178186d-846c-42df-b645-c1b2cc058f75",
+      "scr_status": "APPLIED",
+      "recorded_at": "2026-12-16T14:47:15.663Z"
+    },
+    {
+      "payment_attempt_id": "6ec1db34-933e-410d-9d90-afc5b39ea88a",
+      "scr_status": "APPLIED",
+      "recorded_at": "2026-12-16T15:26:49.701Z"
+    },
+    {
+      "payment_attempt_id": "9d20960c-f824-4143-bb6b-4e1880abd5f3",
+      "scr_status": "PAYMENT_FAILED",
+      "recorded_at": "2026-12-16T15:26:28.390Z"
+    },
+    {
+      "payment_attempt_id": "b43ae382-b023-4a3e-9652-6eb73189a36b",
+      "scr_status": "PAYMENT_FAILED",
+      "recorded_at": "2026-12-16T14:47:03.247Z"
+    },
+    {
+      "payment_attempt_id": "c188dd75-c812-46f2-9b38-cd23be099a87",
+      "scr_status": "ACTIVATION_FAILED",
+      "recorded_at": "2026-12-16T14:47:29.917Z"
+    },
+    {
+      "payment_attempt_id": "d7e89b10-d66b-48fd-b296-8f95e1f1a0ed",
+      "scr_status": "ACTIVATION_FAILED",
+      "recorded_at": "2026-12-16T15:27:17.755Z"
+    },
+    {
+      "payment_attempt_id": "f0d4553f-e946-4b05-9aa8-08b09aa408eb",
+      "scr_status": "APPLIED",
+      "recorded_at": "2026-12-16T14:46:35.037Z"
+    }
+  ],
+  "checks": {
+    "pending_index": true,
+    "applied_index": true,
+    "retry_index": true,
+    "outcome_validated_constraints": 3,
+    "activation_validated_constraints": 2,
+    "rls": true,
+    "new_policies": 3,
+    "public_write_relations": 0,
+    "runtime_outcome_read": true,
+    "runtime_outcome_insert": true,
+    "runtime_outcome_rewrite": false,
+    "service_role_outcome_access": false,
+    "activation_runtime_update_columns": [
+      "completed_at",
+      "failure_reason_code",
+      "idempotency_key",
+      "status"
+    ]
+  },
+  "activations": {
+    "count": 8,
+    "terminal_legacy": 8
+  }
+}

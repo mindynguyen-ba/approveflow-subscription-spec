@@ -1,0 +1,375 @@
+{
+  "status": "PASS",
+  "grafanaVersion": "13.4.0",
+  "environment": "Disposable local Supabase and Grafana, scoped to two new Basic workspaces",
+  "intervalSeconds": 5,
+  "journeys": [
+    {
+      "scenario": "happy",
+      "workspace": "trace-live-happy-74052d18",
+      "steps": [
+        {
+          "label": "Awaiting payment",
+          "counts": [
+            "0",
+            "0",
+            "0",
+            "Basic"
+          ],
+          "observedAt": "2026-12-18T04:56:24.446Z",
+          "actionToCanvasMs": 4940,
+          "lastStoredEvent": "UPGRADE_CONFIRMED",
+          "occurredAt": "2026-12-18T04:56:19.549Z",
+          "storedEventToCanvasMs": 4898,
+          "database": {
+            "timeline": [
+              {
+                "event_id": "14",
+                "event_type": "UPGRADE_QUOTE_CREATED",
+                "previous_state": null,
+                "new_state": null,
+                "occurred_at": "2026-12-18T04:56:15.130Z"
+              },
+              {
+                "event_id": "15",
+                "event_type": "UPGRADE_CONFIRMED",
+                "previous_state": null,
+                "new_state": "PAYMENT_PENDING",
+                "occurred_at": "2026-12-18T04:56:19.549Z"
+              }
+            ],
+            "request": {
+              "change_request_id": "c1bb226f-d543-4f45-a8a4-6a5fcbec3481",
+              "status": "PAYMENT_PENDING",
+              "current_plan_id": "TIER_BASIC"
+            },
+            "payments": [
+              {
+                "status": "PENDING",
+                "payment_attempt_id": "9870549a-5e9a-4609-b25b-3afa2c406769"
+              }
+            ],
+            "activations": [],
+            "callbackOutcomes": []
+          }
+        },
+        {
+          "label": "First attempt applied",
+          "counts": [
+            "1",
+            "0",
+            "1",
+            "Pro"
+          ],
+          "observedAt": "2026-12-18T04:56:29.508Z",
+          "actionToCanvasMs": 3934,
+          "lastStoredEvent": "ENTITLEMENTS_APPLIED",
+          "occurredAt": "2026-12-18T04:56:25.642Z",
+          "storedEventToCanvasMs": 3866,
+          "database": {
+            "timeline": [
+              {
+                "event_id": "14",
+                "event_type": "UPGRADE_QUOTE_CREATED",
+                "previous_state": null,
+                "new_state": null,
+                "occurred_at": "2026-12-18T04:56:15.130Z"
+              },
+              {
+                "event_id": "15",
+                "event_type": "UPGRADE_CONFIRMED",
+                "previous_state": null,
+                "new_state": "PAYMENT_PENDING",
+                "occurred_at": "2026-12-18T04:56:19.549Z"
+              },
+              {
+                "event_id": "16",
+                "event_type": "PAYMENT_VERIFIED",
+                "previous_state": "PAYMENT_PENDING",
+                "new_state": "ACTIVATION_PENDING",
+                "occurred_at": "2026-12-18T04:56:25.630Z"
+              },
+              {
+                "event_id": "17",
+                "event_type": "ENTITLEMENTS_APPLIED",
+                "previous_state": "ACTIVATION_PENDING",
+                "new_state": "APPLIED",
+                "occurred_at": "2026-12-18T04:56:25.642Z"
+              }
+            ],
+            "request": {
+              "change_request_id": "c1bb226f-d543-4f45-a8a4-6a5fcbec3481",
+              "status": "APPLIED",
+              "current_plan_id": "TIER_PRO"
+            },
+            "payments": [
+              {
+                "status": "SUCCESSFUL",
+                "payment_attempt_id": "9870549a-5e9a-4609-b25b-3afa2c406769"
+              }
+            ],
+            "activations": [
+              {
+                "status": "APPLIED",
+                "started_at": "2026-12-18T04:56:25.630Z",
+                "completed_at": "2026-12-18T04:56:25.646Z",
+                "failure_reason_code": null
+              }
+            ],
+            "callbackOutcomes": [
+              {
+                "scr_status": "APPLIED"
+              }
+            ]
+          }
+        }
+      ],
+      "manualReloads": 0,
+      "correlation": "0be8d9b7-a6fc-4d66-9683-2209772a7786",
+      "pendingAnimation": {
+        "initial": {
+          "stroke": "#8a5319",
+          "computedStroke": "rgb(138, 83, 25)",
+          "dashOffset": "97.6734px",
+          "direction": "100;0"
+        },
+        "later": {
+          "stroke": "#8a5319",
+          "computedStroke": "rgb(138, 83, 25)",
+          "dashOffset": "89.6736px",
+          "direction": "100;0"
+        }
+      },
+      "elapsedMs": 16386,
+      "capture": {
+        "frames": 120,
+        "elapsedMs": 16126
+      }
+    },
+    {
+      "scenario": "recovery",
+      "workspace": "trace-live-recovery-74052d18",
+      "steps": [
+        {
+          "label": "Awaiting payment",
+          "counts": [
+            "0",
+            "0",
+            "0",
+            "Basic"
+          ],
+          "observedAt": "2026-12-18T04:56:43.000Z",
+          "actionToCanvasMs": 4946,
+          "lastStoredEvent": "UPGRADE_CONFIRMED",
+          "occurredAt": "2026-12-18T04:56:38.090Z",
+          "storedEventToCanvasMs": 4910,
+          "database": {
+            "timeline": [
+              {
+                "event_id": "18",
+                "event_type": "UPGRADE_QUOTE_CREATED",
+                "previous_state": null,
+                "new_state": null,
+                "occurred_at": "2026-12-18T04:56:33.713Z"
+              },
+              {
+                "event_id": "19",
+                "event_type": "UPGRADE_CONFIRMED",
+                "previous_state": null,
+                "new_state": "PAYMENT_PENDING",
+                "occurred_at": "2026-12-18T04:56:38.090Z"
+              }
+            ],
+            "request": {
+              "change_request_id": "89e396ad-078b-4b95-9dea-cfae33830bde",
+              "status": "PAYMENT_PENDING",
+              "current_plan_id": "TIER_BASIC"
+            },
+            "payments": [
+              {
+                "status": "PENDING",
+                "payment_attempt_id": "d5177fe4-b351-43d1-b8e0-97cf60e1e296"
+              }
+            ],
+            "activations": [],
+            "callbackOutcomes": []
+          }
+        },
+        {
+          "label": "Failure recorded",
+          "counts": [
+            "1",
+            "1",
+            "1",
+            "Basic"
+          ],
+          "observedAt": "2026-12-18T04:56:48.161Z",
+          "actionToCanvasMs": 4013,
+          "lastStoredEvent": "ACTIVATION_FAILED",
+          "occurredAt": "2026-12-18T04:56:44.214Z",
+          "storedEventToCanvasMs": 3947,
+          "database": {
+            "timeline": [
+              {
+                "event_id": "18",
+                "event_type": "UPGRADE_QUOTE_CREATED",
+                "previous_state": null,
+                "new_state": null,
+                "occurred_at": "2026-12-18T04:56:33.713Z"
+              },
+              {
+                "event_id": "19",
+                "event_type": "UPGRADE_CONFIRMED",
+                "previous_state": null,
+                "new_state": "PAYMENT_PENDING",
+                "occurred_at": "2026-12-18T04:56:38.090Z"
+              },
+              {
+                "event_id": "20",
+                "event_type": "PAYMENT_VERIFIED",
+                "previous_state": "PAYMENT_PENDING",
+                "new_state": "ACTIVATION_PENDING",
+                "occurred_at": "2026-12-18T04:56:44.205Z"
+              },
+              {
+                "event_id": "21",
+                "event_type": "ACTIVATION_FAILED",
+                "previous_state": "ACTIVATION_PENDING",
+                "new_state": "ACTIVATION_FAILED",
+                "occurred_at": "2026-12-18T04:56:44.214Z"
+              }
+            ],
+            "request": {
+              "change_request_id": "89e396ad-078b-4b95-9dea-cfae33830bde",
+              "status": "ACTIVATION_FAILED",
+              "current_plan_id": "TIER_BASIC"
+            },
+            "payments": [
+              {
+                "status": "SUCCESSFUL",
+                "payment_attempt_id": "d5177fe4-b351-43d1-b8e0-97cf60e1e296"
+              }
+            ],
+            "activations": [
+              {
+                "status": "FAILED",
+                "started_at": "2026-12-18T04:56:44.205Z",
+                "completed_at": "2026-12-18T04:56:44.219Z",
+                "failure_reason_code": "DEMO_ADAPTER_FAILURE"
+              }
+            ],
+            "callbackOutcomes": [
+              {
+                "scr_status": "ACTIVATION_FAILED"
+              }
+            ]
+          }
+        },
+        {
+          "label": "1 retry after failure",
+          "counts": [
+            "1",
+            "1",
+            "2",
+            "Pro"
+          ],
+          "observedAt": "2026-12-18T04:56:53.037Z",
+          "actionToCanvasMs": 3871,
+          "lastStoredEvent": "ENTITLEMENTS_APPLIED",
+          "occurredAt": "2026-12-18T04:56:49.198Z",
+          "storedEventToCanvasMs": 3839,
+          "database": {
+            "timeline": [
+              {
+                "event_id": "18",
+                "event_type": "UPGRADE_QUOTE_CREATED",
+                "previous_state": null,
+                "new_state": null,
+                "occurred_at": "2026-12-18T04:56:33.713Z"
+              },
+              {
+                "event_id": "19",
+                "event_type": "UPGRADE_CONFIRMED",
+                "previous_state": null,
+                "new_state": "PAYMENT_PENDING",
+                "occurred_at": "2026-12-18T04:56:38.090Z"
+              },
+              {
+                "event_id": "20",
+                "event_type": "PAYMENT_VERIFIED",
+                "previous_state": "PAYMENT_PENDING",
+                "new_state": "ACTIVATION_PENDING",
+                "occurred_at": "2026-12-18T04:56:44.205Z"
+              },
+              {
+                "event_id": "21",
+                "event_type": "ACTIVATION_FAILED",
+                "previous_state": "ACTIVATION_PENDING",
+                "new_state": "ACTIVATION_FAILED",
+                "occurred_at": "2026-12-18T04:56:44.214Z"
+              },
+              {
+                "event_id": "22",
+                "event_type": "ENTITLEMENTS_APPLIED",
+                "previous_state": "ACTIVATION_FAILED",
+                "new_state": "APPLIED",
+                "occurred_at": "2026-12-18T04:56:49.198Z"
+              }
+            ],
+            "request": {
+              "change_request_id": "89e396ad-078b-4b95-9dea-cfae33830bde",
+              "status": "APPLIED",
+              "current_plan_id": "TIER_PRO"
+            },
+            "payments": [
+              {
+                "status": "SUCCESSFUL",
+                "payment_attempt_id": "d5177fe4-b351-43d1-b8e0-97cf60e1e296"
+              }
+            ],
+            "activations": [
+              {
+                "status": "FAILED",
+                "started_at": "2026-12-18T04:56:44.205Z",
+                "completed_at": "2026-12-18T04:56:44.219Z",
+                "failure_reason_code": "DEMO_ADAPTER_FAILURE"
+              },
+              {
+                "status": "APPLIED",
+                "started_at": "2026-12-18T04:56:49.198Z",
+                "completed_at": "2026-12-18T04:56:49.207Z",
+                "failure_reason_code": null
+              }
+            ],
+            "callbackOutcomes": [
+              {
+                "scr_status": "ACTIVATION_FAILED"
+              }
+            ]
+          }
+        }
+      ],
+      "manualReloads": 0,
+      "correlation": "df64f027-2ca3-4f15-bf29-79769a5f8f74",
+      "pendingAnimation": {
+        "initial": {
+          "stroke": "#8a5319",
+          "computedStroke": "rgb(138, 83, 25)",
+          "dashOffset": "0.00708008px",
+          "direction": "100;0"
+        },
+        "later": {
+          "stroke": "#8a5319",
+          "computedStroke": "rgb(138, 83, 25)",
+          "dashOffset": "92.0074px",
+          "direction": "100;0"
+        }
+      },
+      "elapsedMs": 21175,
+      "capture": {
+        "frames": 155,
+        "elapsedMs": 20987
+      }
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+[
+  {
+    "scenario": "happy",
+    "result": "PASS",
+    "current_plan_id": "TIER_PRO",
+    "requests": 1,
+    "successful": 1,
+    "attempts": 1,
+    "quote_payment_vnd": 51333,
+    "net_before_vat_vnd": 46666,
+    "billing_cycle_retained": true,
+    "requests_observed": [
+      {
+        "status": 401,
+        "request_id": "8fc3b485-d5db-448c-b960-13ef4844d06a"
+      },
+      {
+        "status": 200,
+        "request_id": "c535dd8a-9507-4498-8b6b-93fc728a0d42"
+      },
+      {
+        "status": 200,
+        "request_id": "1a804e81-291c-44aa-801f-d5776539f6c4"
+      },
+      {
+        "status": 200,
+        "request_id": "15ec8045-cb5c-4760-b281-5cc1a0ad4657",
+        "correlation_id": "262a1335-b165-46ba-b5b7-056cae90722c"
+      },
+      {
+        "status": 201,
+        "request_id": "b2616220-c69e-443f-ae99-6c4e473af514",
+        "correlation_id": "262a1335-b165-46ba-b5b7-056cae90722c"
+      },
+      {
+        "status": 200,
+        "request_id": "9bc763ca-4dda-43bb-b216-066a74562983"
+      },
+      {
+        "status": 200,
+        "request_id": "cdeb76eb-834f-4436-9414-ce839c68e514"
+      },
+      {
+        "status": 200,
+        "request_id": "9db8a1e9-0c79-4032-a0ae-a4aeb82c275d",
+        "correlation_id": "262a1335-b165-46ba-b5b7-056cae90722c"
+      },
+      {
+        "status": 200,
+        "request_id": "7b6b0791-5b35-48b0-a025-593dad35c9d0"
+      },
+      {
+        "status": 200,
+        "request_id": "a3143130-8476-4605-9c10-8e4e6d17e830",
+        "correlation_id": "262a1335-b165-46ba-b5b7-056cae90722c"
+      },
+      {
+        "status": 200,
+        "request_id": "96aceb2c-3732-40c2-b2f3-7708e2d4952b"
+      },
+      {
+        "status": 200,
+        "request_id": "fc234388-c096-41eb-bd50-945e66adc1e8",
+        "correlation_id": "262a1335-b165-46ba-b5b7-056cae90722c"
+      },
+      {
+        "status": 200,
+        "request_id": "ce8297d8-1527-423b-94fb-6f9746d9b954"
+      }
+    ]
+  },
+  {
+    "scenario": "payment-retry",
+    "result": "PASS",
+    "current_plan_id": "TIER_PRO",
+    "requests": 1,
+    "successful": 1,
+    "attempts": 2,
+    "quote_payment_vnd": 51333,
+    "net_before_vat_vnd": 46666,
+    "billing_cycle_retained": true,
+    "requests_observed": [
+      {
+        "status": 401,
+        "request_id": "58b9b53e-1a82-4b0a-b454-e6567dfc49ed"
+      },
+      {
+        "status": 200,
+        "request_id": "fae12506-1f7e-44d5-ace6-8a53bc4a0317"
+      },
+      {
+        "status": 200,
+        "request_id": "b5d2018f-a954-46eb-af1a-a9ff06d52247"
+      },
+      {
+        "status": 200,
+        "request_id": "f1f1a4cc-704e-46be-b9f5-a8dbd2584b92",
+        "correlation_id": "5e305bb2-4357-4601-b7e2-221bbe5653b4"
+      },
+      {
+        "status": 201,
+        "request_id": "47b698f9-94c4-4e3f-a001-da1e749d394f",
+        "correlation_id": "5e305bb2-4357-4601-b7e2-221bbe5653b4"
+      },
+      {
+        "status": 200,
+        "request_id": "df69eb73-355c-4c4e-bbb6-f57217c75ff1"
+      },
+      {
+        "status": 200,
+        "request_id": "ccb5402b-2928-4358-88bf-d21aae82da4d",
+        "correlation_id": "5e305bb2-4357-4601-b7e2-221bbe5653b4"
+      },
+      {
+        "status": 200,
+        "request_id": "38e59048-90bf-4941-9192-f8e4bc080536"
+      },
+      {
+        "status": 200,
+        "request_id": "71146bf8-74eb-4c1d-900b-d880a0dbc8b1",
+        "correlation_id": "5e305bb2-4357-4601-b7e2-221bbe5653b4"
+      },
+      {
+        "status": 201,
+        "request_id": "6c26adce-deed-4a1a-ad51-bab96da96e9b",
+        "correlation_id": "5e305bb2-4357-4601-b7e2-221bbe5653b4"
+      },
+      {
+        "status": 200,
+        "request_id": "70ae2ded-6a6e-434a-a793-06583623dd14"
+      },
+      {
+        "status": 200,
+        "request_id": "f9a60dda-a942-4d35-a38d-01433134d8d4",
+        "correlation_id": "5e305bb2-4357-4601-b7e2-221bbe5653b4"
+      },
+      {
+        "status": 200,
+        "request_id": "23220c7d-4be0-4265-a3bd-0ffa75477987"
+      },
+      {
+        "status": 200,
+        "request_id": "5eb5581d-4470-43c1-ae5c-29c71101a159",
+        "correlation_id": "5e305bb2-4357-4601-b7e2-221bbe5653b4"
+      },
+      {
+        "status": 200,
+        "request_id": "64ae9f51-30df-4116-83d8-3270843bd0ab"
+      }
+    ]
+  },
+  {
+    "scenario": "activation-retry",
+    "result": "PASS",
+    "current_plan_id": "TIER_PRO",
+    "requests": 1,
+    "successful": 1,
+    "attempts": 1,
+    "quote_payment_vnd": 51333,
+    "net_before_vat_vnd": 46666,
+    "billing_cycle_retained": true,
+    "requests_observed": [
+      {
+        "status": 401,
+        "request_id": "5750bd79-d5f0-411e-a5c1-e51c937d1393"
+      },
+      {
+        "status": 200,
+        "request_id": "3cca852b-8059-42f1-8b0c-77b4d2fa50d6"
+      },
+      {
+        "status": 200,
+        "request_id": "d44aef8d-4962-4af5-8f62-c05dade9d676"
+      },
+      {
+        "status": 200,
+        "request_id": "8746ea5e-c6f1-4f3e-b1c0-5b5a4b0ab576",
+        "correlation_id": "010e117b-4410-42ce-a933-69eb24070ebd"
+      },
+      {
+        "status": 201,
+        "request_id": "78b4afbf-3161-4592-8e49-55e74a0b93c5",
+        "correlation_id": "010e117b-4410-42ce-a933-69eb24070ebd"
+      },
+      {
+        "status": 200,
+        "request_id": "858cae0e-913e-47b6-9a55-2ffdba6df9bf"
+      },
+      {
+        "status": 200,
+        "request_id": "c6e7aba1-22c9-4cb0-b80a-120d3188d84a",
+        "correlation_id": "010e117b-4410-42ce-a933-69eb24070ebd"
+      },
+      {
+        "status": 200,
+        "request_id": "feb93d5a-b9cc-4f91-9d78-cf90273eac7a"
+      },
+      {
+        "status": 200,
+        "request_id": "c0a31d26-1de6-4589-aa9f-6d1df1030749",
+        "correlation_id": "010e117b-4410-42ce-a933-69eb24070ebd"
+      },
+      {
+        "status": 200,
+        "request_id": "cb544fe3-14b7-4f89-9a01-e09324ceed37",
+        "correlation_id": "010e117b-4410-42ce-a933-69eb24070ebd"
+      },
+      {
+        "status": 200,
+        "request_id": "cab3090f-1a9e-40d3-9a40-be54be937075"
+      },
+      {
+        "status": 200,
+        "request_id": "a107a891-3480-4f40-be8b-f5f7a9b609cc",
+        "correlation_id": "010e117b-4410-42ce-a933-69eb24070ebd"
+      },
+      {
+        "status": 200,
+        "request_id": "f128977a-0db2-4851-8c93-5b398843274d"
+      }
+    ]
+  }
+]

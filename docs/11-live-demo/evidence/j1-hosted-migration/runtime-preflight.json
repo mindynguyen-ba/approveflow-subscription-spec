@@ -1,0 +1,18 @@
+{
+  "tls": true,
+  "restricted_login": {
+    "member": true,
+    "can_rewrite_before_role": false,
+    "can_create_public": false,
+    "elevated": false
+  },
+  "role": {
+    "current_user": "approveflow_runtime",
+    "plans": 3,
+    "entitlements": 57,
+    "activation_reads": true,
+    "activation_inserts": true,
+    "activation_updates_before": false,
+    "event_rewrites": false
+  }
+}

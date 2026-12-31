@@ -1,0 +1,115 @@
+{
+  "executed_at": "2026-12-16T17:05:53.335Z",
+  "environment": "isolated loopback Customer App and hosted synthetic fixtures",
+  "results": [
+    {
+      "device": "desktop",
+      "status": "PASS",
+      "controlled_http": 500,
+      "retry_http": 200,
+      "retry_requests": 1,
+      "document_navigations": 0,
+      "plan": "TIER_BASIC",
+      "member_actions_hidden": true,
+      "viewport": 1536,
+      "document_width": 1536,
+      "request_id": "23ca0234-b572-47bc-996f-5fd266290e60",
+      "screenshots": [
+        "desktop-context-error.png",
+        "desktop-context-restored.png"
+      ]
+    },
+    {
+      "device": "mobile",
+      "status": "PASS",
+      "controlled_http": 500,
+      "retry_http": 200,
+      "retry_requests": 1,
+      "document_navigations": 0,
+      "plan": "TIER_BASIC",
+      "member_actions_hidden": true,
+      "viewport": 390,
+      "document_width": 390,
+      "request_id": "5d2ac383-a2fc-4b7f-a7dc-0b62d15343dc",
+      "screenshots": [
+        "mobile-context-error.png",
+        "mobile-context-restored.png"
+      ]
+    }
+  ],
+  "log": [
+    {
+      "request_id": "e6530c44-70c5-4022-9397-979d63070dfe",
+      "status": 401,
+      "operation": "context",
+      "error_code": "AUTH_SESSION_REQUIRED"
+    },
+    {
+      "request_id": "00176da4-c633-4692-8860-f64429f6cae8",
+      "status": 401,
+      "operation": "context",
+      "error_code": "AUTH_SESSION_REQUIRED"
+    },
+    {
+      "request_id": "f32b7dd1-6592-40f0-ba6d-7cdf181b5d6c",
+      "status": 200,
+      "operation": "sign-in"
+    },
+    {
+      "request_id": "251ce091-fa87-4057-aac4-e5cb89b8e23d",
+      "status": 200,
+      "operation": "context"
+    },
+    {
+      "request_id": "23ca0234-b572-47bc-996f-5fd266290e60",
+      "status": 200,
+      "operation": "context"
+    },
+    {
+      "request_id": "8e4660ad-0c0d-4ae5-8c82-393ec170a08c",
+      "status": 401,
+      "operation": "context",
+      "error_code": "AUTH_SESSION_REQUIRED"
+    },
+    {
+      "request_id": "6d823d5f-ad25-4f32-92da-52edec061d76",
+      "status": 200,
+      "operation": "sign-in"
+    },
+    {
+      "request_id": "a02c5cb6-de00-4c37-9d47-54b8f3a63533",
+      "status": 200,
+      "operation": "context"
+    },
+    {
+      "request_id": "5d2ac383-a2fc-4b7f-a7dc-0b62d15343dc",
+      "status": 200,
+      "operation": "context"
+    }
+  ],
+  "browser": "159.0.8154.59",
+  "human_fixtures": [
+    {
+      "case": "human-happy",
+      "subscription_id": "dff77455-f2cd-4ae7-8c98-cbca0b5b9ad3",
+      "current_plan_id": "TIER_BASIC",
+      "status": "ACTIVE",
+      "changes": 0
+    },
+    {
+      "case": "human-payment",
+      "subscription_id": "23daecd9-82e9-4f4e-8267-deffa310eae4",
+      "current_plan_id": "TIER_BASIC",
+      "status": "ACTIVE",
+      "changes": 0
+    },
+    {
+      "case": "human-activation",
+      "subscription_id": "9d47d041-8765-4375-b764-6348c9d000b3",
+      "current_plan_id": "TIER_BASIC",
+      "status": "ACTIVE",
+      "changes": 0
+    }
+  ],
+  "retry_responses_matched": 2
+}

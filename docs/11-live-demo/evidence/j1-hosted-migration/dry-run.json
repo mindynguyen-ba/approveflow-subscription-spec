@@ -1,0 +1,11 @@
+{
+  "mode": "dry-run",
+  "pool": "session",
+  "port": 5432,
+  "sslmode": "verify-full",
+  "selected": [
+    "20261217000100_pending_activation_and_callback_outcome.sql"
+  ],
+  "seeds": false,
+  "vault": false
+}

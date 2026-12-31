@@ -1,0 +1,383 @@
+{
+  "run": "ccd3b359",
+  "scenarios": [
+    "upgrade_success",
+    "payment_failure_and_retry",
+    "activation_failure_and_retry",
+    "interrupted_activation_recovery"
+  ],
+  "http": [
+    {
+      "check": "No session",
+      "status": 401,
+      "request_id": "4ced050c-a56a-41f8-bd14-721181cacde8"
+    },
+    {
+      "check": "Agency member can see plan and usage",
+      "status": 200,
+      "request_id": "da8356f9-b452-4b2c-aa6c-7f36658774b0"
+    },
+    {
+      "check": "Guest cannot read workspace billing",
+      "status": 403,
+      "request_id": "70221a48-9a69-42cb-ba03-47da68ee8907"
+    },
+    {
+      "check": "Other workspace cannot read workspace billing",
+      "status": 403,
+      "request_id": "2d35dfbb-52ef-47f0-9cae-b146ff268194"
+    },
+    {
+      "check": "Agency member cannot request quote",
+      "status": 403,
+      "request_id": "89663e43-8145-42d5-994e-8bfee1dfb4df"
+    },
+    {
+      "check": "Guest cannot request quote",
+      "status": 403,
+      "request_id": "a20e39c1-fe2b-4b3a-b1f8-d665600b70ba"
+    },
+    {
+      "check": "Other workspace cannot request quote",
+      "status": 403,
+      "request_id": "dc21dd5a-2f6b-42e3-aa90-c237a31db48d"
+    },
+    {
+      "check": "Owner Basic context",
+      "status": 200,
+      "request_id": "035bc970-f573-43fe-84d1-7f0fb83487b2"
+    },
+    {
+      "check": "Billing admin context",
+      "status": 200,
+      "request_id": "8e822e57-7118-49b3-a85a-0603983f856e"
+    },
+    {
+      "check": "Same tier blocked",
+      "status": 400,
+      "request_id": "217dee1f-3a60-4968-8c1e-06371a0cc5ae"
+    },
+    {
+      "check": "Overdue invoice blocks plan change",
+      "status": 409,
+      "request_id": "12bae181-96a9-45fb-988e-615167b767ef"
+    },
+    {
+      "check": "Basic to Pro quote",
+      "status": 200,
+      "request_id": "d8d3ac8d-6a82-43de-8384-c3e1a24454f9"
+    },
+    {
+      "check": "Guest excluded from sandbox quote",
+      "status": 200,
+      "request_id": "b1ed45bb-257f-484a-9da0-2b8434664f7d"
+    },
+    {
+      "check": "Expired signed quote rejected",
+      "status": 409,
+      "request_id": "7fd177a0-33ea-4925-88cf-9589564fd386"
+    },
+    {
+      "check": "Changed billable membership invalidates quote",
+      "status": 409,
+      "request_id": "7e6c5887-6760-496d-9b8f-ff20bef9bbdc"
+    },
+    {
+      "check": "Billing admin requests own quote",
+      "status": 200,
+      "request_id": "3c79065c-dbdb-4a49-a687-99ce707e25f3"
+    },
+    {
+      "check": "Owner requests a second quote before confirming",
+      "status": 200,
+      "request_id": "930ed5ce-0054-47a1-9ed2-4d40af6967cb"
+    },
+    {
+      "check": "A different user cannot reuse a quote",
+      "status": 403,
+      "request_id": "734bfaa8-f1a8-43e5-b7ef-013c3294f7ad"
+    },
+    {
+      "check": "Concurrent confirm A",
+      "status": 201,
+      "request_id": "a35211bf-7ec8-4042-bd78-e83e29c153e9"
+    },
+    {
+      "check": "Concurrent confirm B",
+      "status": 200,
+      "request_id": "59ac8fa7-a2b1-4376-8f78-49ba771f6a2b"
+    },
+    {
+      "check": "Second open request blocked",
+      "status": 409,
+      "request_id": "90df7ec6-229f-4601-9020-e5a18c64f342"
+    },
+    {
+      "check": "Billing admin can read shared upgrade status",
+      "status": 200,
+      "request_id": "d585bfcd-1e02-401e-a822-a6dabb163893"
+    },
+    {
+      "check": "Changed payload cannot reuse the confirm key",
+      "status": 409,
+      "request_id": "202f34da-877d-44e1-b5d1-7434ec397ea1"
+    },
+    {
+      "check": "Invalid signature",
+      "status": 401,
+      "request_id": "0973b14c-ccfe-473b-af6c-10d7e8e52c8c"
+    },
+    {
+      "check": "Stale signature timestamp",
+      "status": 401,
+      "request_id": "ad3d0bfd-5cc1-4681-abd7-80089539e88e"
+    },
+    {
+      "check": "Signed mismatched charge",
+      "status": 422,
+      "request_id": "e74cbb9e-2d6a-47a3-bca0-1d44e2145e8b"
+    },
+    {
+      "check": "Signed mismatched currency",
+      "status": 422,
+      "request_id": "827e12b4-32c6-45cd-a46c-9b4c60f09557"
+    },
+    {
+      "check": "Signed unknown attempt",
+      "status": 404,
+      "request_id": "d11f2b5c-3fc9-44a9-abf7-74261772dee8"
+    },
+    {
+      "check": "Invalid callbacks leave Basic active",
+      "status": 200,
+      "request_id": "f3a769ff-f8cf-4a25-ab9d-4074073b0169"
+    },
+    {
+      "check": "Sandbox rejects an unsupported payment method",
+      "status": 400,
+      "request_id": "3d82859a-04e2-4a5d-8289-eb36c74a98b2"
+    },
+    {
+      "check": "Authorized sandbox posts signed webhook",
+      "status": 200,
+      "request_id": "780f62cb-e92d-44ec-b72d-c089d409b3ca"
+    },
+    {
+      "check": "Verified payment and activation apply Pro",
+      "status": 200,
+      "request_id": "84c84215-6a45-4f66-81dd-ecf535897c13"
+    },
+    {
+      "check": "Confirm replay after activation returns the original checkout",
+      "status": 200,
+      "request_id": "19f67113-88e9-414f-b1f8-544c8cd80f51"
+    },
+    {
+      "check": "Duplicate webhook replay",
+      "status": 200,
+      "request_id": "8de05942-61ba-4e62-9aa3-6f56c0ca56aa"
+    },
+    {
+      "check": "Replayed event with different outcome",
+      "status": 422,
+      "request_id": "b6632cf6-d943-4d28-8bee-035344ab8f21"
+    },
+    {
+      "check": "Pro entitlement effective in context",
+      "status": 200,
+      "request_id": "0bfa8023-abd6-4a23-8d90-86b0175a9537"
+    },
+    {
+      "check": "uat-payment-ccd3b359 quote",
+      "status": 200,
+      "request_id": "ffda5dc2-d27f-4933-a0ad-a7adda30061a"
+    },
+    {
+      "check": "uat-payment-ccd3b359 confirm",
+      "status": 201,
+      "request_id": "ece879a5-fca6-4f2c-b60d-791746b72431"
+    },
+    {
+      "check": "Workspace isolation on upgrade status",
+      "status": 403,
+      "request_id": "dc167149-ab58-487c-8f16-74ca28d865e4"
+    },
+    {
+      "check": "Workspace isolation on checkout",
+      "status": 403,
+      "request_id": "2f841be2-9e37-4bea-9adb-49a5a26322a8"
+    },
+    {
+      "check": "Provider transaction cannot be reused on another request",
+      "status": 422,
+      "request_id": "6484c75d-6e69-429f-b249-fb48b87f1f6e"
+    },
+    {
+      "check": "Signed payment failure accepted",
+      "status": 200,
+      "request_id": "8364f6c6-2d88-4bf1-b178-b6378aae6c25"
+    },
+    {
+      "check": "Payment failure keeps Basic",
+      "status": 200,
+      "request_id": "4c338f7e-cdf8-44b2-a230-769ec78360a1"
+    },
+    {
+      "check": "Retry payment on original request",
+      "status": 201,
+      "request_id": "e5cca4d9-e3f8-4162-aeb1-1177ff29c577"
+    },
+    {
+      "check": "Retry command is idempotent",
+      "status": 200,
+      "request_id": "3133fc6f-1ca9-46fe-ab50-4053c3d6e1ac"
+    },
+    {
+      "check": "Verified retry applies Pro",
+      "status": 200,
+      "request_id": "d80bcc30-a0f7-482a-8842-45ae292c368e"
+    },
+    {
+      "check": "Plan after successful retry",
+      "status": 200,
+      "request_id": "188d8a27-4bdf-4b4e-a6f9-bf0878c35114"
+    },
+    {
+      "check": "Replay preserves original payment failure after recovery",
+      "status": 200,
+      "request_id": "3523063b-d360-4eaf-ae35-2b2d177d6d83"
+    },
+    {
+      "check": "uat-activation-client-1797589939 quote",
+      "status": 200,
+      "request_id": "5b6c7bc7-cd47-4635-93f1-a1ba042d0450"
+    },
+    {
+      "check": "uat-activation-client-1797589939 confirm",
+      "status": 201,
+      "request_id": "538440ed-2a1a-4c61-bc22-f3be44b6fe2c"
+    },
+    {
+      "check": "Concurrent payment callback A",
+      "status": 200,
+      "request_id": "e142768e-78c2-4372-85b7-119ad942b708"
+    },
+    {
+      "check": "Concurrent payment callback B",
+      "status": 200,
+      "request_id": "a7b0bc1b-2ba6-493d-9521-accaa3e2cb9c"
+    },
+    {
+      "check": "Paid activation failure keeps Basic",
+      "status": 200,
+      "request_id": "f37cc589-1f0b-4c5e-a6e6-cb332f258e1b"
+    },
+    {
+      "check": "Paid upgrade cannot retry payment",
+      "status": 409,
+      "request_id": "f24cc9a5-8821-4015-8062-9a5b244dd211"
+    },
+    {
+      "check": "Activation is retried without checkout",
+      "status": 200,
+      "request_id": "899ad7a4-076a-4b5f-accc-429d4065218a"
+    },
+    {
+      "check": "Repeated activation returns applied result",
+      "status": 200,
+      "request_id": "6ee9cc8a-7c93-480c-b455-655d6efb74bc"
+    },
+    {
+      "check": "Replay preserves original activation failure after recovery",
+      "status": 200,
+      "request_id": "d15c5a2a-8f16-4537-bfe8-df4e1de8a4b4"
+    },
+    {
+      "check": "Replay with a different event ID preserves the original outcome",
+      "status": 200,
+      "request_id": "26ac3fa8-37d1-4586-a5ce-9b3609363cd2"
+    },
+    {
+      "check": "uat-interrupted-ccd3b359 quote",
+      "status": 200,
+      "request_id": "42afd474-c2e0-4ad5-a484-3a8df03fbbe1"
+    },
+    {
+      "check": "uat-interrupted-ccd3b359 confirm",
+      "status": 201,
+      "request_id": "607ca8bf-6373-4fc0-838b-79963bfb448c"
+    },
+    {
+      "check": "Verified payment survives activation lock timeout",
+      "status": 500,
+      "request_id": "eed14e2c-7bdd-47d7-8aed-966c869c42af"
+    },
+    {
+      "check": "Unfinished duplicate does not process activation",
+      "status": 500,
+      "request_id": "215bfbe7-16c4-4bd6-9c0c-0d86cfb647b2"
+    },
+    {
+      "check": "Foreign tenant cannot resume interrupted activation",
+      "status": 403,
+      "request_id": "951d7569-e7bc-4297-8757-f9e5dc58bcd4"
+    },
+    {
+      "check": "Authorized retry resumes the same PENDING activation",
+      "status": 200,
+      "request_id": "d43e78b5-8d99-4755-8b99-9f5eb7d791ab"
+    },
+    {
+      "check": "Replay after interruption and recovery returns the durable outcome",
+      "status": 200,
+      "request_id": "96d5315e-74ca-413c-b9fa-818fa6b1ecaa"
+    }
+  ],
+  "sql": [
+    {
+      "check": "SQL-01 rejects a second current subscription"
+    },
+    {
+      "check": "SQL-02 rejects a second open change"
+    },
+    {
+      "check": "Payment attempt requires exactly one parent"
+    },
+    {
+      "check": "Original callback outcome is unique per payment attempt"
+    },
+    {
+      "check": "Activation retry key is unique within the request"
+    },
+    {
+      "check": "One PENDING activation per SCR"
+    },
+    {
+      "check": "PENDING requires a start time"
+    },
+    {
+      "check": "SQL-01"
+    },
+    {
+      "check": "SQL-02"
+    },
+    {
+      "check": "SQL-03"
+    },
+    {
+      "check": "SQL-04"
+    },
+    {
+      "check": "SQL-05"
+    },
+    {
+      "check": "Event read and rewrite privileges"
+    },
+    {
+      "check": "Callback and activation RLS and runtime grants"
+    },
+    {
+      "check": "RLS denies runtime rewriting a terminal activation"
+    }
+  ]
+}

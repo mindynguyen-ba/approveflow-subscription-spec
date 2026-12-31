@@ -1,0 +1,22 @@
+{
+  "request_id": "59a34b67-3096-4b24-9d61-8cfbddd1d5cc",
+  "runtime": {
+    "result": "PASS matched",
+    "timestamp": "2026-12-18T05:37:05.532Z",
+    "status": 503,
+    "latency_ms": 0,
+    "error_category": "configuration",
+    "provider_status": null
+  },
+  "cause": "The audited preview process did not have a configured GEMINI_API_KEY. The existing configuration branch returns before provider transport.",
+  "grafana": {
+    "result": "BLOCKED",
+    "status": 401
+  },
+  "loki": {
+    "result": "PASS queried",
+    "requested_id_matches": 0,
+    "control_support_rows": 7
+  },
+  "relationship_to_historical_503": "The earlier 503 remains a separate known issue without a confirmed root cause."
+}
